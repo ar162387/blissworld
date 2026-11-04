@@ -26,7 +26,7 @@ function PrintedStory({
   return (
     <div className="folio-story">
       <div className="folio-running">
-        <span>BLISSWORLD</span>
+        <span>MARVDELUXE</span>
         <span>THE EVERYDAY COLLECTION</span>
       </div>
       <div className="folio-story-main">
@@ -212,12 +212,12 @@ export function Book() {
       ref={root}
       className="folio-journey"
       id="book"
-      aria-label="Blissworld interactive catalogue"
+      aria-label="MarvDeluxe interactive catalogue"
     >
       <div className="folio-sticky">
         <div className="folio-heading">
           <div>
-            <p className="folio-kicker">THE BLISSWORLD LOOKBOOK · VOL. 01</p>
+            <p className="folio-kicker">THE MARVDELUXE LOOKBOOK · VOL. 01</p>
             <h1>
               A world of <em>little joys.</em>
             </h1>
@@ -314,7 +314,7 @@ export function Book() {
             <div className="folio-right" inert={!view.opened || view.turning}>
               <Image
                 src={nextCategory.image}
-                alt={`${nextCategory.name} — Blissworld concept editorial`}
+                alt={`${nextCategory.name} — MarvDeluxe concept editorial`}
                 fill
                 priority
                 sizes="(max-width: 600px) 90vw, 46vw"
@@ -373,8 +373,8 @@ export function Book() {
                   THE EVERYDAY COLLECTION
                 </span>
                 <Image
-                  src="/images/logo.webp"
-                  alt="Blissworld — Quality, style, everyday living"
+                  src="/images/marvdeluxe-logo.png"
+                  alt="MarvDeluxe — Quality, style, everyday living"
                   width={400}
                   height={400}
                   priority
@@ -388,7 +388,7 @@ export function Book() {
                   Open the lookbook <Arrow />
                 </button>
                 <span className="folio-cover-foot">
-                  VOLUME 01 <span>BLISSWORLD</span>
+                  VOLUME 01 <span>MARVDELUXE</span>
                 </span>
               </div>
               <div className="folio-cover-back" aria-hidden="true" inert>

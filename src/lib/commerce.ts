@@ -61,7 +61,7 @@ export type DemoData = {
   orders: Order[];
 };
 export const defaultSettings: Settings = {
-  name: "Blissworld",
+  name: "MarvDeluxe",
   description: "A little more bliss, every day.",
   lowStock: 5,
   delivery: 495,
@@ -79,7 +79,7 @@ export function migrateCatalogue(input: StoreState): StoreState {
       p.sizes.map((size, j) => ({
         id: `${o.id}--${j}`,
         values: { colour: o.name, size },
-        sku: `BW-${p.slug.toUpperCase()}-${i + 1}-${j + 1}`,
+        sku: `MD-${p.slug.toUpperCase()}-${i + 1}-${j + 1}`,
         price: o.price,
         salePrice: o.salePrice,
         stock: p.concept ? 0 : [12, 8, 3, 0][(i + j) % 4],
@@ -92,7 +92,10 @@ export function migrateCatalogue(input: StoreState): StoreState {
   return store;
 }
 export const label = (v: Combination) =>
-  Object.values(v.values).join(" / ") || "Default";
+  Object.entries(v.values)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, value]) => value)
+    .join(" / ") || "Default";
 export function unitPrice(
   p: StoreProduct,
   v: Combination,
@@ -116,7 +119,13 @@ export function unitPrice(
         Math.max(
           0,
           d.kind === "percent"
-            ? Math.round(v.price * (1 - d.value / 100))
+            ? // Basis points and integer arithmetic match Postgres numeric rounding,
+              // including half-penny boundaries such as 55% off 50p = 23p.
+              Number(
+                (BigInt(v.price) * BigInt(10000 - Math.round(d.value * 100)) +
+                  BigInt(5000)) /
+                  BigInt(10000),
+              )
             : v.price - d.value,
         ),
       );
@@ -272,7 +281,7 @@ export function generateCombinations(
       ) ?? {
         id: crypto.randomUUID(),
         values,
-        sku: `BW-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
+        sku: `MD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
         price,
         stock: 0,
         enabled: true,

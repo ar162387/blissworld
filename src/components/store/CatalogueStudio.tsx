@@ -44,24 +44,61 @@ export function CatalogueStudio() {
     [backupText, setBackupText] = useState("");
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const [newCategory, setNewCategory] = useState(false);
-  const productDirty = !!draft && JSON.stringify(draft) !== JSON.stringify(store.products.find((p) => p.slug === draft.slug));
-  const categoryDirty = !!category && (newCategory || JSON.stringify(category) !== JSON.stringify(store.categories.find((c) => c.id === category.id)));
+  const productDirty =
+    !!draft &&
+    JSON.stringify(draft) !==
+      JSON.stringify(store.products.find((p) => p.slug === draft.slug));
+  const categoryDirty =
+    !!category &&
+    (newCategory ||
+      JSON.stringify(category) !==
+        JSON.stringify(store.categories.find((c) => c.id === category.id)));
   const dirty = productDirty || categoryDirty;
   useEffect(() => {
     if (!dirty && !busy && !saving) return;
-    const beforeUnload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
     const followLink = (event: MouseEvent) => {
       const anchor = (event.target as Element).closest?.("a[href]");
-      if (!anchor || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0 || anchor.getAttribute("target") === "_blank" || anchor.getAttribute("href")?.startsWith("#")) return;
-      if (busy || saving || !window.confirm("Leave without saving your catalogue changes?")) { event.preventDefault(); event.stopPropagation(); }
+      if (
+        !anchor ||
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0 ||
+        anchor.getAttribute("target") === "_blank" ||
+        anchor.getAttribute("href")?.startsWith("#")
+      )
+        return;
+      if (
+        busy ||
+        saving ||
+        !window.confirm("Leave without saving your catalogue changes?")
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
     };
     window.addEventListener("beforeunload", beforeUnload);
     document.addEventListener("click", followLink, true);
-    return () => { window.removeEventListener("beforeunload", beforeUnload); document.removeEventListener("click", followLink, true); };
+    return () => {
+      window.removeEventListener("beforeunload", beforeUnload);
+      document.removeEventListener("click", followLink, true);
+    };
   }, [dirty, busy, saving]);
   function canReplace(changed: boolean) {
-    if (busy || saving) { setStatus("Wait for the photograph to finish uploading."); return false; }
-    return !changed || window.confirm("Discard unsaved changes to this piece or collection?");
+    if (busy || saving) {
+      setStatus("Wait for the photograph to finish uploading.");
+      return false;
+    }
+    return (
+      !changed ||
+      window.confirm("Discard unsaved changes to this piece or collection?")
+    );
   }
   const native = store.products.filter((p) => !p.concept);
   const assets = initialStore.products
@@ -265,7 +302,10 @@ export function CatalogueStudio() {
     try {
       const value = JSON.parse(await file.text());
       if (!validateStore(value)) throw new Error();
-      if (!canReplace(dirty)) { e.target.value = ""; return; }
+      if (!canReplace(dirty)) {
+        e.target.value = "";
+        return;
+      }
       if (await save(value)) {
         setDraft(null);
         setCategory(null);
@@ -273,7 +313,7 @@ export function CatalogueStudio() {
       }
     } catch {
       setStatus(
-        "This file is not a valid Blissworld catalogue. Your existing catalogue has been kept.",
+        "This file is not a valid MarvDeluxe catalogue. Your existing catalogue has been kept.",
       );
     }
     e.target.value = "";
@@ -283,7 +323,7 @@ export function CatalogueStudio() {
     <div className="studio-shell">
       <header className="studio-heading">
         <div>
-          <p className="eyebrow">BLISSWORLD / STORE MANAGEMENT</p>
+          <p className="eyebrow">MARVDELUXE / STORE MANAGEMENT</p>
           <h1>
             Catalogue <em>studio.</em>
           </h1>
@@ -295,7 +335,22 @@ export function CatalogueStudio() {
           View store ↗
         </Link>
       </header>
-      <div className="owner-actions"><button className="text-link" onClick={async () => { if (!canReplace(dirty)) return; const response = await fetch("/api/owner/session", { method: "DELETE" }); if (response.ok) window.location.reload(); else setStatus("Sign-out could not be completed. Please try again."); }}>Sign out</button></div>
+      <div className="owner-actions">
+        <button
+          className="text-link"
+          onClick={async () => {
+            if (!canReplace(dirty)) return;
+            const response = await fetch("/api/owner/session", {
+              method: "DELETE",
+            });
+            if (response.ok) window.location.reload();
+            else
+              setStatus("Sign-out could not be completed. Please try again.");
+          }}
+        >
+          Sign out
+        </button>
+      </div>
       <div className="studio-summary">
         <div>
           <strong>{native.length}</strong>
@@ -310,7 +365,8 @@ export function CatalogueStudio() {
           <span>published</span>
         </div>
         <p>
-          <span className="gold-dot" /> {saving ? "Saving…" : "Connected to the catalogue"}{" "}
+          <span className="gold-dot" />{" "}
+          {saving ? "Saving…" : "Connected to the catalogue"}{" "}
           <small>
             Saved changes are available to everyone browsing this website.
           </small>
@@ -354,13 +410,36 @@ export function CatalogueStudio() {
           </button>
         ))}
       </div>
-      {dirty && <p className="studio-unsaved" role="status">Unsaved changes · Save your {productDirty && categoryDirty ? "product and category" : productDirty ? "product" : "category"} to update the store.</p>}
+      {dirty && (
+        <p className="studio-unsaved" role="status">
+          Unsaved changes · Save your{" "}
+          {productDirty && categoryDirty
+            ? "product and category"
+            : productDirty
+              ? "product"
+              : "category"}{" "}
+          to update the store.
+        </p>
+      )}
       <p className="studio-status" role="status">
         {status}
       </p>
       {error && (
         <p className="studio-error" role="alert">
-          {error}{" "}<button className="text-link" onClick={async () => { if (!canReplace(dirty)) return; if (await refresh()) { setDraft(null); setCategory(null); setStatus("Loaded the latest saved catalogue."); } }}>Reload saved catalogue</button>
+          {error}{" "}
+          <button
+            className="text-link"
+            onClick={async () => {
+              if (!canReplace(dirty)) return;
+              if (await refresh()) {
+                setDraft(null);
+                setCategory(null);
+                setStatus("Loaded the latest saved catalogue.");
+              }
+            }}
+          >
+            Reload saved catalogue
+          </button>
         </p>
       )}
       {tab === "products" && (
@@ -409,7 +488,10 @@ export function CatalogueStudio() {
                         alt=""
                         fill
                         sizes="64px"
-                        unoptimized={(p.image.startsWith("data:") || p.image.startsWith("blob:"))}
+                        unoptimized={
+                          p.image.startsWith("data:") ||
+                          p.image.startsWith("blob:")
+                        }
                       />
                     </span>
                     <span>
@@ -442,7 +524,9 @@ export function CatalogueStudio() {
                 <button
                   type="button"
                   className="text-link"
-                  onClick={() => { if (canReplace(productDirty)) setDraft(null); }}
+                  onClick={() => {
+                    if (canReplace(productDirty)) setDraft(null);
+                  }}
                 >
                   Close
                 </button>
@@ -514,7 +598,10 @@ export function CatalogueStudio() {
                           alt={o.name}
                           fill
                           sizes="70px"
-                          unoptimized={(o.image.startsWith("data:") || o.image.startsWith("blob:"))}
+                          unoptimized={
+                            o.image.startsWith("data:") ||
+                            o.image.startsWith("blob:")
+                          }
                         />
                       </span>
                       <label>
@@ -686,7 +773,9 @@ export function CatalogueStudio() {
                       alt={`Gallery photograph ${i + 1}`}
                       width={70}
                       height={70}
-                      unoptimized={(src.startsWith("data:") || src.startsWith("blob:"))}
+                      unoptimized={
+                        src.startsWith("data:") || src.startsWith("blob:")
+                      }
                     />
                     {src !== draft.image && (
                       <button
@@ -714,7 +803,10 @@ export function CatalogueStudio() {
                 />{" "}
                 Feature on homepage — spotlight slideshow and store edit
               </label>
-              <p className="form-help">Choose products from any category. Published featured products appear automatically in the homepage slideshow.</p>
+              <p className="form-help">
+                Choose products from any category. Published featured products
+                appear automatically in the homepage slideshow.
+              </p>
               <label className="studio-check">
                 <input
                   type="checkbox"
@@ -736,7 +828,11 @@ export function CatalogueStudio() {
                 Published — visible in the store
               </label>
               <div className="studio-save">
-                <button className="button dark" type="submit" disabled={busy || saving}>
+                <button
+                  className="button dark"
+                  type="submit"
+                  disabled={busy || saving}
+                >
                   Save product
                 </button>
                 {draft.slug && (
@@ -800,7 +896,9 @@ export function CatalogueStudio() {
                     alt=""
                     fill
                     sizes="64px"
-                    unoptimized={(c.image.startsWith("data:") || c.image.startsWith("blob:"))}
+                    unoptimized={
+                      c.image.startsWith("data:") || c.image.startsWith("blob:")
+                    }
                   />
                 </span>
                 <span>
@@ -874,12 +972,19 @@ export function CatalogueStudio() {
                   alt={category.name || "Collection photograph"}
                   width={400}
                   height={260}
-                  unoptimized={(category.image.startsWith("data:") || category.image.startsWith("blob:"))}
+                  unoptimized={
+                    category.image.startsWith("data:") ||
+                    category.image.startsWith("blob:")
+                  }
                 />
                 <h3>{category.name || "Your collection"}</h3>
               </div>
               <div className="studio-save">
-                <button className="button dark" type="submit" disabled={busy || saving}>
+                <button
+                  className="button dark"
+                  type="submit"
+                  disabled={busy || saving}
+                >
                   Save category
                 </button>
                 {!newCategory && (
@@ -907,11 +1012,56 @@ export function CatalogueStudio() {
           </p>
           <p>
             Your catalogue and photographs are saved in the website’s database.
-            Publishing a product makes it visible to visitors. Draft products are only available through owner access.
+            Publishing a product makes it visible to visitors. Draft products
+            are only available through owner access.
           </p>
-          <div className="studio-migration"><h3>Bring over your earlier catalogue</h3><p>If you previously edited products on this device, you can copy that saved catalogue into the website’s database. This replaces the current catalogue.</p><button className="text-link" onClick={async () => {
-            try { const raw = localStorage.getItem("blissworld.catalogue.v1"); if (!raw) { setStatus("No earlier catalogue was found in this browser."); return; } const value = JSON.parse(raw); if (!validateStore(value)) { setStatus("The earlier catalogue could not be read. Your current catalogue has been kept."); return; } if (!canReplace(dirty) || !window.confirm("Replace the website catalogue with the earlier catalogue saved in this browser?")) return; if (await save(value)) { setDraft(null); setCategory(null); setStatus("Your earlier catalogue is now saved in the website database."); } } catch { setStatus("The earlier catalogue could not be loaded."); }
-          }}>Import earlier browser catalogue</button></div>
+          <div className="studio-migration">
+            <h3>Bring over your earlier catalogue</h3>
+            <p>
+              If you previously edited products on this device, you can copy
+              that saved catalogue into the website’s database. This replaces
+              the current catalogue.
+            </p>
+            <button
+              className="text-link"
+              onClick={async () => {
+                try {
+                  const raw = localStorage.getItem("blissworld.catalogue.v1");
+                  if (!raw) {
+                    setStatus(
+                      "No earlier catalogue was found in this browser.",
+                    );
+                    return;
+                  }
+                  const value = JSON.parse(raw);
+                  if (!validateStore(value)) {
+                    setStatus(
+                      "The earlier catalogue could not be read. Your current catalogue has been kept.",
+                    );
+                    return;
+                  }
+                  if (
+                    !canReplace(dirty) ||
+                    !window.confirm(
+                      "Replace the website catalogue with the earlier catalogue saved in this browser?",
+                    )
+                  )
+                    return;
+                  if (await save(value)) {
+                    setDraft(null);
+                    setCategory(null);
+                    setStatus(
+                      "Your earlier catalogue is now saved in the website database.",
+                    );
+                  }
+                } catch {
+                  setStatus("The earlier catalogue could not be loaded.");
+                }
+              }}
+            >
+              Import earlier browser catalogue
+            </button>
+          </div>
           <div className="studio-backup">
             <div>
               <h3>Keep a copy</h3>

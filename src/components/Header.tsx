@@ -35,9 +35,9 @@ export function Header() {
       className={`shopping-header ${isResults ? "shopping-header-results" : ""}`}
     >
       <div className="shopping-header-main">
-        <Link className="shopping-brand" href="/" aria-label="Blissworld home">
+        <Link className="shopping-brand" href="/" aria-label="MarvDeluxe home">
           <Image
-            src="/images/monogram-transparent.webp"
+            src="/images/marvdeluxe-monogram.webp"
             width={44}
             height={44}
             alt=""

@@ -7,7 +7,7 @@ export default function About() {
     <main id="main">
       <section className="about-hero">
         <div>
-          <p className="eyebrow">THIS IS BLISSWORLD</p>
+          <p className="eyebrow">THIS IS MARVDELUXE</p>
           <h1>
             A world for
             <br />
@@ -16,7 +16,7 @@ export default function About() {
           <p>Quality. Style. Everyday living.</p>
           <p>
             From the bag you reach for to the colours that make them smile,
-            Blissworld brings bags, school essentials, tracksuits and everyday
+            MarvDeluxe brings bags, school essentials, tracksuits and everyday
             inspiration into one place.
           </p>
           <Link className="button dark" href="/catalogue">
@@ -25,10 +25,10 @@ export default function About() {
         </div>
         <div className="about-brand">
           <Image
-            src="/images/logo.webp"
+            src="/images/marvdeluxe-logo.png"
             width={650}
             height={650}
-            alt="Official gold Blissworld logo — Quality, Style, Everyday Living"
+            alt="Official gold MarvDeluxe logo — Quality, Style, Everyday Living"
             priority
           />
         </div>
@@ -47,8 +47,8 @@ export default function About() {
       </section>
       <section className="about-editorial">
         <Image
-          src="/images/editorial/school-pair.webp"
-          alt="Lavender Blissworld backpack and bottle concept pairing"
+          src="/images/editorial/marvdeluxe-school.webp"
+          alt="Lavender MarvDeluxe backpack and bottle concept pairing"
           width={1536}
           height={1024}
         />

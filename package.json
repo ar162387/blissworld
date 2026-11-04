@@ -11,7 +11,9 @@
     "format": "prettier --write src scripts *.json *.ts *.mjs *.md",
     "test:store": "node scripts/verify-store.mjs",
     "setup:owner": "node scripts/setup-owner.mjs",
-    "test:commerce": "node scripts/verify-commerce.mjs"
+    "test:commerce": "node scripts/verify-commerce.mjs",
+    "test:connections": "node --env-file-if-exists=.env.local scripts/verify-connections.mjs",
+    "test:backend": "node --env-file-if-exists=.env.local scripts/verify-backend.mjs"
   },
   "dependencies": {
     "gsap": "^3.13.0",

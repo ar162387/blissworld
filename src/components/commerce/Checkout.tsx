@@ -7,6 +7,8 @@ import { money } from "@/data/pricing";
 import { MediaImage } from "./Shared";
 export function Checkout() {
   const data = useCommerce((s) => s.data),
+    connected = useCommerce((s) => s.connected),
+    saving = useCommerce((s) => s.saving),
     ready = useCommerce((s) => s.ready),
     placeOrder = useCommerce((s) => s.placeOrder),
     error = useCommerce((s) => s.error);
@@ -19,13 +21,16 @@ export function Checkout() {
       <section className="checkout-confirmation">
         <p className="eyebrow">A LITTLE MORE BLISS</p>
         <span className="confirmation-mark">✓</span>
-        <h1>Your demo order is in.</h1>
+        <h1>
+          {connected ? "Your order request is in." : "Your demo order is in."}
+        </h1>
         <p>
           Order <strong>{confirmation}</strong>
         </p>
         <p>
-          This is a browser-local demonstration. No payment was collected and no
-          order was sent.
+          {connected
+            ? "Your order has been received. No online payment has been collected; the store will confirm the next steps."
+            : "This is a local demonstration; no payment was collected."}
         </p>
         <Link href="/catalogue" className="button dark">
           Continue shopping
@@ -47,19 +52,20 @@ export function Checkout() {
   return (
     <section className="checkout-page">
       <header>
-        <p className="eyebrow">BLISSWORLD / DEMO CHECKOUT</p>
+        <p className="eyebrow">MARVDELUXE / CHECKOUT</p>
         <h1>
           A little closer to <em>yours.</em>
         </h1>
         <p>
-          No payment collected. Delivery details and this demo order stay in
-          this browser.
+          {connected
+            ? "Review your delivery details and order. Online card payments are not enabled yet."
+            : "Frontend demonstration. No payment is collected."}
         </p>
       </header>
       <div className="checkout-grid">
         <form
           className="checkout-form"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             if (locked.current) return;
             locked.current = true;
@@ -69,7 +75,7 @@ export function Checkout() {
                 (k) => [k, String(f.get(k) ?? "").trim()],
               ),
             ) as Address;
-            const id = placeOrder(address);
+            const id = await placeOrder(address);
             if (id) setConfirmation(id);
             else locked.current = false;
           }}
@@ -129,10 +135,11 @@ export function Checkout() {
             />
           </label>
           <div className="demo-payment">
-            <strong>Demo checkout</strong>
+            <strong>{connected ? "Order request" : "Demo checkout"}</strong>
             <p>
-              No card details needed. This creates a local demo order and
-              updates demo inventory.
+              {connected
+                ? "Your order is saved to the store and stock is updated. Card payments will be added later."
+                : "No card details needed for this local demonstration."}
             </p>
           </div>
           {error && (
@@ -140,8 +147,13 @@ export function Checkout() {
               {error}
             </p>
           )}
-          <button className="button dark" type="submit">
-            Place demo order · {money(summary.total)}
+          <button className="button dark" type="submit" disabled={saving}>
+            {saving
+              ? "Placing order…"
+              : connected
+                ? "Place order request"
+                : "Place demo order"}{" "}
+            · {money(summary.total)}
           </button>
         </form>
         <aside className="checkout-review">

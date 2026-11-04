@@ -7,7 +7,7 @@ import "./HomeHero.css";
 
 const campaigns = [
   {
-    image: "/images/editorial/everyday-campaign-v2.webp",
+    image: "/images/editorial/marvdeluxe-handbags.webp",
     alt: "Burgundy handbag, ivory bottle and cocoa knitwear styled on warm stone plinths",
     eyebrow: "THE ART OF EVERYDAY",
     title: "Beautiful things.",
@@ -18,7 +18,7 @@ const campaigns = [
     href: "/catalogue",
   },
   {
-    image: "/images/editorial/school-campaign-v2.webp",
+    image: "/images/editorial/marvdeluxe-school.webp",
     alt: "Lavender backpack, sage lunch bag and pastel school-day accessories in a sunlit studio",
     eyebrow: "LITTLE WORLDS, BIG POSSIBILITIES",
     title: "For their little",
@@ -35,7 +35,7 @@ export function HomeHero() {
   return (
     <section
       className="campaign-hero"
-      aria-label="The Blissworld campaigns"
+      aria-label="The MarvDeluxe campaigns"
       aria-roledescription="carousel"
       {...show.interaction}
     >

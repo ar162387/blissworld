@@ -106,7 +106,7 @@ export function ProductDetail({
           <p className="gallery-note">
             {p.concept
               ? "Concept editorial · Not available to purchase."
-              : "Original product photography · Demo inventory"}
+              : "Original product photography · "}
           </p>
         </div>
         <div className="detail-copy">
@@ -186,8 +186,8 @@ export function ProductDetail({
                   : variant.stock === 0
                     ? "Out of stock"
                     : variant.stock <= data.settings.lowStock
-                      ? `Only ${variant.stock} left · Demo stock`
-                      : "In stock · Demo inventory"}
+                      ? `Only ${variant.stock} left · available`
+                      : "In stock · "}
             </p>
           )}
           {!p.concept && variant && (
@@ -222,7 +222,7 @@ export function ProductDetail({
             </div>
           )}
           <p className="detail-note">
-            Frontend demo · No payment is collected.
+            Online card payments are not enabled yet.
           </p>
           <details open>
             <summary>

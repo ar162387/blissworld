@@ -1,4 +1,5 @@
-// Replace this adapter with Cloudinary later; catalogue records contain stable media IDs.
+import { api } from "./remote";
+// Local demo adapter is retained for offline previews; connected owners use signed Cloudinary uploads.
 function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("blissworld.media", 1);
@@ -72,6 +73,26 @@ export async function uploadPhoto(file: File) {
       0.85,
     ),
   );
+  const { useCommerce } = await import("./demo-store");
+  if (useCommerce.getState().connected) {
+    const signed = await api("/api/media/sign", { method: "POST" });
+    const form = new FormData();
+    form.set("file", blob, "image.webp");
+    for (const [key, value] of Object.entries(signed.params))
+      form.set(key, String(value));
+    form.set("api_key", signed.apiKey);
+    form.set("signature", signed.signature);
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${signed.cloud}/image/upload`,
+      { method: "POST", body: form },
+    );
+    if (!response.ok) throw new Error("Image upload failed. Try again.");
+    const asset = await response.json();
+    return api("/api/media/complete", {
+      method: "POST",
+      body: JSON.stringify({ publicId: asset.public_id }),
+    });
+  }
   return { id: await putMedia(blob), url: URL.createObjectURL(blob) };
 }
 export function blobData(blob: Blob): Promise<string> {

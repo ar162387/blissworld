@@ -33,7 +33,7 @@ export function Enquiry({
   const size = selected?.sizes.includes(chosenSize)
     ? chosenSize
     : selected?.sizes[0];
-  const text = `Hello Blissworld,${name ? ` my name is ${name}.` : ""}\n\n${selected ? `I’d like to enquire about ${selected.name} (${option?.name}${size ? `, ${size}` : ""})${selected.concept ? " — concept collection" : ""}.` : "I’d like to know more about your collection."}\n${selected && option && !selected.concept ? `${selected.pricingConfirmed ? "Listed" : "Indicative"} price: ${money(option.salePrice ?? option.price)}.\n` : ""}${message || "Could you please confirm availability, final pricing and delivery?"}\n\nThank you.`;
+  const text = `Hello MarvDeluxe,${name ? ` my name is ${name}.` : ""}\n\n${selected ? `I’d like to enquire about ${selected.name} (${option?.name}${size ? `, ${size}` : ""})${selected.concept ? " — concept collection" : ""}.` : "I’d like to know more about your collection."}\n${selected && option && !selected.concept ? `${selected.pricingConfirmed ? "Listed" : "Indicative"} price: ${money(option.salePrice ?? option.price)}.\n` : ""}${message || "Could you please confirm availability, final pricing and delivery?"}\n\nThank you.`;
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);

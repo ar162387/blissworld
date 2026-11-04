@@ -182,6 +182,7 @@ export function validateStore(value: unknown): value is StoreState {
     typeof v === "string" &&
     (v.startsWith("/images/") ||
       v.startsWith("media:") ||
+      /^https:\/\/res\.cloudinary\.com\/bvtfk8xc\/image\/upload\//.test(v) ||
       /^data:image\/(jpeg|png|webp);base64,/.test(v));
   const text = (v: unknown) => typeof v === "string" && v.trim().length > 0;
   const price = (v: unknown) => Number.isSafeInteger(v) && (v as number) >= 0;

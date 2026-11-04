@@ -11,12 +11,12 @@ import { ScrollReveals } from "@/components/ScrollReveals";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: {
-    default: "Blissworld — A little more bliss, every day.",
-    template: "%s | Blissworld",
+    default: "MarvDeluxe — A little more bliss, every day.",
+    template: "%s | MarvDeluxe",
   },
   description:
-    "Explore the Blissworld world of bags, school essentials, tracksuits and everyday inspirations. Browse the collection and discover your next favourite.",
-  icons: { icon: "/images/monogram-transparent.png" },
+    "Explore the MarvDeluxe world of bags, school essentials, tracksuits and everyday inspirations. Browse the collection and discover your next favourite.",
+  icons: { icon: "/images/marvdeluxe-favicon.png" },
 };
 export default function RootLayout({
   children,

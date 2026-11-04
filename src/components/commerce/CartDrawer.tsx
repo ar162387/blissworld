@@ -189,9 +189,9 @@ export function CartDrawer() {
               className="button dark"
               onClick={() => setOpen(false)}
             >
-              Continue to demo checkout ↗
+              Continue to checkout ↗
             </Link>
-            <p className="form-help">Demo only · No payment collected</p>
+            <p className="form-help">Online card payments are not enabled</p>
           </div>
         )}
       </div>

@@ -22,7 +22,9 @@ export function HomeCollections() {
               alt={`${c.name}${c.editorial ? " — branded concept editorial" : ""}`}
               fill
               sizes="(max-width:600px) 90vw, 46vw"
-              unoptimized={(c.image.startsWith("data:") || c.image.startsWith("blob:"))}
+              unoptimized={
+                c.image.startsWith("data:") || c.image.startsWith("blob:")
+              }
             />
             {c.editorial && (
               <span className="tile-concept">CONCEPT EDITORIAL</span>

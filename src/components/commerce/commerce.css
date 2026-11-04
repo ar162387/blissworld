@@ -1,4 +1,4 @@
-/* Blissworld commerce: a quiet, editorial workspace in ivory, oxblood and gold. */
+/* MarvDeluxe commerce: a quiet, editorial workspace in ivory, oxblood and gold. */
 :root {
   --admin-ink: #352a28;
   --admin-muted: #8b807a;
@@ -1819,5 +1819,116 @@ button:disabled {
     min-width: 24px;
     height: 24px;
     font-size: 12px;
+  }
+}
+.admin-overlay {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(1220px, 95vw);
+  max-width: 95vw;
+  max-height: 92dvh;
+  border: 1px solid #dfd3c0;
+  border-radius: 12px;
+  padding: 0;
+  background: #f6f3ee;
+  color: var(--admin-ink);
+  box-shadow: 0 24px 100px #160d0d55;
+}
+.admin-overlay::backdrop {
+  background: #21161799;
+  backdrop-filter: blur(4px);
+}
+.admin-overlay-content {
+  padding: 28px;
+  overflow: auto;
+  max-height: 90dvh;
+  font-family: var(--sans);
+}
+.admin-overlay .category-editor,
+.admin-overlay .discount-editor,
+.admin-overlay .order-detail {
+  max-width: none;
+  margin: 0;
+}
+.admin-overlay .product-editor {
+  margin: 0;
+}
+.owner-brand-logo {
+  width: min(400px, 100%);
+  height: auto;
+  border-radius: 8px;
+  margin-bottom: 25px;
+}
+.admin-overlay label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.admin-overlay input:not([type="checkbox"]),
+.admin-overlay select,
+.admin-overlay textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #dfd6cc;
+  border-radius: 5px;
+  background: #fffefa;
+  font: inherit;
+  min-width: 0;
+  font-size: 16px;
+}
+.admin-overlay .admin-check {
+  flex-direction: row;
+}
+.admin-overlay .variant-values label {
+  margin: 0;
+}
+.admin-overlay input[type="checkbox"] {
+  accent-color: var(--admin-wine);
+  width: 18px;
+  height: 18px;
+}
+.admin-overlay .upload-button {
+  margin: 0;
+}
+.admin-overlay .editor-footer {
+  bottom: -28px;
+}
+.admin-overlay .commerce-alert {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.sync-status {
+  font-size: 12px;
+  color: #8e7756;
+  margin: 0 0 12px;
+}
+.admin-overlay .row-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .admin-overlay {
+    width: 96vw;
+    max-width: 96vw;
+    max-height: 96dvh;
+  }
+  .admin-overlay-content {
+    padding: 16px;
+    max-height: 94dvh;
+  }
+  .admin-overlay .editor-columns {
+    display: block;
+  }
+  .admin-overlay .field-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-overlay .editor-footer {
+    bottom: -16px;
+  }
+  .admin-overlay .admin-card {
+    padding: 16px;
   }
 }

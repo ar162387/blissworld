@@ -187,5 +187,7 @@
   }
 }
 @media (min-width: 701px) {
-  .campaign-scene img { object-position: right center; }
+  .campaign-scene img {
+    object-position: right center;
+  }
 }

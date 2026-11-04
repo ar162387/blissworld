@@ -42,7 +42,10 @@ export function HomeMoodBoard() {
               fill
               sizes="(max-width:700px) 95vw, 45vw"
               priority={index < 3}
-              unoptimized={(category.image.startsWith("data:") || category.image.startsWith("blob:"))}
+              unoptimized={
+                category.image.startsWith("data:") ||
+                category.image.startsWith("blob:")
+              }
             />
             {category.editorial && (
               <span className="category-mood-concept">Styled concept</span>

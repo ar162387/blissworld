@@ -1,5 +1,6 @@
 "use client";
 import { create } from "zustand";
+import { api } from "./remote";
 import { validateStore, type StoreState } from "@/data/store";
 import {
   seedData,
@@ -12,149 +13,8 @@ import {
 } from "./commerce";
 import { allMedia, putMedia, blobData } from "./media";
 const KEY = "blissworld.demo.v2";
-const integer = (v: unknown) => Number.isSafeInteger(v) && Number(v) >= 0;
-export function validDemo(value: unknown): value is DemoData {
-  if (!value || typeof value !== "object") return false;
-  const d = value as DemoData;
-  try {
-    if (
-      d.version !== 2 ||
-      !validateStore(d.catalogue) ||
-      !Array.isArray(d.discounts) ||
-      !Array.isArray(d.cart) ||
-      !Array.isArray(d.orders)
-    )
-      return false;
-    if (
-      !d.settings ||
-      typeof d.settings.name !== "string" ||
-      typeof d.settings.description !== "string" ||
-      ![d.settings.lowStock, d.settings.delivery].every(integer) ||
-      (d.settings.freeDelivery !== null && !integer(d.settings.freeDelivery))
-    )
-      return false;
-    if (
-      !d.catalogue.products.every(
-        (p) =>
-          Array.isArray(p.attributes) &&
-          new Set(p.attributes.map((a) => a.id)).size === p.attributes.length &&
-          p.attributes.every(
-            (a) =>
-              a.id &&
-              a.name.trim() &&
-              Array.isArray(a.values) &&
-              a.values.length &&
-              a.values.every((v) => typeof v === "string" && v.trim()) &&
-              new Set(a.values).size === a.values.length,
-          ) &&
-          Array.isArray(p.combinations) &&
-          p.combinations.length > 0 &&
-          new Set(p.combinations.map((v) => v.id)).size ===
-            p.combinations.length &&
-          new Set(
-            p.combinations.map((v) =>
-              JSON.stringify(Object.entries(v.values).sort()),
-            ),
-          ).size === p.combinations.length &&
-          p.combinations.every(
-            (v) =>
-              v.id &&
-              v.sku.trim() &&
-              integer(v.price) &&
-              integer(v.stock) &&
-              typeof v.enabled === "boolean" &&
-              (v.salePrice === undefined ||
-                (integer(v.salePrice) && v.salePrice < v.price)) &&
-              p.attributes!.length === Object.keys(v.values).length &&
-              p.attributes!.every((a) => a.values.includes(v.values[a.id])) &&
-              Array.isArray(v.gallery) &&
-              v.gallery.every(
-                (image) =>
-                  typeof image === "string" &&
-                  (image.startsWith("/images/") ||
-                    image.startsWith("media:") ||
-                    /^data:image\/(jpeg|png|webp);base64,/.test(image)),
-              ),
-          ),
-      )
-    )
-      return false;
-    if (
-      !d.discounts.every(
-        (x) =>
-          x.id &&
-          x.name.trim() &&
-          ["percent", "fixed"].includes(x.kind) &&
-          Number.isFinite(x.value) &&
-          x.value > 0 &&
-          (x.kind === "percent" ? x.value <= 100 : integer(x.value)) &&
-          typeof x.enabled === "boolean" &&
-          ["category", "products"].includes(x.target) &&
-          Array.isArray(x.products) &&
-          (x.target === "category"
-            ? d.catalogue.categories.some((c) => c.id === x.category)
-            : x.products.length > 0 &&
-              x.products.every((id) =>
-                d.catalogue.products.some((p) => p.slug === id),
-              )),
-      )
-    )
-      return false;
-    if (
-      !d.cart.every(
-        (l) =>
-          typeof l.productId === "string" &&
-          typeof l.variantId === "string" &&
-          integer(l.quantity) &&
-          l.quantity > 0,
-      ) ||
-      new Set(d.cart.map((l) => `${l.productId}:${l.variantId}`)).size !==
-        d.cart.length
-    )
-      return false;
-    return (
-      d.orders.every(
-        (o) =>
-          o.id &&
-          typeof o.created === "string" &&
-          Number.isFinite(Date.parse(o.created)) &&
-          ["Processing", "Shipped", "Delivered", "Cancelled"].includes(
-            o.status,
-          ) &&
-          typeof o.sample === "boolean" &&
-          o.customer &&
-          ["name", "email", "address", "city", "postcode", "country"].every(
-            (key) => typeof o.customer[key as keyof Address] === "string",
-          ) &&
-          Array.isArray(o.lines) &&
-          o.lines.length &&
-          o.lines.every(
-            (l) =>
-              [
-                "name",
-                "attributes",
-                "sku",
-                "categoryId",
-                "categoryName",
-                "image",
-                "productId",
-                "variantId",
-              ].every((key) => typeof l[key as keyof typeof l] === "string") &&
-              integer(l.quantity) &&
-              l.quantity > 0 &&
-              integer(l.price) &&
-              integer(l.original),
-          ) &&
-          [o.total, o.subtotal, o.delivery].every(integer) &&
-          o.subtotal ===
-            o.lines.reduce((n, l) => n + l.price * l.quantity, 0) &&
-          o.total === o.subtotal + o.delivery,
-      ) && new Set(d.orders.map((o) => o.id)).size === d.orders.length
-    );
-  } catch {
-    return false;
-  }
-}
+import { validDemo } from "./validation";
+export { validDemo } from "./validation";
 export const cataloguePersistence = {
   read() {
     const raw = localStorage.getItem(KEY);
@@ -173,16 +33,26 @@ export const cataloguePersistence = {
 type State = {
   data: DemoData;
   ready: boolean;
+  connected: boolean;
+  admin: boolean;
+  saving: boolean;
+  uploading: number;
+  revision: number;
+  refresh: (admin?: boolean) => Promise<void>;
+  applySnapshot: (snapshot: { data: DemoData; revision: number }) => void;
   error: string;
   notice: string;
   media: Record<string, string>;
   cartOpen: boolean;
   hydrate: () => Promise<void>;
-  commit: (data: DemoData) => boolean;
+  commit: (
+    data: DemoData,
+    expectedRevision?: number,
+  ) => boolean | Promise<boolean>;
   setQuantity: (productId: string, variantId: string, quantity: number) => void;
   setCartOpen: (open: boolean) => void;
   addMedia: (id: string, url: string) => void;
-  placeOrder: (address: Address) => string | null;
+  placeOrder: (address: Address) => string | null | Promise<string | null>;
   orderStatus: (id: string, status: Order["status"]) => void;
   reset: () => void;
   exportDemo: () => Promise<void>;
@@ -192,6 +62,38 @@ let hydrating: Promise<void> | null = null;
 export const useCommerce = create<State>((set, get) => ({
   data: seedData(),
   ready: false,
+  connected: false,
+  admin: false,
+  saving: false,
+  uploading: 0,
+  revision: 0,
+  applySnapshot: (snapshot) => {
+    const current = { ...snapshot.data, cart: get().data.cart };
+    const checked = reconcile(current);
+    set({
+      data: { ...current, cart: checked.cart },
+      revision: snapshot.revision,
+      ready: true,
+      notice: checked.changed
+        ? "Your bag was updated to match current availability."
+        : "",
+    });
+    try {
+      localStorage.setItem("marvdeluxe.cart.v1", JSON.stringify(checked.cart));
+    } catch {
+      set({
+        notice:
+          "Your bag is available for this visit, but browser storage is unavailable.",
+      });
+    }
+  },
+  refresh: async (admin = false) => {
+    if (!get().connected && !admin) return;
+    const snapshot = await api(admin ? "/api/admin/state" : "/api/store");
+    if (!snapshot.data) throw new Error("Store data is unavailable.");
+    if (admin) set({ admin: true, connected: true });
+    get().applySnapshot(snapshot);
+  },
   error: "",
   notice: "",
   media: {},
@@ -200,6 +102,28 @@ export const useCommerce = create<State>((set, get) => ({
     if (hydrating) return hydrating;
     hydrating = (async () => {
       try {
+        const remote = await api("/api/store");
+        if (remote.connected) {
+          let cart = [];
+          try {
+            const raw = JSON.parse(
+              localStorage.getItem("marvdeluxe.cart.v1") || "[]",
+            );
+            if (Array.isArray(raw))
+              cart = raw.filter(
+                (l) =>
+                  l &&
+                  typeof l.productId === "string" &&
+                  typeof l.variantId === "string" &&
+                  Number.isSafeInteger(l.quantity) &&
+                  l.quantity > 0,
+              );
+          } catch {}
+          set({ connected: true, data: { ...remote.data, cart } });
+          if (get().admin) await get().refresh(true);
+          else get().applySnapshot(remote);
+          return;
+        }
         const stored = cataloguePersistence.read();
         const data = stored ?? get().data;
         set({ data: { ...data, cart: reconcile(data).cart } });
@@ -221,6 +145,16 @@ export const useCommerce = create<State>((set, get) => ({
         });
       } catch (e) {
         set({
+          data: {
+            ...get().data,
+            catalogue: {
+              ...get().data.catalogue,
+              products: [],
+              categories: [],
+            },
+            orders: [],
+            cart: [],
+          },
           ready: true,
           error:
             e instanceof Error ? e.message : "Saved data could not be loaded.",
@@ -229,7 +163,47 @@ export const useCommerce = create<State>((set, get) => ({
     })();
     return hydrating;
   },
-  commit: (data) => {
+  commit: (data, expectedRevision) => {
+    if (get().uploading > 0) {
+      set({
+        error: "Wait for the photographs to finish uploading before saving.",
+      });
+      return false;
+    }
+    if (get().connected)
+      return (async () => {
+        if (get().saving) {
+          set({ error: "Please wait for the current save to finish." });
+          return false;
+        }
+        if (!validDemo(data)) {
+          set({
+            error:
+              "Check required fields, unique variations, prices and stock.",
+          });
+          return false;
+        }
+        set({ saving: true, error: "" });
+        try {
+          const snapshot = await api("/api/admin/state", {
+            method: "PUT",
+            body: JSON.stringify({
+              data,
+              revision: expectedRevision ?? get().revision,
+            }),
+          });
+          get().applySnapshot(snapshot);
+          return true;
+        } catch (e) {
+          set({
+            error:
+              e instanceof Error ? e.message : "Changes could not be saved.",
+          });
+          return false;
+        } finally {
+          set({ saving: false });
+        }
+      })();
     const next = { ...data };
     for (const order of get().data.orders.filter(
       (o) => !o.sample && o.status !== "Cancelled",
@@ -292,11 +266,72 @@ export const useCommerce = create<State>((set, get) => ({
       (l) => l.productId !== productId || l.variantId !== variantId,
     );
     if (safe > 0) cart.push({ productId, variantId, quantity: safe });
+    if (get().connected) {
+      const checked = reconcile({ ...data, cart });
+      set({ data: { ...data, cart: checked.cart } });
+      try {
+        localStorage.setItem(
+          "marvdeluxe.cart.v1",
+          JSON.stringify(checked.cart),
+        );
+      } catch {
+        set({
+          notice:
+            "Your bag is available for this visit, but browser storage is unavailable.",
+        });
+      }
+      return;
+    }
     get().commit({ ...data, cart });
   },
   setCartOpen: (cartOpen) => set({ cartOpen }),
   addMedia: (id, url) => set((s) => ({ media: { ...s.media, [id]: url } })),
   placeOrder: (customer) => {
+    if (get().connected)
+      return (async () => {
+        if (get().saving) return null;
+        set({ saving: true, error: "" });
+        try {
+          let requestId = sessionStorage.getItem("marvdeluxe.checkout.request");
+          if (!requestId) {
+            requestId = crypto.randomUUID();
+            sessionStorage.setItem("marvdeluxe.checkout.request", requestId);
+          }
+          const state = get().data,
+            quote = totals(state);
+          const result = await api("/api/orders", {
+            method: "POST",
+            body: JSON.stringify({
+              requestId,
+              customer,
+              cart: state.cart,
+              total: quote.total,
+              lines: quote.lines,
+            }),
+          });
+          set((s) => ({ data: { ...s.data, cart: [] } }));
+          // A confirmed order must stay successful even if storage becomes full.
+          try {
+            localStorage.setItem("marvdeluxe.cart.v1", "[]");
+            sessionStorage.removeItem("marvdeluxe.checkout.request");
+          } catch {}
+          await get()
+            .refresh()
+            .catch(() => {});
+          return result.id as string;
+        } catch (e) {
+          await get()
+            .refresh()
+            .catch(() => {});
+          set({
+            error:
+              e instanceof Error ? e.message : "Order could not be placed.",
+          });
+          return null;
+        } finally {
+          set({ saving: false });
+        }
+      })();
     const { data } = get();
     const checked = reconcile(data);
     if (checked.changed) {
@@ -346,6 +381,27 @@ export const useCommerce = create<State>((set, get) => ({
       : null;
   },
   orderStatus: (id, status) => {
+    if (get().connected) {
+      void (async () => {
+        set({ saving: true, error: "" });
+        try {
+          get().applySnapshot(
+            await api("/api/admin/orders", {
+              method: "PATCH",
+              body: JSON.stringify({ id, status }),
+            }),
+          );
+        } catch (e) {
+          set({
+            error:
+              e instanceof Error ? e.message : "Order could not be updated.",
+          });
+        } finally {
+          set({ saving: false });
+        }
+      })();
+      return;
+    }
     const { data } = get();
     const order = data.orders.find((o) => o.id === id);
     if (!order || order.status === status || order.status === "Cancelled")
@@ -365,13 +421,17 @@ export const useCommerce = create<State>((set, get) => ({
     });
   },
   reset: () => {
+    if (get().connected) {
+      set({ error: "Resetting live inventory and orders is disabled." });
+      return;
+    }
     if (get().commit(seedData()))
       set({
         notice: "Demo reset to the original sample catalogue and orders.",
       });
   },
   exportDemo: async () => {
-    const blobs = await allMedia();
+    const blobs = get().connected ? {} : await allMedia();
     const media = Object.fromEntries(
       await Promise.all(
         Object.entries(blobs).map(async ([id, blob]) => [
@@ -387,12 +447,16 @@ export const useCommerce = create<State>((set, get) => ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "blissworld-demo.json";
+    a.download = "marvdeluxe-store-export.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
   importDemo: async (file) => {
     try {
+      if (get().connected)
+        throw new Error(
+          "Restoring demo backups into the live database is disabled.",
+        );
       const parsed = JSON.parse(await file.text());
       let data = parsed.data ?? parsed;
       if (!validDemo(data))
@@ -430,7 +494,7 @@ export const useCommerce = create<State>((set, get) => ({
         await putMedia(item.blob, item.newId);
         urls[item.newId] = URL.createObjectURL(item.blob);
       }
-      if (!get().commit(data)) return false;
+      if (!(await get().commit(data))) return false;
       set((s) => ({
         media: { ...s.media, ...urls },
         notice: "Demo backup restored.",
@@ -451,7 +515,7 @@ export function storefrontCatalogue(
 ): StoreState {
   const image = (src: string) =>
     src.startsWith("media:")
-      ? (media[src] ?? "/images/monogram-transparent.webp")
+      ? (media[src] ?? "/images/marvdeluxe-monogram.webp")
       : src;
   const categories = data.catalogue.categories
     .filter((c) => !c.archived)

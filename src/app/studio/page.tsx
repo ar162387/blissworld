@@ -1,3 +1,4 @@
+import { OwnerGate } from "@/components/commerce/OwnerGate";
 import { Admin } from "@/components/commerce/Admin";
 export const metadata = {
   title: "Owner workspace",
@@ -6,7 +7,9 @@ export const metadata = {
 export default function StudioPage() {
   return (
     <main id="main">
-      <Admin />
+      <OwnerGate>
+        <Admin />
+      </OwnerGate>
     </main>
   );
 }

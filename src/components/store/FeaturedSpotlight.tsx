@@ -45,13 +45,16 @@ export function FeaturedSpotlight() {
                 alt={`${item.name} in ${item.colour}`}
                 fill
                 sizes="(max-width:700px) 100vw, 55vw"
-                unoptimized={(item.image.startsWith("data:") || item.image.startsWith("blob:"))}
+                unoptimized={
+                  item.image.startsWith("data:") ||
+                  item.image.startsWith("blob:")
+                }
               />
             </Link>
           ))}
         </div>
         <span className="spotlight-photo-label">
-          THE BLISSWORLD EDIT{product.concept ? " · CONCEPT" : ""}
+          THE MARVDELUXE EDIT{product.concept ? " · CONCEPT" : ""}
         </span>
       </div>
       <div className="spotlight-copy">

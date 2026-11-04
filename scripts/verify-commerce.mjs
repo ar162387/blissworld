@@ -103,6 +103,18 @@ assert.equal(
 );
 assert.equal(unitPrice(p, v, [{ ...product, value: 999999 }]), 0);
 assert.equal(
+  unitPrice(p, { ...v, price: 50, salePrice: undefined }, [
+    { ...category, value: 55 },
+  ]),
+  23,
+);
+assert.equal(
+  unitPrice(p, { ...v, price: 100, salePrice: undefined }, [
+    { ...category, value: 42.5 },
+  ]),
+  58,
+);
+assert.equal(
   unitPrice(p, { ...v, price: 10000, salePrice: undefined }, [
     { ...category, enabled: false },
   ]),

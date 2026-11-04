@@ -15,3 +15,8 @@ coverage/
 
 # Private catalogue database, sessions and owner credentials
 .data/
+
+# Local browser verification artifacts
+.playwright-cli/
+output/
+supabase/.temp/

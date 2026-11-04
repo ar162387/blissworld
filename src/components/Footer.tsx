@@ -35,7 +35,7 @@ export function Footer() {
             ))}
           </div>
           <div>
-            <p>BLISSWORLD</p>
+            <p>MARVDELUXE</p>
             <Link href="/about">Our world</Link>
             <Link href="/catalogue">Shop the collection</Link>
             <Link href="/#collections">Discover</Link>
@@ -51,7 +51,7 @@ export function Footer() {
         </span>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Blissworld</span>
+        <span>© {new Date().getFullYear()} MarvDeluxe</span>
         <span>Quality · Style · Everyday living</span>
         <span>{settings.description}</span>
       </div>

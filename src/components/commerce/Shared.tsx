@@ -14,7 +14,7 @@ export function MediaImage({
     <img
       src={
         resolved.startsWith("media:")
-          ? "/images/monogram-transparent.webp"
+          ? "/images/marvdeluxe-monogram.webp"
           : resolved
       }
       alt={alt}

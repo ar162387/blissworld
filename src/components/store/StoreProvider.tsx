@@ -10,6 +10,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void hydrate();
     const sync = (event: StorageEvent) => {
+      if (useCommerce.getState().connected) {
+        if (event.key === "marvdeluxe.cart.v1") {
+          try {
+            const cart = JSON.parse(event.newValue || "[]");
+            if (Array.isArray(cart))
+              useCommerce.setState((s) => ({ data: { ...s.data, cart } }));
+          } catch {}
+        }
+        return;
+      }
       if (event.key !== "blissworld.demo.v2") return;
       try {
         const data = cataloguePersistence.read();
@@ -40,8 +50,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         });
       }
     };
+    const refresh = () => {
+      if (useCommerce.getState().connected && !useCommerce.getState().saving)
+        void useCommerce
+          .getState()
+          .refresh(
+            window.location.pathname === "/studio" &&
+              useCommerce.getState().admin,
+          )
+          .catch(() => {});
+    };
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
     window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", refresh);
+      window.clearInterval(timer);
+    };
   }, [hydrate]);
   return <>{children}</>;
 }

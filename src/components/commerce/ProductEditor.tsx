@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { StoreProduct } from "@/data/store";
 import { slugify } from "@/data/store";
 import { generateCombinations, label, type Combination } from "@/lib/commerce";
@@ -34,6 +34,7 @@ export function Photos({
               const files = [...(e.target.files ?? [])];
               e.target.value = "";
               setBusy(true);
+              useCommerce.setState((s) => ({ uploading: s.uploading + 1 }));
               setError("");
               try {
                 const next = [];
@@ -49,6 +50,9 @@ export function Photos({
                 );
               } finally {
                 setBusy(false);
+                useCommerce.setState((s) => ({
+                  uploading: Math.max(0, s.uploading - 1),
+                }));
               }
             }}
           />
@@ -158,6 +162,8 @@ export function ProductEditor({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const baseRevision = useRef(useCommerce.getState().revision);
+  const saving = useCommerce((s) => s.saving || s.uploading > 0);
   const data = useCommerce((s) => s.data),
     commit = useCommerce((s) => s.commit);
   const [p, setP] = useState(() => structuredClone(initial)),
@@ -191,7 +197,7 @@ export function ProductEditor({
   return (
     <form
       className="product-editor"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         setMessage("");
         let slug = p.slug || slugify(p.name);
@@ -226,7 +232,7 @@ export function ProductEditor({
               : [...data.catalogue.products, value],
           },
         };
-        if (commit(next)) {
+        if (await commit(next, baseRevision.current)) {
           setSaved(true);
           onSaved();
         } else setMessage(useCommerce.getState().error);
@@ -484,7 +490,7 @@ export function ProductEditor({
                 values: Object.fromEntries(
                   (p.attributes ?? []).map((a) => [a.id, a.values[0]]),
                 ),
-                sku: `BW-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
+                sku: `MD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
                 price: p.price,
                 stock: 0,
                 enabled: true,
@@ -675,7 +681,11 @@ export function ProductEditor({
         <button type="button" className="admin-button" onClick={close}>
           Cancel
         </button>
-        <button type="submit" className="admin-button primary">
+        <button
+          type="submit"
+          className="admin-button primary"
+          disabled={saving}
+        >
           Save product
         </button>
       </div>

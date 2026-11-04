@@ -7,6 +7,8 @@ import { slugify, type StoreCategory, type StoreProduct } from "@/data/store";
 import { money } from "@/data/pricing";
 import { MediaImage } from "./Shared";
 import { Photos, ProductEditor } from "./ProductEditor";
+import { Overlay } from "./Overlay";
+import { OwnerPassword } from "./OwnerGate";
 const navigation = [
   ["Dashboard", "◫"],
   ["Products", "◇"],
@@ -20,9 +22,12 @@ export function Admin() {
   const ready = useCommerce((s) => s.ready),
     error = useCommerce((s) => s.error),
     notice = useCommerce((s) => s.notice),
+    connected = useCommerce((s) => s.connected),
+    saving = useCommerce((s) => s.saving),
     data = useCommerce((s) => s.data);
   const [tab, setTab] = useState("Dashboard"),
     [menu, setMenu] = useState(false),
+    [discountTarget, setDiscountTarget] = useState(""),
     [editor, setEditor] = useState<StoreProduct | null>(null);
   useEffect(() => {
     document.body.classList.add("admin-mode");
@@ -33,7 +38,7 @@ export function Admin() {
     <div className="admin-shell">
       <aside className={`admin-sidebar ${menu ? "menu-open" : ""}`}>
         <Link href="/" className="admin-brand">
-          <img src="/images/monogram-transparent.webp" alt="" />
+          <img src="/images/marvdeluxe-monogram.webp" alt="" />
           <span>
             {data.settings.name}
             <small>OWNER WORKSPACE</small>
@@ -52,7 +57,7 @@ export function Admin() {
               key={name}
               aria-current={tab === name ? "page" : undefined}
               className={tab === name ? "active" : ""}
-              onClick={() => {
+              onClick={async () => {
                 if (
                   editor &&
                   !confirm(
@@ -61,6 +66,7 @@ export function Admin() {
                 )
                   return;
                 setEditor(null);
+                setDiscountTarget("");
                 setTab(name);
                 setMenu(false);
               }}
@@ -77,10 +83,13 @@ export function Admin() {
         </nav>
         <div className="sidebar-bottom">
           <p>
-            <span className="demo-dot" /> Frontend demo
+            <span className="demo-dot" />{" "}
+            {connected ? "Connected store" : "Frontend preview"}
           </p>
           <small>
-            Saved in this browser.
+            {connected
+              ? "Inventory shared across the store."
+              : "Saved in this browser."}
             <br />
             Your world, beautifully managed.
           </small>
@@ -92,14 +101,21 @@ export function Admin() {
       <div className="admin-main">
         <header className="admin-topbar">
           <span>
-            BLISSWORLD <span>/</span> {tab}
+            MARVDELUXE <span>/</span> {tab}
           </span>
           <div>
-            <span className="admin-demo-label">LOCAL DEMO</span>
-            <span className="admin-avatar">BW</span>
+            <span className="admin-demo-label">
+              {connected ? "LIVE STORE" : "LOCAL PREVIEW"}
+            </span>
+            <span className="admin-avatar">MD</span>
           </div>
         </header>
         <div className="admin-content">
+          {saving && (
+            <p className="sync-status" role="status">
+              Saving changes to the store…
+            </p>
+          )}
           {error && (
             <p role="alert" className="commerce-alert">
               {error}
@@ -145,31 +161,56 @@ export function Admin() {
             </div>
           )}
           {tab === "Dashboard" && <Dashboard />}
-          {tab === "Products" &&
-            (editor ? (
+          {tab === "Products" && (
+            <Products
+              onEdit={setEditor}
+              onDiscount={(p) => {
+                setDiscountTarget(p.slug);
+                setTab("Discounts");
+              }}
+            />
+          )}
+          {editor && (
+            <Overlay
+              title="Product editor"
+              onClose={() => {
+                if (confirm("Discard unsaved product changes?"))
+                  setEditor(null);
+              }}
+            >
               <ProductEditor
                 key={editor.slug || "new"}
                 initial={editor}
                 onClose={() => setEditor(null)}
                 onSaved={() => setEditor(null)}
               />
-            ) : (
-              <Products onEdit={setEditor} />
-            ))}
+            </Overlay>
+          )}
           {tab === "Categories" && <Categories />}
-          {tab === "Inventory" && <Inventory />}
-          {tab === "Discounts" && <Discounts />}
+          {tab === "Inventory" && (
+            <Inventory
+              onEdit={setEditor}
+              onDiscount={(p) => {
+                setDiscountTarget(p.slug);
+                setTab("Discounts");
+              }}
+            />
+          )}
+          {tab === "Discounts" && (
+            <Discounts key={discountTarget} productId={discountTarget} />
+          )}
           {tab === "Orders" && <Orders />}
           {tab === "Settings" && <Settings />}
         </div>
         <footer className="admin-bottom">
-          BLISSWORLD OWNER WORKSPACE <span>Made for a little more bliss.</span>
+          MARVDELUXE OWNER WORKSPACE <span>Made for a little more bliss.</span>
         </footer>
       </div>
     </div>
   );
 }
 function Dashboard() {
+  const connected = useCommerce((s) => s.connected);
   const data = useCommerce((s) => s.data);
   const [days, setDays] = useState(30);
   const cutoff = Date.now() - days * 86400000;
@@ -223,8 +264,7 @@ function Dashboard() {
     <>
       <div className="dashboard-toolbar">
         <span>
-          <span className="demo-dot" /> Includes clearly marked sample orders ·
-          Demo inventory
+          <span className="demo-dot" /> Store orders · Shared inventory
         </span>
         <label>
           <span className="sr-only">Dashboard date range</span>
@@ -240,12 +280,18 @@ function Dashboard() {
       </div>
       <div className="metric-grid">
         {[
-          ["Total revenue", money(revenue), "Including delivery"],
+          [
+            connected ? "Order value" : "Total revenue",
+            money(revenue),
+            connected
+              ? "Including unpaid order requests"
+              : "Including delivery",
+          ],
           ["Orders", String(orders.length), "Non-cancelled orders"],
           [
             "Average order",
             money(orders.length ? Math.round(revenue / orders.length) : 0),
-            "Per demo order",
+            "Per order",
           ],
           ["Units sold", String(units), "Across your collections"],
         ].map(([title, value, note], i) => (
@@ -263,14 +309,16 @@ function Dashboard() {
         <section className="admin-card revenue-card">
           <div className="admin-section-head">
             <div>
-              <h2>Revenue overview</h2>
+              <h2>{connected ? "Order value overview" : "Revenue overview"}</h2>
               <p className="admin-hint">Your sales over the last {days} days</p>
             </div>
             <span className="admin-badge">GBP £</span>
           </div>
           <div className="revenue-total">
             {money(revenue)}
-            <small>Demo order revenue</small>
+            <small>
+              {connected ? "Payments are not enabled" : "Order revenue"}
+            </small>
           </div>
           <div
             className="revenue-chart"
@@ -380,7 +428,7 @@ function Dashboard() {
       <section className="admin-card">
         <div className="admin-section-head">
           <h2>Recent orders</h2>
-          <span className="admin-hint">Sample orders are illustrative</span>
+          <span className="admin-hint">Latest store orders</span>
         </div>
         <OrderTable
           orders={[...orders]
@@ -391,7 +439,13 @@ function Dashboard() {
     </>
   );
 }
-function Products({ onEdit }: { onEdit: (p: StoreProduct) => void }) {
+function Products({
+  onEdit,
+  onDiscount,
+}: {
+  onEdit: (p: StoreProduct) => void;
+  onDiscount: (p: StoreProduct) => void;
+}) {
   const data = useCommerce((s) => s.data),
     commit = useCommerce((s) => s.commit);
   const [query, setQuery] = useState(""),
@@ -399,7 +453,9 @@ function Products({ onEdit }: { onEdit: (p: StoreProduct) => void }) {
     [status, setStatus] = useState("");
   const products = data.catalogue.products.filter(
     (p) =>
-      `${p.name} ${p.slug}`.toLowerCase().includes(query.toLowerCase()) &&
+      `${p.name} ${p.slug} ${(p.combinations ?? []).map((v) => `${v.sku} ${label(v)}`).join(" ")}`
+        .toLowerCase()
+        .includes(query.toLowerCase()) &&
       (!category || p.category === category) &&
       (!status ||
         (status === "archived"
@@ -432,7 +488,7 @@ function Products({ onEdit }: { onEdit: (p: StoreProduct) => void }) {
         {
           id: crypto.randomUUID(),
           values: {},
-          sku: `BW-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
+          sku: `MD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
           price: 0,
           stock: 0,
           enabled: true,
@@ -533,7 +589,7 @@ function Products({ onEdit }: { onEdit: (p: StoreProduct) => void }) {
                   {p.concept
                     ? "—"
                     : p.combinations?.reduce((n, v) => n + v.stock, 0)}
-                  <small className="block-muted">Demo units</small>
+                  <small className="block-muted">Units</small>
                 </td>
                 <td>
                   {money(
@@ -546,12 +602,49 @@ function Products({ onEdit }: { onEdit: (p: StoreProduct) => void }) {
                 </td>
                 <td>
                   <div className="row-actions">
+                    <button
+                      className="text-link danger"
+                      onClick={async () => {
+                        if (
+                          !confirm(
+                            "Delete this product and its unused Cloudinary images?",
+                          )
+                        )
+                          return;
+                        await commit({
+                          ...data,
+                          catalogue: {
+                            ...data.catalogue,
+                            products: data.catalogue.products.filter(
+                              (x) => x.slug !== p.slug,
+                            ),
+                          },
+                          discounts: data.discounts
+                            .map((d) => ({
+                              ...d,
+                              products: d.products.filter(
+                                (id) => id !== p.slug,
+                              ),
+                            }))
+                            .filter(
+                              (d) =>
+                                d.target === "category" ||
+                                d.products.length > 0,
+                            ),
+                        });
+                      }}
+                    >
+                      Delete
+                    </button>
+                    <button className="text-link" onClick={() => onDiscount(p)}>
+                      Discount
+                    </button>
                     <button className="text-link" onClick={() => onEdit(p)}>
                       Edit
                     </button>
                     <button
                       className="text-link"
-                      onClick={() => {
+                      onClick={async () => {
                         const clone = structuredClone(p);
                         clone.slug = "";
                         clone.name = `${p.name} (copy)`;
@@ -619,7 +712,7 @@ function Categories() {
         <h2>{data.catalogue.categories.length} collections</h2>
         <button
           className="admin-button primary"
-          onClick={() => {
+          onClick={async () => {
             setNewCategory(true);
             setDraft({
               id: "",
@@ -653,7 +746,7 @@ function Categories() {
               <div className="row-actions">
                 <button
                   className="text-link"
-                  onClick={() => {
+                  onClick={async () => {
                     setDraft(structuredClone(c));
                     setNewCategory(false);
                     setReassign("");
@@ -697,170 +790,188 @@ function Categories() {
         ))}
       </div>
       {draft && (
-        <form
-          className="admin-card category-editor"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!draft.image) {
-              alert("Upload a category cover.");
-              return;
-            }
-            let id = draft.id || slugify(draft.name);
-            if (!id) return;
-            if (newCategory) {
-              let n = 2;
-              const base = id;
-              while (data.catalogue.categories.some((c) => c.id === id))
-                id = `${base}-${n++}`;
-            }
-            const category = { ...draft, id, title: draft.title || draft.name };
-            if (
-              commit({
-                ...data,
-                catalogue: {
-                  ...data.catalogue,
-                  categories: newCategory
-                    ? [...data.catalogue.categories, category]
-                    : data.catalogue.categories.map((c) =>
-                        c.id === draft.id ? category : c,
-                      ),
-                },
-              })
-            )
-              setDraft(null);
-          }}
-        >
-          <div className="admin-section-head">
-            <h2>{newCategory ? "Create collection" : "Edit collection"}</h2>
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Close category editor"
-              onClick={() => setDraft(null)}
-            >
-              ×
-            </button>
-          </div>
-          <div className="field-grid">
-            <label>
-              Category name
-              <input
-                required
-                value={draft.name}
-                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              />
-            </label>
-            <label>
-              Headline
-              <input
-                value={draft.title}
-                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-              />
-            </label>
-          </div>
-          <label>
-            Description
-            <textarea
-              value={draft.description}
-              onChange={(e) =>
-                setDraft({ ...draft, description: e.target.value })
+        <Overlay title="Category editor" onClose={() => setDraft(null)}>
+          <form
+            className="admin-card category-editor"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!draft.image) {
+                alert("Upload a category cover.");
+                return;
               }
-            />
-          </label>
-          <label>
-            Accent colour
-            <input
-              type="color"
-              value={draft.colour}
-              onChange={(e) => setDraft({ ...draft, colour: e.target.value })}
-            />
-          </label>
-          <Photos
-            title="Category cover"
-            images={draft.image ? [draft.image] : []}
-            onChange={(images) =>
-              setDraft({
+              let id = draft.id || slugify(draft.name);
+              if (!id) return;
+              if (newCategory) {
+                let n = 2;
+                const base = id;
+                while (data.catalogue.categories.some((c) => c.id === id))
+                  id = `${base}-${n++}`;
+              }
+              const category = {
                 ...draft,
-                image: images.at(-1) ?? "",
-                editorial: false,
-              })
-            }
-          />
-          <button className="admin-button primary" type="submit">
-            Save category
-          </button>
-          {!newCategory && (
-            <div className="delete-category">
-              <h3>Delete collection</h3>
-              {count(draft.id) > 0 && (
-                <label>
-                  Move all {count(draft.id)} products to
-                  <select
-                    value={reassign}
-                    onChange={(e) => setReassign(e.target.value)}
-                  >
-                    <option value="">Choose destination</option>
-                    {data.catalogue.categories
-                      .filter((c) => c.id !== draft.id && !c.archived)
-                      .map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-              )}
+                id,
+                title: draft.title || draft.name,
+              };
+              if (
+                await commit({
+                  ...data,
+                  catalogue: {
+                    ...data.catalogue,
+                    categories: newCategory
+                      ? [...data.catalogue.categories, category]
+                      : data.catalogue.categories.map((c) =>
+                          c.id === draft.id ? category : c,
+                        ),
+                  },
+                })
+              )
+                setDraft(null);
+            }}
+          >
+            <div className="admin-section-head">
+              <h2>{newCategory ? "Create collection" : "Edit collection"}</h2>
               <button
                 type="button"
-                className="admin-button danger"
-                disabled={count(draft.id) > 0 && !reassign}
-                onClick={() => {
-                  if (
-                    !confirm(
-                      "Delete this category? Its products will be moved to the selected destination.",
-                    )
-                  )
-                    return;
-                  const catalogue = {
-                    ...data.catalogue,
-                    categories: data.catalogue.categories.filter(
-                      (c) => c.id !== draft.id,
-                    ),
-                    products: data.catalogue.products.map((p) =>
-                      p.category === draft.id
-                        ? { ...p, category: reassign }
-                        : p,
-                    ),
-                  };
-                  if (
-                    commit({
-                      ...data,
-                      catalogue,
-                      discounts: data.discounts.filter(
-                        (d) =>
-                          d.target !== "category" || d.category !== draft.id,
-                      ),
-                    })
-                  )
-                    setDraft(null);
-                }}
+                className="icon-button"
+                aria-label="Close category editor"
+                onClick={() => setDraft(null)}
               >
-                Delete category
+                ×
               </button>
             </div>
-          )}
-        </form>
+            <div className="field-grid">
+              <label>
+                Category name
+                <input
+                  required
+                  value={draft.name}
+                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                />
+              </label>
+              <label>
+                Headline
+                <input
+                  value={draft.title}
+                  onChange={(e) =>
+                    setDraft({ ...draft, title: e.target.value })
+                  }
+                />
+              </label>
+            </div>
+            <label>
+              Description
+              <textarea
+                value={draft.description}
+                onChange={(e) =>
+                  setDraft({ ...draft, description: e.target.value })
+                }
+              />
+            </label>
+            <label>
+              Accent colour
+              <input
+                type="color"
+                value={draft.colour}
+                onChange={(e) => setDraft({ ...draft, colour: e.target.value })}
+              />
+            </label>
+            <Photos
+              title="Category cover"
+              images={draft.image ? [draft.image] : []}
+              onChange={(images) =>
+                setDraft({
+                  ...draft,
+                  image: images.at(-1) ?? "",
+                  editorial: false,
+                })
+              }
+            />
+            <button className="admin-button primary" type="submit">
+              Save category
+            </button>
+            {!newCategory && (
+              <div className="delete-category">
+                <h3>Delete collection</h3>
+                {count(draft.id) > 0 && (
+                  <label>
+                    Move all {count(draft.id)} products to
+                    <select
+                      value={reassign}
+                      onChange={(e) => setReassign(e.target.value)}
+                    >
+                      <option value="">Choose destination</option>
+                      {data.catalogue.categories
+                        .filter((c) => c.id !== draft.id && !c.archived)
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
+                <button
+                  type="button"
+                  className="admin-button danger"
+                  disabled={count(draft.id) > 0 && !reassign}
+                  onClick={async () => {
+                    if (
+                      !confirm(
+                        "Delete this category? Its products will be moved to the selected destination.",
+                      )
+                    )
+                      return;
+                    const catalogue = {
+                      ...data.catalogue,
+                      categories: data.catalogue.categories.filter(
+                        (c) => c.id !== draft.id,
+                      ),
+                      products: data.catalogue.products.map((p) =>
+                        p.category === draft.id
+                          ? { ...p, category: reassign }
+                          : p,
+                      ),
+                    };
+                    if (
+                      await commit({
+                        ...data,
+                        catalogue,
+                        discounts: data.discounts.filter(
+                          (d) =>
+                            d.target !== "category" || d.category !== draft.id,
+                        ),
+                      })
+                    )
+                      setDraft(null);
+                  }}
+                >
+                  Delete category
+                </button>
+              </div>
+            )}
+          </form>
+        </Overlay>
       )}
     </>
   );
 }
-function Inventory() {
+function Inventory({
+  onEdit,
+  onDiscount,
+}: {
+  onEdit: (p: StoreProduct) => void;
+  onDiscount: (p: StoreProduct) => void;
+}) {
   const data = useCommerce((s) => s.data),
     commit = useCommerce((s) => s.commit);
   const [query, setQuery] = useState(""),
-    [status, setStatus] = useState("");
+    [status, setStatus] = useState(""),
+    [category, setCategory] = useState("");
   const rows = data.catalogue.products
-    .filter((p) => !p.concept && !p.archived)
+    .filter(
+      (p) =>
+        !p.concept && !p.archived && (!category || p.category === category),
+    )
     .flatMap((p) => (p.combinations ?? []).map((v) => ({ p, v })))
     .filter(
       ({ p, v }) =>
@@ -876,9 +987,21 @@ function Inventory() {
     <section className="admin-card">
       <div className="admin-section-head">
         <h2>Stock by variation</h2>
-        <span className="admin-badge">Demo inventory</span>
+        <span className="admin-badge">Inventory</span>
       </div>
       <div className="admin-filters">
+        <select
+          aria-label="Inventory category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          <option value="">All categories</option>
+          {data.catalogue.categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
         <input
           aria-label="Search inventory"
           placeholder="Search product, combination, or SKU…"
@@ -903,6 +1026,7 @@ function Inventory() {
               <th>SKU</th>
               <th>Status</th>
               <th>Available units</th>
+              <th>Manage</th>
             </tr>
           </thead>
           <tbody>
@@ -937,7 +1061,11 @@ function Inventory() {
                     defaultValue={v.stock}
                     onBlur={(e) => {
                       const stock = Number(e.target.value);
-                      if (!Number.isSafeInteger(stock) || stock < 0) {
+                      if (
+                        !Number.isSafeInteger(stock) ||
+                        stock < 0 ||
+                        stock === v.stock
+                      ) {
                         e.target.value = String(v.stock);
                         return;
                       }
@@ -960,6 +1088,24 @@ function Inventory() {
                     }}
                   />
                 </td>
+                <td>
+                  <div className="row-actions">
+                    <button className="text-link" onClick={() => onEdit(p)}>
+                      Edit product
+                    </button>
+                    <button className="text-link" onClick={() => onDiscount(p)}>
+                      Discount
+                    </button>
+                    <a
+                      className="text-link"
+                      href={`/products/${p.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View
+                    </a>
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -971,10 +1117,25 @@ function Inventory() {
     </section>
   );
 }
-function Discounts() {
+function Discounts({ productId = "" }: { productId?: string }) {
   const data = useCommerce((s) => s.data),
     commit = useCommerce((s) => s.commit);
-  const [draft, setDraft] = useState<Discount | null>(null);
+  const [draft, setDraft] = useState<Discount | null>(() =>
+    productId
+      ? {
+          id: crypto.randomUUID(),
+          name: "",
+          kind: "percent",
+          value: 10,
+          target: "products",
+          category:
+            data.catalogue.products.find((p) => p.slug === productId)
+              ?.category || "",
+          products: [productId],
+          enabled: true,
+        }
+      : null,
+  );
   const targetProducts = draft
     ? data.catalogue.products.filter(
         (p) =>
@@ -1051,7 +1212,7 @@ function Discounts() {
               </button>
               <button
                 className="text-link danger"
-                onClick={() => {
+                onClick={async () => {
                   if (confirm("Delete this discount?"))
                     commit({
                       ...data,
@@ -1072,183 +1233,187 @@ function Discounts() {
         </div>
       )}
       {draft && (
-        <form
-          className="admin-card discount-editor"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (
-              commit({
-                ...data,
-                discounts: [
-                  ...data.discounts.filter((d) => d.id !== draft.id),
-                  draft,
-                ],
-              })
-            )
-              setDraft(null);
-          }}
-        >
-          <div className="admin-section-head">
-            <h2>Design your offer</h2>
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Close discount editor"
-              onClick={() => setDraft(null)}
-            >
-              ×
-            </button>
-          </div>
-          <label>
-            Offer name
-            <input
-              required
-              value={draft.name}
-              onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              placeholder="A little seasonal bliss"
-            />
-          </label>
-          <div className="field-grid">
-            <label>
-              Discount type
-              <select
-                value={draft.kind}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    kind: e.target.value as Discount["kind"],
-                    value: 10,
-                  })
-                }
+        <Overlay title="Discount editor" onClose={() => setDraft(null)}>
+          <form
+            className="admin-card discount-editor"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (
+                await commit({
+                  ...data,
+                  discounts: [
+                    ...data.discounts.filter((d) => d.id !== draft.id),
+                    draft,
+                  ],
+                })
+              )
+                setDraft(null);
+            }}
+          >
+            <div className="admin-section-head">
+              <h2>Design your offer</h2>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Close discount editor"
+                onClick={() => setDraft(null)}
               >
-                <option value="percent">Percentage</option>
-                <option value="fixed">Fixed amount (£)</option>
-              </select>
-            </label>
+                ×
+              </button>
+            </div>
             <label>
-              {draft.kind === "percent" ? "Percentage off" : "Amount off (£)"}
+              Offer name
               <input
-                type="number"
-                min={draft.kind === "percent" ? 0.01 : 0.01}
-                max={draft.kind === "percent" ? 100 : undefined}
-                step="0.01"
                 required
-                value={
-                  draft.kind === "percent" ? draft.value : draft.value / 100
-                }
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    value:
-                      draft.kind === "percent"
-                        ? Number(e.target.value)
-                        : Math.round(Number(e.target.value) * 100),
-                  })
-                }
+                value={draft.name}
+                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                placeholder="A little seasonal bliss"
               />
             </label>
-          </div>
-          <label>
-            Apply to
-            <select
-              value={draft.target}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  target: e.target.value as Discount["target"],
-                })
-              }
-            >
-              <option value="category">Entire category</option>
-              <option value="products">Selected products</option>
-            </select>
-          </label>
-          {draft.target === "category" ? (
+            <div className="field-grid">
+              <label>
+                Discount type
+                <select
+                  value={draft.kind}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      kind: e.target.value as Discount["kind"],
+                      value: 10,
+                    })
+                  }
+                >
+                  <option value="percent">Percentage</option>
+                  <option value="fixed">Fixed amount (£)</option>
+                </select>
+              </label>
+              <label>
+                {draft.kind === "percent" ? "Percentage off" : "Amount off (£)"}
+                <input
+                  type="number"
+                  min={draft.kind === "percent" ? 0.01 : 0.01}
+                  max={draft.kind === "percent" ? 100 : undefined}
+                  step="0.01"
+                  required
+                  value={
+                    draft.kind === "percent" ? draft.value : draft.value / 100
+                  }
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      value:
+                        draft.kind === "percent"
+                          ? Number(e.target.value)
+                          : Math.round(Number(e.target.value) * 100),
+                    })
+                  }
+                />
+              </label>
+            </div>
             <label>
-              Category
+              Apply to
               <select
-                value={draft.category}
+                value={draft.target}
                 onChange={(e) =>
-                  setDraft({ ...draft, category: e.target.value })
+                  setDraft({
+                    ...draft,
+                    target: e.target.value as Discount["target"],
+                  })
                 }
               >
-                {data.catalogue.categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
+                <option value="category">Entire category</option>
+                <option value="products">Selected products</option>
               </select>
             </label>
-          ) : (
-            <div className="discount-picks">
-              {data.catalogue.categories.map((c) => (
-                <fieldset key={c.id}>
-                  <legend>{c.name}</legend>
-                  {data.catalogue.products
-                    .filter((p) => p.category === c.id && !p.concept)
-                    .map((p) => (
-                      <label className="admin-check" key={p.slug}>
-                        <input
-                          type="checkbox"
-                          checked={draft.products.includes(p.slug)}
-                          onChange={(e) =>
-                            setDraft({
-                              ...draft,
-                              products: e.target.checked
-                                ? [...draft.products, p.slug]
-                                : draft.products.filter((id) => id !== p.slug),
-                            })
-                          }
-                        />
-                        {p.name}
-                      </label>
-                    ))}
-                </fieldset>
-              ))}
-            </div>
-          )}
-          <label className="admin-check">
-            <input
-              type="checkbox"
-              checked={draft.enabled}
-              onChange={(e) =>
-                setDraft({ ...draft, enabled: e.target.checked })
-              }
-            />{" "}
-            Offer enabled
-          </label>
-          <div className="discount-preview">
-            <h3>Price preview</h3>
-            {targetProducts.slice(0, 4).map((p) => {
-              const v = p.combinations![0];
-              const current = unitPrice(p, v, [
-                ...data.discounts.filter((d) => d.id !== draft.id),
-                draft,
-              ]);
-              return (
-                <p key={p.slug}>
-                  <span>
-                    {p.name} · {label(v)}
-                  </span>
-                  <span>
-                    <del>{money(v.price)}</del>{" "}
-                    <strong>{money(current)}</strong>
-                  </span>
-                </p>
-              );
-            })}
-            {!targetProducts.length && (
-              <p>Select products to preview prices.</p>
+            {draft.target === "category" ? (
+              <label>
+                Category
+                <select
+                  value={draft.category}
+                  onChange={(e) =>
+                    setDraft({ ...draft, category: e.target.value })
+                  }
+                >
+                  {data.catalogue.categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <div className="discount-picks">
+                {data.catalogue.categories.map((c) => (
+                  <fieldset key={c.id}>
+                    <legend>{c.name}</legend>
+                    {data.catalogue.products
+                      .filter((p) => p.category === c.id && !p.concept)
+                      .map((p) => (
+                        <label className="admin-check" key={p.slug}>
+                          <input
+                            type="checkbox"
+                            checked={draft.products.includes(p.slug)}
+                            onChange={(e) =>
+                              setDraft({
+                                ...draft,
+                                products: e.target.checked
+                                  ? [...draft.products, p.slug]
+                                  : draft.products.filter(
+                                      (id) => id !== p.slug,
+                                    ),
+                              })
+                            }
+                          />
+                          {p.name}
+                        </label>
+                      ))}
+                  </fieldset>
+                ))}
+              </div>
             )}
-            <small>
-              Includes existing sale prices and active offers. Lowest price
-              wins.
-            </small>
-          </div>
-          <button className="admin-button primary" type="submit">
-            Save discount
-          </button>
-        </form>
+            <label className="admin-check">
+              <input
+                type="checkbox"
+                checked={draft.enabled}
+                onChange={(e) =>
+                  setDraft({ ...draft, enabled: e.target.checked })
+                }
+              />{" "}
+              Offer enabled
+            </label>
+            <div className="discount-preview">
+              <h3>Price preview</h3>
+              {targetProducts.slice(0, 4).map((p) => {
+                const v = p.combinations![0];
+                const current = unitPrice(p, v, [
+                  ...data.discounts.filter((d) => d.id !== draft.id),
+                  draft,
+                ]);
+                return (
+                  <p key={p.slug}>
+                    <span>
+                      {p.name} · {label(v)}
+                    </span>
+                    <span>
+                      <del>{money(v.price)}</del>{" "}
+                      <strong>{money(current)}</strong>
+                    </span>
+                  </p>
+                );
+              })}
+              {!targetProducts.length && (
+                <p>Select products to preview prices.</p>
+              )}
+              <small>
+                Includes existing sale prices and active offers. Lowest price
+                wins.
+              </small>
+            </div>
+            <button className="admin-button primary" type="submit">
+              Save discount
+            </button>
+          </form>
+        </Overlay>
       )}
     </>
   );
@@ -1284,7 +1449,7 @@ function OrderTable({
                   <strong>{o.id}</strong>
                 )}
                 <small className="block-muted">
-                  {o.sample ? "Sample order" : "Local demo order"}
+                  {o.sample ? "Sample order" : "Store order"}
                 </small>
               </td>
               <td>{o.customer.name}</td>
@@ -1343,99 +1508,99 @@ function Orders() {
         <OrderTable orders={orders} onSelect={(o) => setSelected(o.id)} />
       </section>
       {o && (
-        <section className="admin-card order-detail">
-          <div className="admin-section-head">
-            <div>
-              <h2>{o.id}</h2>
-              <p className="admin-hint">
-                {o.sample
-                  ? "Illustrative sample order"
-                  : "Browser-local demo order"}{" "}
-                · No payment collected
-              </p>
-            </div>
-            <button
-              className="icon-button"
-              aria-label="Close order"
-              onClick={() => setSelected("")}
-            >
-              ×
-            </button>
-          </div>
-          <div className="field-grid">
-            <div>
-              <h3>Delivery details</h3>
-              <p>
-                {o.customer.name}
-                <br />
-                {o.customer.email}
-                <br />
-                {o.customer.address}
-                <br />
-                {o.customer.city}, {o.customer.postcode}
-                <br />
-                {o.customer.country}
-              </p>
-            </div>
-            <label>
-              Order status
-              <select
-                value={o.status}
-                disabled={o.status === "Cancelled"}
-                onChange={(e) => {
-                  const status = e.target.value as Order["status"];
-                  if (
-                    status === "Cancelled" &&
-                    !confirm(
-                      "Cancel this demo order? Its stock will be restored once.",
-                    )
-                  )
-                    return;
-                  orderStatus(o.id, status);
-                }}
-              >
-                {["Processing", "Shipped", "Delivered", "Cancelled"].map(
-                  (s) => (
-                    <option key={s}>{s}</option>
-                  ),
-                )}
-              </select>
-              {o.status === "Cancelled" && (
-                <small>Cancelled orders cannot be reopened.</small>
-              )}
-            </label>
-          </div>
-          {o.lines.map((l) => (
-            <div
-              className="checkout-line"
-              key={`${l.productId}:${l.variantId}`}
-            >
-              <MediaImage src={l.image} alt={l.name} />
+        <Overlay title="Order details" onClose={() => setSelected("")}>
+          <section className="admin-card order-detail">
+            <div className="admin-section-head">
               <div>
-                <h3>{l.name}</h3>
-                <p>
-                  {l.attributes} · Qty {l.quantity}
+                <h2>{o.id}</h2>
+                <p className="admin-hint">
+                  {o.sample ? "Illustrative sample order" : "Store order"} ·
+                  Payment not collected online
                 </p>
-                <small>{l.sku}</small>
               </div>
-              <strong>{money(l.price * l.quantity)}</strong>
+              <button
+                className="icon-button"
+                aria-label="Close order"
+                onClick={() => setSelected("")}
+              >
+                ×
+              </button>
             </div>
-          ))}
-          <div className="cart-summary">
-            <p>
-              <span>Subtotal</span>
-              <strong>{money(o.subtotal)}</strong>
-            </p>
-            <p>
-              <span>Delivery</span>
-              <strong>{money(o.delivery)}</strong>
-            </p>
-            <p className="cart-total">
-              <span>Total</span>
-              <strong>{money(o.total)}</strong>
-            </p>
-          </div>
-        </section>
+            <div className="field-grid">
+              <div>
+                <h3>Delivery details</h3>
+                <p>
+                  {o.customer.name}
+                  <br />
+                  {o.customer.email}
+                  <br />
+                  {o.customer.address}
+                  <br />
+                  {o.customer.city}, {o.customer.postcode}
+                  <br />
+                  {o.customer.country}
+                </p>
+              </div>
+              <label>
+                Order status
+                <select
+                  value={o.status}
+                  disabled={o.status === "Cancelled"}
+                  onChange={(e) => {
+                    const status = e.target.value as Order["status"];
+                    if (
+                      status === "Cancelled" &&
+                      !confirm(
+                        "Cancel this order? Its stock will be restored once.",
+                      )
+                    )
+                      return;
+                    orderStatus(o.id, status);
+                  }}
+                >
+                  {["Processing", "Shipped", "Delivered", "Cancelled"].map(
+                    (s) => (
+                      <option key={s}>{s}</option>
+                    ),
+                  )}
+                </select>
+                {o.status === "Cancelled" && (
+                  <small>Cancelled orders cannot be reopened.</small>
+                )}
+              </label>
+            </div>
+            {o.lines.map((l) => (
+              <div
+                className="checkout-line"
+                key={`${l.productId}:${l.variantId}`}
+              >
+                <MediaImage src={l.image} alt={l.name} />
+                <div>
+                  <h3>{l.name}</h3>
+                  <p>
+                    {l.attributes} · Qty {l.quantity}
+                  </p>
+                  <small>{l.sku}</small>
+                </div>
+                <strong>{money(l.price * l.quantity)}</strong>
+              </div>
+            ))}
+            <div className="cart-summary">
+              <p>
+                <span>Subtotal</span>
+                <strong>{money(o.subtotal)}</strong>
+              </p>
+              <p>
+                <span>Delivery</span>
+                <strong>{money(o.delivery)}</strong>
+              </p>
+              <p className="cart-total">
+                <span>Total</span>
+                <strong>{money(o.total)}</strong>
+              </p>
+            </div>
+          </section>
+        </Overlay>
       )}
     </>
   );
@@ -1453,9 +1618,9 @@ function Settings() {
     <div className="settings-grid">
       <form
         className="admin-card"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          if (commit({ ...data, settings: draft }))
+          if (await commit({ ...data, settings: draft }))
             setMessage("Store settings saved.");
         }}
       >
@@ -1537,15 +1702,18 @@ function Settings() {
         {message && <p role="status">{message}</p>}
       </form>
       <div>
+        <OwnerPassword />
         <section className="admin-card">
-          <span className="admin-badge">Browser-local demo</span>
+          <span className="admin-badge">Connected store</span>
           <h2>A home for your work.</h2>
           <p>
-            Catalogue, stock, settings, cart, and demo orders are saved on this
-            device. Uploaded photographs are kept in this browser’s image
-            storage.
+            Catalogue, stock, offers and orders are stored in Supabase. Product
+            photographs are compressed and delivered through Cloudinary.
           </p>
-          <p>Supabase and Cloudinary will be connected later.</p>
+          <p>
+            eBay, Shopify and Stripe connections can be added later. Inventory
+            remains centrally managed here.
+          </p>
           <button
             className="admin-button"
             disabled={busy}
@@ -1567,7 +1735,7 @@ function Settings() {
             <input
               type="file"
               accept=".json,application/json"
-              disabled={busy}
+              disabled={busy || useCommerce.getState().connected}
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 e.target.value = "";
@@ -1586,7 +1754,10 @@ function Settings() {
             />
           </label>
         </section>
-        <section className="admin-card reset-card">
+        <section
+          className="admin-card reset-card"
+          hidden={useCommerce.getState().connected}
+        >
           <h3>Start fresh</h3>
           <p>
             Reset the catalogue, inventory, offers, settings, cart, and orders
@@ -1594,7 +1765,7 @@ function Settings() {
           </p>
           <button
             className="admin-button danger"
-            onClick={() => {
+            onClick={async () => {
               if (
                 confirm(
                   "Reset all demo changes in this browser? Export a backup first if you want to keep your work.",
