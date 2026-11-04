@@ -65,8 +65,8 @@ export default function About() {
             are clearly marked, so you can enjoy the inspiration and know what
             you’re viewing.
           </p>
-          <Link className="text-link" href="/enquiry">
-            Tell us what caught your eye <Arrow diagonal />
+          <Link className="text-link" href="/catalogue">
+            Find your next favourite <Arrow diagonal />
           </Link>
         </div>
       </section>

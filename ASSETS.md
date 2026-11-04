@@ -37,3 +37,26 @@ Generated with the image-generation tool, referencing the official Blissworld lo
 - `cocoa-editorial.webp`: promotional edit referencing the supplied cocoa tracksuit and official logo, adding a small gold embroidered mark and a styled setting. Used as an editorial, not as an original product photograph.
 
 Generated source PNGs remain in the desktop app’s generated-images folder. The project contains independent WebP copies of all images it uses.
+
+## Full-width campaigns (October 2026)
+
+- `public/images/editorial/everyday-campaign-v2.webp`: generated campaign still life combining a burgundy handbag, ivory bottle, cocoa knitwear and a scarf on travertine plinths.
+- `public/images/editorial/school-campaign-v2.webp`: generated campaign still life combining a lavender backpack, sage lunch bag and pastel school accessories.
+
+Both images are styled concepts, labelled as such in the homepage hero, and are not inventory photographs. The featured-product spotlight uses catalogue product photographs and links to the corresponding product details.
+
+## Transparent header identity
+
+`monogram-transparent.png` is a refined transparent cutout generated from the supplied crowned gold monogram. `monogram-transparent.webp` is its web version. Both preserve an alpha channel, including the spaces inside the letterforms. The header uses the WebP without blend effects; the browser icon uses the PNG. The original boxed monogram is retained as source material.
+
+## Individually photographed variants
+
+`public/images/products/` contains square, white-padded crops from the supplied
+collection sheets, with no recolouring or generated product changes. The mapping
+of styles, categories, colour labels and matching angle photographs lives in
+`src/data/extracted-products.json`. `scripts/extract-products.py` reproduces these
+crops with Pillow. Collection 10 is the logo and is excluded from product listings.
+Materials, dimensions and stock are not inferred from photographs. Existing
+concept listings retain their concept labels. New styles without supplied pricing
+use “Price on enquiry”. A one-time catalogue migration adds the supplied styles
+and options to saved catalogues while retaining existing prices and copy.

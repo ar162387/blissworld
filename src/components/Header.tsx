@@ -1,72 +1,113 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
-import { usePathname } from "next/navigation";
-import { Arrow } from "./Icons";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useStore } from "./store/StoreProvider";
+import { categorySearchHref } from "@/data/shopping";
+import "./Shopping.css";
+import { useCommerce } from "@/lib/demo-store";
+
 export function Header() {
-  const [open, setOpen] = useState(false);
+  const count = useCommerce((s) =>
+    s.data.cart.reduce((n, l) => n + l.quantity, 0),
+  );
+  const openCart = useCommerce((s) => s.setCartOpen);
   const path = usePathname();
+  const name = useCommerce((s) => s.data.settings.name);
+  const params = useSearchParams();
+  const { store } = useStore();
+  const category = path.startsWith("/collections/")
+    ? decodeURIComponent(path.split("/")[2])
+    : params.get("category") || "";
+  const selected = store.categories.find((item) => item.id === category);
+  const query = params.get("q") ?? selected?.name ?? "";
+  const selectedId =
+    selected?.id ??
+    store.categories.find(
+      (item) => item.name.toLowerCase() === query.trim().toLowerCase(),
+    )?.id;
+  const isResults =
+    (path === "/catalogue" && !params.get("item")) ||
+    path.startsWith("/collections/");
+  if (path === "/studio") return null;
   return (
-    <>
-      <div className="announcement">
-        A little more bliss, in the everyday.{" "}
-        <span>
-          Discover the Blissworld collection <span aria-hidden="true">↗</span>
-        </span>
-      </div>
-      <header className="site-header">
-        <Link
-          className="brand"
-          href="/"
-          aria-label="Blissworld home"
-          onClick={() => setOpen(false)}
-        >
-          <Image src="/images/monogram.webp" width={42} height={42} alt="" />
-          <span>
-            BLISSWORLD<small>QUALITY · STYLE · EVERYDAY LIVING</small>
-          </span>
+    <header
+      className={`shopping-header ${isResults ? "shopping-header-results" : ""}`}
+    >
+      <div className="shopping-header-main">
+        <Link className="shopping-brand" href="/" aria-label="Blissworld home">
+          <Image
+            src="/images/monogram-transparent.webp"
+            width={44}
+            height={44}
+            alt=""
+          />
+          <span>{name.toUpperCase()}</span>
         </Link>
+        <form
+          className="shopping-search"
+          action="/catalogue"
+          role="search"
+          key={`${category}:${query}`}
+        >
+          <label className="shopping-search-input">
+            <span className="sr-only">Search products</span>
+            <input
+              name="q"
+              type="search"
+              defaultValue={query}
+              placeholder="Search bags, school essentials, colours…"
+            />
+          </label>
+          <button type="submit" aria-label="Search">
+            <svg
+              aria-hidden="true"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <circle
+                cx="10.5"
+                cy="10.5"
+                r="6.5"
+                stroke="currentColor"
+                strokeWidth="1.7"
+              />
+              <path d="m16 16 5 5" stroke="currentColor" strokeWidth="1.7" />
+            </svg>
+          </button>
+        </form>
         <button
-          className="menu-toggle"
-          aria-label={open ? "Close navigation" : "Open navigation"}
-          aria-expanded={open}
-          aria-controls="main-nav"
-          onClick={() => setOpen(!open)}
+          type="button"
+          data-cart-trigger
+          className="shopping-help cart-trigger"
+          onClick={() => openCart(true)}
+          aria-label={`Open shopping bag, ${count} ${count === 1 ? "item" : "items"}`}
         >
-          {open ? "Close −" : "Menu +"}
+          Bag <span className="cart-count">{count}</span>
         </button>
-        <nav
-          id="main-nav"
-          className={open ? "main-nav is-open" : "main-nav"}
-          aria-label="Main navigation"
-        >
+      </div>
+      {isResults && (
+        <nav className="shopping-category-nav" aria-label="Shop by category">
           <Link
-            className={path === "/catalogue" ? "active" : ""}
             href="/catalogue"
-            onClick={() => setOpen(false)}
+            className={path === "/catalogue" && !selectedId ? "selected" : ""}
           >
-            The collection
+            Shop all
           </Link>
-          <Link href="/#book" onClick={() => setOpen(false)}>
-            The lookbook
-          </Link>
-          <Link
-            className={path === "/about" ? "active" : ""}
-            href="/about"
-            onClick={() => setOpen(false)}
-          >
-            Our world
-          </Link>
-          <Link
-            className="nav-enquiry"
-            href="/enquiry"
-            onClick={() => setOpen(false)}
-          >
-            Let’s talk <Arrow diagonal />
-          </Link>
+          {store.categories.map((item) => (
+            <Link
+              key={item.id}
+              href={categorySearchHref(item)}
+              className={selectedId === item.id ? "selected" : ""}
+              aria-current={selectedId === item.id ? "page" : undefined}
+            >
+              {item.name}
+            </Link>
+          ))}
         </nav>
-      </header>
-    </>
+      )}
+    </header>
   );
 }

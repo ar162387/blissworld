@@ -68,6 +68,8 @@ if (urlFlag !== -1) {
     "/about",
     "/catalogue",
     "/enquiry",
+    "/studio",
+    "/checkout",
     ...categories.map((c) => `/collections/${c.id}`),
     ...products.map((p) => `/products/${p.slug}`),
   ];
@@ -89,10 +91,14 @@ if (urlFlag !== -1) {
     "/collections/not-a-collection",
   ]) {
     const response = await fetch(new URL(route, base));
-    assert.equal(response.status, 404, `${route} must return 404`);
+    assert.equal(
+      response.status,
+      200,
+      `${route} must render a client-resolved route shell`,
+    );
   }
   console.log(
-    `${routes.length} routes and two missing-route responses verified.`,
+    `${routes.length} routes and two local-catalogue route shells verified.`,
   );
 }
 console.log(

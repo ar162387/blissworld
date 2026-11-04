@@ -1,22 +1,14 @@
-import { Catalogue } from "@/components/Catalogue";
+import { Suspense } from "react";
+import { Storefront } from "@/components/store/Storefront";
 export const metadata = { title: "The collection" };
 export default function CataloguePage() {
   return (
     <main id="main">
-      <div className="page-intro">
-        <p className="eyebrow">THE BLISSWORLD COLLECTION</p>
-        <h1>
-          Little things.
-          <br />
-          <em>Lovely possibilities.</em>
-        </h1>
-        <p>
-          Discover your everyday favourites, and a few new ideas.
-          <br />
-          Bags, school days, soft layers, and moments of bliss.
-        </p>
-      </div>
-      <Catalogue />
+      <Suspense
+        fallback={<div className="page-intro">Opening the collection…</div>}
+      >
+        <Storefront />
+      </Suspense>
     </main>
   );
 }

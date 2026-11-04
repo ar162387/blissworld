@@ -12,3 +12,6 @@ out/
 .netlify/
 coverage/
 *.log
+
+# Private catalogue database, sessions and owner credentials
+.data/

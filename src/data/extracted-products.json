@@ -1,0 +1,523 @@
+[
+  {
+    "slug": "ivory-top-handle",
+    "name": "The Signature Top Handle",
+    "category": "handbags",
+    "options": [
+      {
+        "id": "ivory-top-handle-silver-grey",
+        "name": "Silver grey",
+        "image": "/images/products/ivory-top-handle-silver-grey.webp",
+        "gallery": [
+          "/images/products/ivory-top-handle-silver-grey.webp",
+          "/images/products/ivory-top-handle-silver-grey-view-1.webp",
+          "/images/products/ivory-top-handle-silver-grey-view-2.webp",
+          "/images/products/ivory-top-handle-silver-grey-view-3.webp"
+        ]
+      },
+      {
+        "id": "ivory-top-handle-black",
+        "name": "Black",
+        "image": "/images/products/ivory-top-handle-black.webp"
+      },
+      {
+        "id": "ivory-top-handle-sand",
+        "name": "Sand",
+        "image": "/images/products/ivory-top-handle-sand.webp"
+      },
+      {
+        "id": "ivory-top-handle-chocolate",
+        "name": "Chocolate",
+        "image": "/images/products/ivory-top-handle-chocolate.webp"
+      },
+      {
+        "id": "ivory-top-handle-burgundy",
+        "name": "Burgundy",
+        "image": "/images/products/ivory-top-handle-burgundy.webp"
+      },
+      {
+        "id": "ivory-top-handle-tan",
+        "name": "Tan",
+        "image": "/images/products/ivory-top-handle-tan.webp"
+      },
+      {
+        "id": "ivory-top-handle-ivory",
+        "name": "Ivory",
+        "image": "/images/products/ivory-top-handle-ivory.webp"
+      },
+      {
+        "id": "ivory-top-handle-blush",
+        "name": "Blush",
+        "image": "/images/products/ivory-top-handle-blush.webp"
+      }
+    ]
+  },
+  {
+    "slug": "bar-clasp-satchel",
+    "name": "The Bar Clasp Satchel",
+    "category": "handbags",
+    "options": [
+      {
+        "id": "bar-clasp-satchel-tan",
+        "name": "Tan",
+        "image": "/images/products/bar-clasp-satchel-tan.webp"
+      },
+      {
+        "id": "bar-clasp-satchel-black",
+        "name": "Black",
+        "image": "/images/products/bar-clasp-satchel-black.webp"
+      },
+      {
+        "id": "bar-clasp-satchel-ivory",
+        "name": "Ivory",
+        "image": "/images/products/bar-clasp-satchel-ivory.webp"
+      },
+      {
+        "id": "bar-clasp-satchel-burgundy",
+        "name": "Burgundy",
+        "image": "/images/products/bar-clasp-satchel-burgundy.webp"
+      },
+      {
+        "id": "bar-clasp-satchel-taupe",
+        "name": "Taupe",
+        "image": "/images/products/bar-clasp-satchel-taupe.webp"
+      },
+      {
+        "id": "bar-clasp-satchel-blush",
+        "name": "Blush",
+        "image": "/images/products/bar-clasp-satchel-blush.webp"
+      }
+    ]
+  },
+  {
+    "slug": "monogram-satchel",
+    "name": "The Monogram Satchel",
+    "category": "handbags",
+    "options": [
+      {
+        "id": "monogram-satchel-sand",
+        "name": "Sand",
+        "image": "/images/products/monogram-satchel-sand.webp"
+      },
+      {
+        "id": "monogram-satchel-tan",
+        "name": "Tan",
+        "image": "/images/products/monogram-satchel-tan.webp"
+      },
+      {
+        "id": "monogram-satchel-black",
+        "name": "Black",
+        "image": "/images/products/monogram-satchel-black.webp"
+      },
+      {
+        "id": "monogram-satchel-burgundy",
+        "name": "Burgundy",
+        "image": "/images/products/monogram-satchel-burgundy.webp"
+      },
+      {
+        "id": "monogram-satchel-ivory",
+        "name": "Ivory",
+        "image": "/images/products/monogram-satchel-ivory.webp"
+      }
+    ]
+  },
+  {
+    "slug": "black-top-handle",
+    "name": "The Chain Top Handle",
+    "category": "handbags",
+    "options": [
+      {
+        "id": "black-top-handle-silver",
+        "name": "Silver",
+        "image": "/images/products/black-top-handle-silver.webp"
+      },
+      {
+        "id": "black-top-handle-black",
+        "name": "Black",
+        "image": "/images/products/black-top-handle-black.webp"
+      },
+      {
+        "id": "black-top-handle-sand",
+        "name": "Sand",
+        "image": "/images/products/black-top-handle-sand.webp"
+      },
+      {
+        "id": "black-top-handle-chocolate",
+        "name": "Chocolate",
+        "image": "/images/products/black-top-handle-chocolate.webp"
+      },
+      {
+        "id": "black-top-handle-burgundy",
+        "name": "Burgundy",
+        "image": "/images/products/black-top-handle-burgundy.webp"
+      },
+      {
+        "id": "black-top-handle-ivory",
+        "name": "Ivory",
+        "image": "/images/products/black-top-handle-ivory.webp"
+      },
+      {
+        "id": "black-top-handle-tan",
+        "name": "Tan",
+        "image": "/images/products/black-top-handle-tan.webp"
+      },
+      {
+        "id": "black-top-handle-blush",
+        "name": "Blush",
+        "image": "/images/products/black-top-handle-blush.webp"
+      }
+    ]
+  },
+  {
+    "slug": "turnlock-satchel",
+    "name": "The Turnlock Satchel",
+    "category": "handbags",
+    "options": [
+      {
+        "id": "turnlock-satchel-ivory",
+        "name": "Ivory",
+        "image": "/images/products/turnlock-satchel-ivory.webp",
+        "gallery": [
+          "/images/products/turnlock-satchel-ivory.webp",
+          "/images/products/turnlock-satchel-ivory-view-1.webp",
+          "/images/products/turnlock-satchel-ivory-view-2.webp",
+          "/images/products/turnlock-satchel-ivory-view-3.webp"
+        ]
+      },
+      {
+        "id": "turnlock-satchel-black",
+        "name": "Black",
+        "image": "/images/products/turnlock-satchel-black.webp"
+      },
+      {
+        "id": "turnlock-satchel-tan",
+        "name": "Tan",
+        "image": "/images/products/turnlock-satchel-tan.webp"
+      },
+      {
+        "id": "turnlock-satchel-chocolate",
+        "name": "Chocolate",
+        "image": "/images/products/turnlock-satchel-chocolate.webp"
+      },
+      {
+        "id": "turnlock-satchel-sand",
+        "name": "Sand",
+        "image": "/images/products/turnlock-satchel-sand.webp"
+      },
+      {
+        "id": "turnlock-satchel-burgundy",
+        "name": "Burgundy",
+        "image": "/images/products/turnlock-satchel-burgundy.webp"
+      }
+    ]
+  },
+  {
+    "slug": "heart-charm-satchel",
+    "name": "The Heart Charm Satchel",
+    "category": "handbags",
+    "options": [
+      {
+        "id": "heart-charm-satchel-black",
+        "name": "Black",
+        "image": "/images/products/heart-charm-satchel-black.webp"
+      },
+      {
+        "id": "heart-charm-satchel-ivory",
+        "name": "Ivory",
+        "image": "/images/products/heart-charm-satchel-ivory.webp"
+      },
+      {
+        "id": "heart-charm-satchel-chocolate",
+        "name": "Chocolate",
+        "image": "/images/products/heart-charm-satchel-chocolate.webp"
+      },
+      {
+        "id": "heart-charm-satchel-burgundy",
+        "name": "Burgundy",
+        "image": "/images/products/heart-charm-satchel-burgundy.webp"
+      },
+      {
+        "id": "heart-charm-satchel-blush",
+        "name": "Blush",
+        "image": "/images/products/heart-charm-satchel-blush.webp"
+      },
+      {
+        "id": "heart-charm-satchel-sand",
+        "name": "Sand",
+        "image": "/images/products/heart-charm-satchel-sand.webp"
+      }
+    ]
+  },
+  {
+    "slug": "chain-flap-bag",
+    "name": "The Chain Flap Bag",
+    "category": "handbags",
+    "options": [
+      {
+        "id": "chain-flap-bag-sand",
+        "name": "Sand",
+        "image": "/images/products/chain-flap-bag-sand.webp"
+      },
+      {
+        "id": "chain-flap-bag-black",
+        "name": "Black",
+        "image": "/images/products/chain-flap-bag-black.webp"
+      },
+      {
+        "id": "chain-flap-bag-tan",
+        "name": "Tan",
+        "image": "/images/products/chain-flap-bag-tan.webp"
+      },
+      {
+        "id": "chain-flap-bag-blush",
+        "name": "Blush",
+        "image": "/images/products/chain-flap-bag-blush.webp"
+      },
+      {
+        "id": "chain-flap-bag-chocolate",
+        "name": "Chocolate",
+        "image": "/images/products/chain-flap-bag-chocolate.webp"
+      },
+      {
+        "id": "chain-flap-bag-ivory",
+        "name": "Ivory",
+        "image": "/images/products/chain-flap-bag-ivory.webp"
+      }
+    ]
+  },
+  {
+    "slug": "burgundy-shoulder",
+    "name": "The Crescent Shoulder Bag",
+    "category": "handbags",
+    "options": [
+      {
+        "id": "burgundy-shoulder-black-textured",
+        "name": "Black textured",
+        "image": "/images/products/burgundy-shoulder-black-textured.webp"
+      },
+      {
+        "id": "burgundy-shoulder-ivory",
+        "name": "Ivory",
+        "image": "/images/products/burgundy-shoulder-ivory.webp",
+        "gallery": [
+          "/images/products/burgundy-shoulder-ivory.webp",
+          "/images/products/burgundy-shoulder-ivory-view-1.webp",
+          "/images/products/burgundy-shoulder-ivory-view-2.webp",
+          "/images/products/burgundy-shoulder-ivory-view-3.webp",
+          "/images/products/burgundy-shoulder-ivory-view-4.webp"
+        ]
+      },
+      {
+        "id": "burgundy-shoulder-black-smooth",
+        "name": "Black smooth",
+        "image": "/images/products/burgundy-shoulder-black-smooth.webp"
+      },
+      {
+        "id": "burgundy-shoulder-burgundy",
+        "name": "Burgundy",
+        "image": "/images/products/burgundy-shoulder-burgundy.webp"
+      },
+      {
+        "id": "burgundy-shoulder-teal",
+        "name": "Teal",
+        "image": "/images/products/burgundy-shoulder-teal.webp"
+      }
+    ]
+  },
+  {
+    "slug": "tan-tote",
+    "name": "The Everyday Tote",
+    "category": "handbags",
+    "options": [
+      {
+        "id": "tan-tote-tan",
+        "name": "Tan",
+        "image": "/images/products/tan-tote-tan.webp"
+      },
+      {
+        "id": "tan-tote-navy",
+        "name": "Navy",
+        "image": "/images/products/tan-tote-navy.webp"
+      },
+      {
+        "id": "tan-tote-ivory",
+        "name": "Ivory",
+        "image": "/images/products/tan-tote-ivory.webp"
+      },
+      {
+        "id": "tan-tote-burgundy",
+        "name": "Burgundy",
+        "image": "/images/products/tan-tote-burgundy.webp"
+      },
+      {
+        "id": "tan-tote-chocolate",
+        "name": "Chocolate",
+        "image": "/images/products/tan-tote-chocolate.webp"
+      },
+      {
+        "id": "tan-tote-black",
+        "name": "Black",
+        "image": "/images/products/tan-tote-black.webp"
+      },
+      {
+        "id": "tan-tote-olive",
+        "name": "Olive",
+        "image": "/images/products/tan-tote-olive.webp"
+      }
+    ]
+  },
+  {
+    "slug": "teal-handbag",
+    "name": "The Hardware Top Handle",
+    "category": "handbags",
+    "options": [
+      {
+        "id": "teal-handbag-teal",
+        "name": "Teal",
+        "image": "/images/products/teal-handbag-teal.webp"
+      },
+      {
+        "id": "teal-handbag-berry",
+        "name": "Berry",
+        "image": "/images/products/teal-handbag-berry.webp"
+      },
+      {
+        "id": "teal-handbag-taupe",
+        "name": "Taupe",
+        "image": "/images/products/teal-handbag-taupe.webp"
+      },
+      {
+        "id": "teal-handbag-chocolate",
+        "name": "Chocolate",
+        "image": "/images/products/teal-handbag-chocolate.webp"
+      }
+    ]
+  },
+  {
+    "slug": "lavender-backpack",
+    "name": "The Adventure School Bag",
+    "category": "school",
+    "options": [
+      {
+        "id": "lavender-backpack-pink",
+        "name": "Pink",
+        "image": "/images/products/lavender-backpack-pink.webp"
+      },
+      {
+        "id": "lavender-backpack-lavender",
+        "name": "Lavender",
+        "image": "/images/products/lavender-backpack-lavender.webp"
+      },
+      {
+        "id": "lavender-backpack-burgundy",
+        "name": "Burgundy",
+        "image": "/images/products/lavender-backpack-burgundy.webp"
+      },
+      {
+        "id": "lavender-backpack-orange-navy",
+        "name": "Orange & navy",
+        "image": "/images/products/lavender-backpack-orange-navy.webp"
+      },
+      {
+        "id": "lavender-backpack-blue-navy",
+        "name": "Blue & navy",
+        "image": "/images/products/lavender-backpack-blue-navy.webp",
+        "gallery": [
+          "/images/products/lavender-backpack-blue-navy.webp",
+          "/images/products/lavender-backpack-blue-navy-view-1.webp",
+          "/images/products/lavender-backpack-blue-navy-view-2.webp",
+          "/images/products/lavender-backpack-blue-navy-view-3.webp",
+          "/images/products/lavender-backpack-blue-navy-view-4.webp"
+        ]
+      },
+      {
+        "id": "lavender-backpack-green-navy",
+        "name": "Green & navy",
+        "image": "/images/products/lavender-backpack-green-navy.webp"
+      }
+    ]
+  },
+  {
+    "slug": "dino-backpack",
+    "name": "The Little Explorer Bag",
+    "category": "school",
+    "options": [
+      {
+        "id": "dino-backpack-pink-sky",
+        "name": "Pink & sky",
+        "image": "/images/products/dino-backpack-pink-sky.webp",
+        "gallery": [
+          "/images/products/dino-backpack-pink-sky.webp",
+          "/images/products/dino-backpack-pink-sky-view-1.webp"
+        ]
+      },
+      {
+        "id": "dino-backpack-lavender-mint",
+        "name": "Lavender & mint",
+        "image": "/images/products/dino-backpack-lavender-mint.webp"
+      },
+      {
+        "id": "dino-backpack-coral-aqua",
+        "name": "Coral & aqua",
+        "image": "/images/products/dino-backpack-coral-aqua.webp"
+      },
+      {
+        "id": "dino-backpack-sky-lavender",
+        "name": "Sky & lavender",
+        "image": "/images/products/dino-backpack-sky-lavender.webp"
+      },
+      {
+        "id": "dino-backpack-turquoise-tan",
+        "name": "Turquoise & tan",
+        "image": "/images/products/dino-backpack-turquoise-tan.webp"
+      },
+      {
+        "id": "dino-backpack-navy-red",
+        "name": "Navy & red",
+        "image": "/images/products/dino-backpack-navy-red.webp"
+      },
+      {
+        "id": "dino-backpack-olive-peach",
+        "name": "Olive & peach",
+        "image": "/images/products/dino-backpack-olive-peach.webp"
+      }
+    ]
+  },
+  {
+    "slug": "red-tracksuit",
+    "name": "The Everyday Co-ord",
+    "category": "tracksuits",
+    "options": [
+      {
+        "id": "cocoa-extra-cocoa",
+        "name": "Cocoa",
+        "image": "/images/products/cocoa-extra-cocoa.webp"
+      },
+      {
+        "id": "cocoa-extra-burgundy",
+        "name": "Burgundy",
+        "image": "/images/products/cocoa-extra-burgundy.webp"
+      },
+      {
+        "id": "coord-scarlet",
+        "name": "Scarlet",
+        "image": "/images/products/coord-scarlet.webp",
+        "gallery": [
+          "/images/products/coord-scarlet.webp",
+          "/images/products/coord-scarlet-detail.webp",
+          "/images/products/coord-scarlet-back.webp"
+        ]
+      },
+      {
+        "id": "coord-grey",
+        "name": "Grey",
+        "image": "/images/products/coord-grey.webp",
+        "gallery": [
+          "/images/products/coord-grey.webp",
+          "/images/products/coord-grey-detail.webp",
+          "/images/products/coord-grey-back.webp"
+        ]
+      }
+    ]
+  }
+]

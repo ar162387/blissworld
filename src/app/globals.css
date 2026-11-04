@@ -25,7 +25,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 1rem;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -136,7 +136,7 @@ summary:focus-visible {
 }
 
 .eyebrow {
-  font-size: 10px;
+  font-size: 1rem;
   letter-spacing: 0.17em;
   font-weight: 500;
   line-height: 1.5;
@@ -151,13 +151,13 @@ summary:focus-visible {
   gap: 18px;
   background: var(--ink);
   color: #eee4d2;
-  font-size: 10px;
+  font-size: 1rem;
   letter-spacing: 0.04em;
 }
 
 .announcement > span {
   opacity: 0.65;
-  font-size: 9px;
+  font-size: 1rem;
 }
 
 .announcement > span > span {
@@ -198,7 +198,7 @@ summary:focus-visible {
 .brand small {
   display: block;
   font-family: var(--sans);
-  font-size: 6px;
+  font-size: 1rem;
   letter-spacing: 0.18em;
   margin-top: 5px;
 }
@@ -207,7 +207,7 @@ summary:focus-visible {
   display: flex;
   align-items: center;
   gap: 35px;
-  font-size: 11px;
+  font-size: 1rem;
 }
 
 .main-nav a {
@@ -249,7 +249,7 @@ summary:focus-visible {
   justify-content: space-between;
   gap: 35px;
   padding: 18px 24px;
-  font-size: 11px;
+  font-size: 1rem;
   letter-spacing: 0.025em;
   min-height: 54px;
   transition:
@@ -283,7 +283,7 @@ summary:focus-visible {
   gap: 25px;
   padding-bottom: 8px;
   border-bottom: 1px solid #b6a88e;
-  font-size: 11px;
+  font-size: 1rem;
   transition: gap 0.25s;
 }
 
@@ -333,7 +333,7 @@ summary:focus-visible {
   align-items: center;
   gap: 9px;
   color: #827150;
-  font-size: 9px;
+  font-size: 1rem;
   letter-spacing: 0.17em;
   margin-bottom: 28px;
 }
@@ -347,7 +347,7 @@ summary:focus-visible {
 }
 
 .hero h1 {
-  font-size: clamp(54px, 5.7vw, 94px);
+  font-size: max(1rem, clamp(54px, 5.7vw, 94px));
   line-height: 1.06;
   white-space: nowrap;
   letter-spacing: -0.065em;
@@ -358,7 +358,7 @@ summary:focus-visible {
 }
 
 .hero-description {
-  font-size: 12px;
+  font-size: 1rem;
   color: var(--muted);
   line-height: 1.9;
   margin: 25px 0 28px;
@@ -366,7 +366,7 @@ summary:focus-visible {
 
 .skip-book {
   display: block;
-  font-size: 10px;
+  font-size: 1rem;
   color: #7d7466;
   width: max-content;
   margin-top: 18px;
@@ -382,12 +382,12 @@ summary:focus-visible {
   gap: 12px;
   margin-top: 48px;
   color: var(--gold);
-  font-size: 10px;
+  font-size: 1rem;
   line-height: 1.6;
 }
 
 .hero-note small {
-  font-size: 9px;
+  font-size: 1rem;
   color: var(--muted);
 }
 
@@ -396,7 +396,7 @@ summary:focus-visible {
   right: 14px;
   top: 48%;
   writing-mode: vertical-rl;
-  font-size: 8px;
+  font-size: 1rem;
   letter-spacing: 0.2em;
   color: #958872;
 }
@@ -412,7 +412,7 @@ summary:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 8px;
+  font-size: 1rem;
   letter-spacing: 0.16em;
   color: #766b59;
   padding: 0 20px 0 5px;
@@ -427,7 +427,7 @@ summary:focus-visible {
 
 .edition {
   margin-left: auto;
-  font-size: 8px;
+  font-size: 1rem;
 }
 
 .book-scene {
@@ -494,7 +494,7 @@ summary:focus-visible {
   justify-content: space-between;
   align-items: center;
   font-family: var(--serif);
-  font-size: 9px;
+  font-size: 1rem;
   letter-spacing: 0.07em;
   border-bottom: 1px solid #b3a48255;
   padding-bottom: 12px;
@@ -511,14 +511,14 @@ summary:focus-visible {
 }
 
 .page-story > .eyebrow {
-  font-size: 7px;
+  font-size: 1rem;
   letter-spacing: 0.16em;
   color: #837557;
   margin-bottom: 15px;
 }
 
 .page-story h2 {
-  font-size: clamp(23px, 2.6vw, 44px);
+  font-size: max(1rem, clamp(23px, 2.6vw, 44px));
   letter-spacing: -0.06em;
   margin-bottom: 15px;
   line-height: 1.1;
@@ -529,7 +529,7 @@ summary:focus-visible {
 }
 
 .page-story > p:not(.eyebrow) {
-  font-size: clamp(8px, 0.66vw, 12px);
+  font-size: max(1rem, clamp(8px, 0.66vw, 12px));
   line-height: 1.8;
   color: #766b59;
   max-width: 235px;
@@ -537,7 +537,7 @@ summary:focus-visible {
 
 .page-story .text-link {
   margin-top: 18px;
-  font-size: 8px;
+  font-size: 1rem;
   gap: 8px;
   padding-bottom: 5px;
 }
@@ -554,12 +554,12 @@ summary:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 8px;
+  font-size: 1rem;
   color: #827355;
 }
 
 .page-folio > span {
-  font-size: 5px;
+  font-size: 1rem;
   letter-spacing: 0.1em;
 }
 
@@ -604,7 +604,7 @@ summary:focus-visible {
 
 .page-photo-label > span + span {
   font-family: var(--sans);
-  font-size: 5px;
+  font-size: 1rem;
   letter-spacing: 0.14em;
   margin-top: 6px;
 }
@@ -614,7 +614,7 @@ summary:focus-visible {
   right: 9%;
   bottom: 4%;
   color: white;
-  font-size: 7px;
+  font-size: 1rem;
 }
 
 .book-gutter {
@@ -674,7 +674,7 @@ summary:focus-visible {
 
 .cover-volume,
 .cover-year {
-  font-size: 5px;
+  font-size: 1rem;
   letter-spacing: 0.17em;
   color: #765526;
 }
@@ -688,7 +688,7 @@ summary:focus-visible {
 
 .cover-outer p {
   font-family: var(--serif);
-  font-size: 14px;
+  font-size: 1rem;
   font-style: italic;
 }
 
@@ -698,7 +698,7 @@ summary:focus-visible {
   gap: 12px;
   justify-content: center;
   width: 100%;
-  font-size: 8px;
+  font-size: 1rem;
   margin-top: 10px;
   min-height: 30px;
 }
@@ -760,7 +760,7 @@ summary:focus-visible {
   color: #aa874a;
   font-family: var(--serif);
   letter-spacing: 0.1em;
-  font-size: 12px;
+  font-size: 1rem;
   box-shadow: inset -20px 0 50px #513b1a22;
 }
 
@@ -784,7 +784,7 @@ summary:focus-visible {
 }
 
 .chapter-total {
-  font-size: 9px;
+  font-size: 1rem;
   color: #85775f;
 }
 
@@ -835,7 +835,7 @@ summary:focus-visible {
 }
 
 .book-chapters button {
-  font-size: 8px;
+  font-size: 1rem;
   line-height: 1.6;
   text-align: left;
   color: #867961;
@@ -870,7 +870,7 @@ summary:focus-visible {
 }
 
 .brand-ribbon span {
-  font-size: 9px;
+  font-size: 1rem;
   letter-spacing: 0.16em;
 }
 
@@ -897,7 +897,7 @@ summary:focus-visible {
 }
 
 .section-heading h2 {
-  font-size: clamp(36px, 3.8vw, 60px);
+  font-size: max(1rem, clamp(36px, 3.8vw, 60px));
 }
 
 .section-heading h2 em {
@@ -972,7 +972,7 @@ summary:focus-visible {
   position: absolute;
   top: 14px;
   left: 14px;
-  font-size: 6px;
+  font-size: 1rem;
   letter-spacing: 0.13em;
   padding: 7px 9px;
   background: #f7f4edd9;
@@ -987,7 +987,7 @@ summary:focus-visible {
 }
 
 .collection-label .eyebrow {
-  font-size: 7px;
+  font-size: 1rem;
   color: #83745b;
   margin-bottom: 8px;
 }
@@ -1038,7 +1038,7 @@ summary:focus-visible {
   bottom: 22px;
   left: 30px;
   color: #fff;
-  font-size: 7px;
+  font-size: 1rem;
   letter-spacing: 0.16em;
   text-shadow: 0 1px 5px #0008;
 }
@@ -1057,7 +1057,7 @@ summary:focus-visible {
 }
 
 .editorial-copy h2 {
-  font-size: clamp(38px, 4vw, 62px);
+  font-size: max(1rem, clamp(38px, 4vw, 62px));
   line-height: 1.15;
 }
 
@@ -1066,7 +1066,7 @@ summary:focus-visible {
 }
 
 .editorial-copy > p:not(.eyebrow) {
-  font-size: 12px;
+  font-size: 1rem;
   color: #7e7260;
   line-height: 1.95;
   margin: 24px 0 28px;
@@ -1074,7 +1074,7 @@ summary:focus-visible {
 }
 
 .editorial-copy > .button {
-  font-size: 10px;
+  font-size: 1rem;
   padding: 15px 18px;
   gap: 20px;
 }
@@ -1094,7 +1094,7 @@ summary:focus-visible {
 }
 
 .colour-story > small {
-  font-size: 6px;
+  font-size: 1rem;
   letter-spacing: 0.12em;
   margin-left: 8px;
   color: #7c6c54;
@@ -1157,7 +1157,7 @@ summary:focus-visible {
   left: 16px;
   background: #f7f4ede6;
   padding: 7px 10px;
-  font-size: 7px;
+  font-size: 1rem;
   letter-spacing: 0.13em;
   color: #6c5b41;
   z-index: 2;
@@ -1168,7 +1168,7 @@ summary:focus-visible {
 }
 
 .product-meta .eyebrow {
-  font-size: 8px;
+  font-size: 1rem;
   letter-spacing: 0.12em;
   color: #938570;
   margin-bottom: 8px;
@@ -1181,7 +1181,7 @@ summary:focus-visible {
 }
 
 .product-colour {
-  font-size: 10px;
+  font-size: 1rem;
   color: #938676;
   margin-top: 8px;
 }
@@ -1205,7 +1205,7 @@ summary:focus-visible {
 }
 
 .world-section h2 {
-  font-size: clamp(40px, 4.4vw, 68px);
+  font-size: max(1rem, clamp(40px, 4.4vw, 68px));
   line-height: 1.18;
 }
 
@@ -1214,7 +1214,7 @@ summary:focus-visible {
 }
 
 .world-section > p:not(.eyebrow) {
-  font-size: 12px;
+  font-size: 1rem;
   color: #857864;
   line-height: 1.9;
   margin: 23px 0 25px;
@@ -1234,13 +1234,13 @@ summary:focus-visible {
 }
 
 .footer-top .eyebrow {
-  font-size: 8px;
+  font-size: 1rem;
   color: #bca77c;
   margin-bottom: 21px;
 }
 
 .footer h2 {
-  font-size: clamp(30px, 3.2vw, 48px);
+  font-size: max(1rem, clamp(30px, 3.2vw, 48px));
   line-height: 1.2;
   letter-spacing: -0.04em;
 }
@@ -1250,7 +1250,7 @@ summary:focus-visible {
 }
 
 .footer .text-link {
-  font-size: 10px;
+  font-size: 1rem;
   color: #d6c6a7;
   margin-top: 28px;
   border-color: #7b6b50;
@@ -1270,14 +1270,14 @@ summary:focus-visible {
 }
 
 .footer-links p {
-  font-size: 8px;
+  font-size: 1rem;
   letter-spacing: 0.16em;
   color: #baaa89;
   margin-bottom: 10px;
 }
 
 .footer-links a {
-  font-size: 10px;
+  font-size: 1rem;
   color: #d8d0c1;
 }
 
@@ -1287,7 +1287,7 @@ summary:focus-visible {
 
 .footer-wordmark {
   font-family: var(--serif);
-  font-size: clamp(65px, 12.5vw, 220px);
+  font-size: max(1rem, clamp(65px, 12.5vw, 220px));
   line-height: 1.2;
   letter-spacing: -0.05em;
   border-bottom: 1px solid #eee8dc22;
@@ -1313,7 +1313,7 @@ summary:focus-visible {
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  font-size: 8px;
+  font-size: 1rem;
   color: #b0a590;
   letter-spacing: 0.04em;
   padding: 24px 0 28px;
@@ -1331,7 +1331,7 @@ summary:focus-visible {
 }
 
 .page-intro h1 {
-  font-size: clamp(48px, 5.5vw, 82px);
+  font-size: max(1rem, clamp(48px, 5.5vw, 82px));
   line-height: 1.15;
 }
 
@@ -1341,7 +1341,7 @@ summary:focus-visible {
 
 .page-intro > p:not(.eyebrow) {
   margin-top: 25px;
-  font-size: 12px;
+  font-size: 1rem;
   color: #817460;
 }
 
@@ -1367,7 +1367,7 @@ summary:focus-visible {
 
 .filter-chips button {
   padding: 10px 14px;
-  font-size: 10px;
+  font-size: 1rem;
   border: 1px solid transparent;
   min-height: 40px;
   transition: 0.2s;
@@ -1402,7 +1402,7 @@ summary:focus-visible {
   border: 0;
   background: none;
   outline-offset: 3px;
-  font-size: 10px;
+  font-size: 1rem;
   width: 155px;
   padding: 6px 0;
   color: var(--ink);
@@ -1412,7 +1412,7 @@ summary:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 9px;
+  font-size: 1rem;
   white-space: nowrap;
 }
 
@@ -1425,7 +1425,7 @@ summary:focus-visible {
   border: 0;
   padding: 8px 0;
   color: var(--ink);
-  font-size: 10px;
+  font-size: 1rem;
   cursor: pointer;
 }
 
@@ -1433,13 +1433,13 @@ summary:focus-visible {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 9px;
+  font-size: 1rem;
   color: #80755f;
   padding: 23px 0 30px;
 }
 
 .catalogue-count > span {
-  font-size: 8px;
+  font-size: 1rem;
   opacity: 0.8;
 }
 
@@ -1459,7 +1459,7 @@ summary:focus-visible {
 .breadcrumbs {
   display: flex;
   gap: 12px;
-  font-size: 9px;
+  font-size: 1rem;
   color: #84755f;
   margin-bottom: 55px;
   line-height: 1.7;
@@ -1471,13 +1471,13 @@ summary:focus-visible {
 }
 
 .category-hero .eyebrow {
-  font-size: 9px;
+  font-size: 1rem;
   margin-bottom: 24px;
   color: #87724f;
 }
 
 .category-hero h1 {
-  font-size: clamp(44px, 4.9vw, 76px);
+  font-size: max(1rem, clamp(44px, 4.9vw, 76px));
   line-height: 1.12;
 }
 
@@ -1490,7 +1490,7 @@ summary:focus-visible {
 }
 
 .category-hero > div > p:not(.eyebrow) {
-  font-size: 12px;
+  font-size: 1rem;
   color: #7b6b54;
   line-height: 1.9;
   margin-top: 26px;
@@ -1519,13 +1519,13 @@ summary:focus-visible {
 }
 
 .next-collection > .eyebrow {
-  font-size: 8px;
+  font-size: 1rem;
   color: #8f7e62;
   margin-right: auto;
 }
 
 .next-collection a {
-  font-size: 11px;
+  font-size: 1rem;
 }
 
 .product-detail {
@@ -1584,7 +1584,7 @@ summary:focus-visible {
 }
 
 .gallery-note {
-  font-size: 8px;
+  font-size: 1rem;
   color: #8c7f6c;
   margin-top: 15px;
 }
@@ -1599,19 +1599,19 @@ summary:focus-visible {
 
 .detail-copy > .eyebrow {
   color: #9b845d;
-  font-size: 9px;
+  font-size: 1rem;
   margin-bottom: 15px;
 }
 
 .detail-copy h1 {
-  font-size: clamp(40px, 4vw, 63px);
+  font-size: max(1rem, clamp(40px, 4vw, 63px));
   max-width: 500px;
   line-height: 1.1;
 }
 
 .detail-description {
   margin: 25px 0;
-  font-size: 12px;
+  font-size: 1rem;
   color: #7f715e;
   line-height: 1.95;
   max-width: 440px;
@@ -1629,13 +1629,13 @@ summary:focus-visible {
 }
 
 .detail-colour > span {
-  font-size: 8px;
+  font-size: 1rem;
   letter-spacing: 0.12em;
   color: #8c7d65;
 }
 
 .detail-colour > strong {
-  font-size: 11px;
+  font-size: 1rem;
   font-weight: 400;
 }
 
@@ -1645,7 +1645,7 @@ summary:focus-visible {
 }
 
 .detail-note {
-  font-size: 9px;
+  font-size: 1rem;
   color: #8c7e67;
   margin: 15px 0 30px;
   max-width: 440px;
@@ -1659,7 +1659,7 @@ details {
 }
 
 summary {
-  font-size: 11px;
+  font-size: 1rem;
   list-style: none;
   display: flex;
   justify-content: space-between;
@@ -1681,7 +1681,7 @@ details[open] summary > span {
 }
 
 details p {
-  font-size: 11px;
+  font-size: 1rem;
   color: #85765f;
   line-height: 1.9;
   margin-top: 15px;
@@ -1689,7 +1689,7 @@ details p {
 
 dl {
   margin: 20px 0 0;
-  font-size: 10px;
+  font-size: 1rem;
 }
 
 dl > div {
@@ -1735,7 +1735,7 @@ dd {
 }
 
 .about-hero h1 {
-  font-size: clamp(48px, 5.5vw, 85px);
+  font-size: max(1rem, clamp(48px, 5.5vw, 85px));
 }
 
 .about-hero h1 em {
@@ -1743,7 +1743,7 @@ dd {
 }
 
 .about-hero p:not(.eyebrow) {
-  font-size: 12px;
+  font-size: 1rem;
   color: #85755d;
   margin: 25px 0;
   max-width: 390px;
@@ -1776,7 +1776,7 @@ dd {
 }
 
 .about-editorial p:not(.eyebrow) {
-  font-size: 12px;
+  font-size: 1rem;
   line-height: 1.95;
   color: #85745b;
   margin: 24px 0;
@@ -1792,7 +1792,7 @@ dd {
 }
 
 .enquiry-intro > .eyebrow {
-  font-size: 9px;
+  font-size: 1rem;
   color: #917a52;
   margin-bottom: 30px;
 }
@@ -1807,7 +1807,7 @@ dd {
 }
 
 .enquiry-intro > p:not(.eyebrow) {
-  font-size: 12px;
+  font-size: 1rem;
   line-height: 1.9;
   color: #87765c;
   margin-top: 25px;
@@ -1820,7 +1820,7 @@ dd {
 
 .enquiry-intro .contact-note {
   max-width: 300px;
-  font-size: 10px !important;
+  font-size: 1rem !important;
   margin-top: 20px !important;
 }
 
@@ -1834,13 +1834,13 @@ dd {
 
 .enquiry-form label {
   display: block;
-  font-size: 11px;
+  font-size: 1rem;
   margin-bottom: 12px;
 }
 
 .enquiry-form label > span {
   color: #9c8c74;
-  font-size: 9px;
+  font-size: 1rem;
 }
 
 .enquiry-form input,
@@ -1851,7 +1851,7 @@ dd {
   background: #f7f4ed88;
   padding: 14px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 1rem;
   border-radius: 0;
 }
 
@@ -1865,26 +1865,26 @@ dd {
 }
 
 .form-help {
-  font-size: 8px;
+  font-size: 1rem;
   color: #887960;
   line-height: 1.8;
   margin: 15px 0;
 }
 
 .copy-status {
-  font-size: 11px;
+  font-size: 1rem;
   color: #6f5b39;
   margin-bottom: 20px;
   min-height: 20px;
 }
 
 .prepared-message summary {
-  font-size: 10px;
+  font-size: 1rem;
   margin-bottom: 15px;
 }
 
 .prepared-message > textarea {
-  font-size: 10px;
+  font-size: 1rem;
   background: #f8f5ef;
   min-height: 170px;
 }
@@ -1900,7 +1900,7 @@ dd {
 
 .empty-state p {
   margin: 20px 0;
-  font-size: 12px;
+  font-size: 1rem;
   color: #8a7b65;
 }
 
@@ -1946,15 +1946,15 @@ dd {
     font-size: 6vw;
   }
   .hero-copy > .eyebrow {
-    font-size: 7px;
+    font-size: 1rem;
   }
   .hero-description {
-    font-size: 11px;
+    font-size: 1rem;
   }
   .hero .button {
     padding: 16px;
     gap: 20px;
-    font-size: 10px;
+    font-size: 1rem;
   }
   .book-experience {
     padding-left: 25px;
@@ -1965,7 +1965,7 @@ dd {
   }
   .page-story .text-link {
     margin-top: 10px;
-    font-size: 7px;
+    font-size: 1rem;
   }
   .page-story h2 {
     font-size: 2.7vw;
@@ -1978,10 +1978,10 @@ dd {
     padding-bottom: 9px;
   }
   .page-story > p:not(.eyebrow) {
-    font-size: 8px;
+    font-size: 1rem;
   }
   .book-chapters button {
-    font-size: 7px;
+    font-size: 1rem;
   }
   .hero-note {
     margin-top: 35px;
@@ -2035,7 +2035,7 @@ dd {
   }
   .main-nav {
     gap: 20px;
-    font-size: 10px;
+    font-size: 1rem;
   }
   .brand > span {
     font-size: 19px;
@@ -2045,7 +2045,7 @@ dd {
     height: 34px;
   }
   .brand small {
-    font-size: 5px;
+    font-size: 1rem;
   }
   .nav-enquiry {
     padding-left: 16px !important;
@@ -2064,17 +2064,17 @@ dd {
   }
   .hero-copy > .eyebrow {
     justify-content: center;
-    font-size: 8px;
+    font-size: 1rem;
     margin-bottom: 22px;
   }
   .hero h1 {
-    font-size: clamp(55px, 8.8vw, 78px);
+    font-size: max(1rem, clamp(55px, 8.8vw, 78px));
   }
   .hero h1 br {
     display: none;
   }
   .hero-description {
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 1.8;
     margin: 20px 0 23px;
   }
@@ -2085,7 +2085,7 @@ dd {
     display: none;
   }
   .hero .button {
-    font-size: 10px;
+    font-size: 1rem;
     padding: 17px 21px;
     gap: 35px;
   }
@@ -2108,28 +2108,28 @@ dd {
     aspect-ratio: 1.55;
   }
   .page-story h2 {
-    font-size: clamp(26px, 4.9vw, 40px);
+    font-size: max(1rem, clamp(26px, 4.9vw, 40px));
   }
   .page-story > p:not(.eyebrow) {
-    font-size: 9px;
+    font-size: 1rem;
   }
   .page-story .text-link {
-    font-size: 8px;
+    font-size: 1rem;
     margin-top: 15px;
   }
   .page-story > .eyebrow {
-    font-size: 7px;
+    font-size: 1rem;
     margin-bottom: 15px;
   }
   .page-running {
-    font-size: 9px;
+    font-size: 1rem;
     padding-bottom: 14px;
   }
   .page-story {
     padding-top: 15%;
   }
   .book-chapters button {
-    font-size: 8px;
+    font-size: 1rem;
   }
   .hero-side-note {
     display: none;
@@ -2138,7 +2138,7 @@ dd {
     padding: 18px 5%;
   }
   .brand-ribbon span {
-    font-size: 7px;
+    font-size: 1rem;
     letter-spacing: 0.1em;
   }
   .brand-ribbon svg {
@@ -2148,11 +2148,11 @@ dd {
     font-size: 39px;
   }
   .section-heading .text-link {
-    font-size: 9px;
+    font-size: 1rem;
     gap: 15px;
   }
   .section-heading > .eyebrow {
-    font-size: 8px;
+    font-size: 1rem;
   }
   .collection-grid {
     gap: 18px;
@@ -2190,15 +2190,15 @@ dd {
     font-size: 37px;
   }
   .editorial-copy > p:not(.eyebrow) {
-    font-size: 10px;
+    font-size: 1rem;
   }
   .editorial-copy > .button {
-    font-size: 9px;
+    font-size: 1rem;
     padding: 13px;
     gap: 12px;
   }
   .colour-story > small {
-    font-size: 5px;
+    font-size: 1rem;
   }
   .colour-story > span {
     width: 12px;
@@ -2217,10 +2217,10 @@ dd {
     font-size: 21px;
   }
   .product-meta .eyebrow {
-    font-size: 7px;
+    font-size: 1rem;
   }
   .image-badge {
-    font-size: 5px;
+    font-size: 1rem;
     top: 10px;
     left: 10px;
     padding: 6px 7px;
@@ -2236,7 +2236,7 @@ dd {
     gap: 35px;
   }
   .footer-links a {
-    font-size: 9px;
+    font-size: 1rem;
   }
   .category-hero {
     min-height: 420px;
@@ -2251,16 +2251,16 @@ dd {
     font-size: 46px;
   }
   .category-hero .eyebrow {
-    font-size: 7px;
+    font-size: 1rem;
   }
   .category-hero > div > p:not(.eyebrow) {
-    font-size: 10px;
+    font-size: 1rem;
   }
   .breadcrumbs {
     margin-bottom: 35px;
   }
   .catalogue-count > span {
-    font-size: 7px;
+    font-size: 1rem;
   }
   .next-collection {
     gap: 20px;
@@ -2276,19 +2276,19 @@ dd {
     font-size: 37px;
   }
   .detail-description {
-    font-size: 11px;
+    font-size: 1rem;
   }
   .detail-copy .breadcrumbs {
-    font-size: 8px;
+    font-size: 1rem;
     margin-bottom: 26px;
   }
   .detail-copy > .button {
-    font-size: 10px;
+    font-size: 1rem;
     padding: 15px;
     gap: 12px;
   }
   .detail-note {
-    font-size: 8px;
+    font-size: 1rem;
   }
   .gallery-main {
     aspect-ratio: 0.8;
@@ -2300,7 +2300,7 @@ dd {
     padding: 0;
   }
   .gallery-note {
-    font-size: 7px;
+    font-size: 1rem;
   }
   .about-hero {
     gap: 7%;
@@ -2317,7 +2317,7 @@ dd {
     font-size: 44px;
   }
   .about-editorial p:not(.eyebrow) {
-    font-size: 11px;
+    font-size: 1rem;
   }
   .enquiry-page {
     padding: 60px 5%;
@@ -2334,7 +2334,7 @@ dd {
   }
   .announcement {
     height: 27px;
-    font-size: 8px;
+    font-size: 1rem;
   }
   .announcement > span {
     display: none;
@@ -2351,11 +2351,11 @@ dd {
     font-size: 21px;
   }
   .brand small {
-    font-size: 5px;
+    font-size: 1rem;
   }
   .menu-toggle {
     display: block;
-    font-size: 10px;
+    font-size: 1rem;
     padding: 12px 0 12px 18px;
     min-height: 44px;
   }
@@ -2377,7 +2377,7 @@ dd {
     gap: 12px;
   }
   .main-nav a {
-    font-size: 14px;
+    font-size: 1rem;
     padding: 12px 0;
     min-height: 44px;
   }
@@ -2392,7 +2392,7 @@ dd {
     padding: 38px 6% 32px;
   }
   .hero-copy > .eyebrow {
-    font-size: 7px;
+    font-size: 1rem;
     letter-spacing: 0.15em;
     margin-bottom: 20px;
   }
@@ -2405,7 +2405,7 @@ dd {
     display: block;
   }
   .hero-description {
-    font-size: 11px;
+    font-size: 1rem;
     line-height: 1.85;
     max-width: 270px;
     margin: 22px auto;
@@ -2421,13 +2421,13 @@ dd {
     margin-top: 38px;
   }
   .book-overline {
-    font-size: 7px;
+    font-size: 1rem;
     letter-spacing: 0.13em;
     margin-bottom: 18px;
     padding: 0;
   }
   .edition {
-    font-size: 7px;
+    font-size: 1rem;
   }
   .book-scene {
     padding-bottom: 25px;
@@ -2455,7 +2455,7 @@ dd {
     justify-content: space-between;
   }
   .page-running {
-    font-size: 8px;
+    font-size: 1rem;
     padding-bottom: 14px;
   }
   .page-story {
@@ -2466,7 +2466,7 @@ dd {
     padding-bottom: 15px;
   }
   .page-story > .eyebrow {
-    font-size: 7px;
+    font-size: 1rem;
     margin-bottom: 10px;
   }
   .page-story h2 {
@@ -2475,12 +2475,12 @@ dd {
     margin-bottom: 12px;
   }
   .page-story > p:not(.eyebrow) {
-    font-size: 9px;
+    font-size: 1rem;
     line-height: 1.8;
     max-width: 245px;
   }
   .page-story .text-link {
-    font-size: 9px;
+    font-size: 1rem;
     margin-top: 15px;
     min-height: 30px;
     padding-bottom: 2px;
@@ -2488,10 +2488,10 @@ dd {
   .page-folio {
     position: static;
     margin-top: 6px;
-    font-size: 7px;
+    font-size: 1rem;
   }
   .page-folio > span {
-    font-size: 5px;
+    font-size: 1rem;
   }
   .page-right {
     position: absolute;
@@ -2530,7 +2530,7 @@ dd {
   }
   .cover-volume,
   .cover-year {
-    font-size: 6px;
+    font-size: 1rem;
   }
   .cover-outer > div {
     padding: 10px;
@@ -2539,7 +2539,7 @@ dd {
     font-size: 19px;
   }
   .cover-open {
-    font-size: 10px;
+    font-size: 1rem;
     min-height: 44px;
   }
   .turning-leaf {
@@ -2569,7 +2569,7 @@ dd {
     padding-top: 12px;
   }
   .book-chapters button {
-    font-size: 7px;
+    font-size: 1rem;
     max-width: 55px;
     min-height: 38px;
   }
@@ -2581,7 +2581,7 @@ dd {
     gap: 12px;
   }
   .brand-ribbon span {
-    font-size: 6px;
+    font-size: 1rem;
     line-height: 1.6;
     letter-spacing: 0.1em;
   }
@@ -2604,7 +2604,7 @@ dd {
     margin-bottom: 30px;
   }
   .section-heading .eyebrow {
-    font-size: 8px;
+    font-size: 1rem;
     letter-spacing: 0.12em;
     margin-bottom: 14px;
   }
@@ -2614,7 +2614,7 @@ dd {
   }
   .section-heading .text-link {
     margin-top: 22px;
-    font-size: 10px;
+    font-size: 1rem;
     gap: 20px;
   }
   .collection-grid {
@@ -2648,7 +2648,7 @@ dd {
     font-size: 29px;
   }
   .collection-label .eyebrow {
-    font-size: 6px;
+    font-size: 1rem;
     letter-spacing: 0.12em;
     margin-bottom: 7px;
   }
@@ -2665,7 +2665,7 @@ dd {
     padding: 15px 45px;
   }
   .tile-concept {
-    font-size: 5px;
+    font-size: 1rem;
     padding: 5px 6px;
     top: 9px;
     left: 9px;
@@ -2678,7 +2678,7 @@ dd {
     aspect-ratio: 1.25;
   }
   .editorial-caption {
-    font-size: 6px;
+    font-size: 1rem;
     left: 20px;
     bottom: 18px;
   }
@@ -2686,19 +2686,19 @@ dd {
     padding: 45px 8% 48px;
   }
   .editorial-copy > .eyebrow {
-    font-size: 8px;
+    font-size: 1rem;
     margin-bottom: 22px;
   }
   .editorial-copy h2 {
     font-size: 46px;
   }
   .editorial-copy > p:not(.eyebrow) {
-    font-size: 12px;
+    font-size: 1rem;
     max-width: 340px;
     margin: 22px 0 25px;
   }
   .editorial-copy > .button {
-    font-size: 10px;
+    font-size: 1rem;
     padding: 15px 18px;
     gap: 25px;
   }
@@ -2706,7 +2706,7 @@ dd {
     margin-top: 27px;
   }
   .colour-story > small {
-    font-size: 6px;
+    font-size: 1rem;
   }
   .colour-story > span {
     width: 15px;
@@ -2742,12 +2742,12 @@ dd {
     line-height: 1.15;
   }
   .product-meta .eyebrow {
-    font-size: 6px;
+    font-size: 1rem;
     letter-spacing: 0.09em;
     margin-bottom: 6px;
   }
   .product-colour {
-    font-size: 8px;
+    font-size: 1rem;
     margin-top: 6px;
   }
   .product-arrow {
@@ -2762,11 +2762,11 @@ dd {
     width: 15px;
   }
   .featured-grid .image-badge {
-    font-size: 7px;
+    font-size: 1rem;
     padding: 7px 9px;
   }
   .image-badge {
-    font-size: 5px;
+    font-size: 1rem;
     left: 8px;
     top: 8px;
     letter-spacing: 0.08em;
@@ -2776,14 +2776,14 @@ dd {
     padding: 65px 6% 75px;
   }
   .world-section > .eyebrow {
-    font-size: 8px;
+    font-size: 1rem;
   }
   .world-section h2 {
     font-size: 39px;
     line-height: 1.2;
   }
   .world-section > p:not(.eyebrow) {
-    font-size: 10px;
+    font-size: 1rem;
     line-height: 1.9;
     margin: 22px auto;
     max-width: 300px;
@@ -2793,7 +2793,7 @@ dd {
     height: 23px;
   }
   .world-section .text-link {
-    font-size: 10px;
+    font-size: 1rem;
   }
   .footer {
     padding: 50px 6% 0;
@@ -2806,17 +2806,17 @@ dd {
     font-size: 38px;
   }
   .footer-top .eyebrow {
-    font-size: 7px;
+    font-size: 1rem;
   }
   .footer-links {
     margin-top: 45px;
     gap: 55px;
   }
   .footer-links p {
-    font-size: 7px;
+    font-size: 1rem;
   }
   .footer-links a {
-    font-size: 10px;
+    font-size: 1rem;
     min-height: 28px;
   }
   .footer-links > div {
@@ -2834,7 +2834,7 @@ dd {
   }
   .footer-bottom {
     flex-wrap: wrap;
-    font-size: 7px;
+    font-size: 1rem;
     gap: 12px;
     padding: 23px 0;
   }
@@ -2846,7 +2846,7 @@ dd {
     padding: 55px 6% 45px;
   }
   .page-intro > .eyebrow {
-    font-size: 8px;
+    font-size: 1rem;
     margin-bottom: 23px;
   }
   .page-intro h1 {
@@ -2854,7 +2854,7 @@ dd {
     line-height: 1.13;
   }
   .page-intro > p:not(.eyebrow) {
-    font-size: 10px;
+    font-size: 1rem;
     line-height: 1.9;
     margin-top: 23px;
   }
@@ -2869,7 +2869,7 @@ dd {
     gap: 6px;
   }
   .filter-chips button {
-    font-size: 8px;
+    font-size: 1rem;
     padding: 9px 11px;
     border: 1px solid var(--line);
     min-height: 36px;
@@ -2883,27 +2883,27 @@ dd {
   }
   .search-field input {
     width: 100%;
-    font-size: 9px;
+    font-size: 1rem;
     min-width: 0;
   }
   .search-field svg {
     width: 14px;
   }
   .sort-field {
-    font-size: 8px;
+    font-size: 1rem;
     gap: 5px;
   }
   .sort-field select {
-    font-size: 9px;
+    font-size: 1rem;
     max-width: 100px;
   }
   .catalogue-count {
-    font-size: 8px;
+    font-size: 1rem;
     align-items: center;
     padding: 20px 0 24px;
   }
   .catalogue-count > span {
-    font-size: 6px;
+    font-size: 1rem;
     max-width: 130px;
     text-align: right;
     line-height: 1.6;
@@ -2915,12 +2915,12 @@ dd {
     padding: 22px 6% 38px;
   }
   .breadcrumbs {
-    font-size: 8px;
+    font-size: 1rem;
     margin-bottom: 32px;
     gap: 10px;
   }
   .category-hero .eyebrow {
-    font-size: 7px;
+    font-size: 1rem;
     margin-bottom: 19px;
   }
   .category-hero h1 {
@@ -2928,7 +2928,7 @@ dd {
     line-height: 1.08;
   }
   .category-hero > div > p:not(.eyebrow) {
-    font-size: 11px;
+    font-size: 1rem;
     max-width: 310px;
     margin-top: 22px;
   }
@@ -2940,15 +2940,15 @@ dd {
     aspect-ratio: 1.3;
   }
   .category-hero-image .image-badge {
-    font-size: 6px;
+    font-size: 1rem;
   }
   .next-collection {
     padding: 0 6% 55px;
     gap: 22px;
-    font-size: 10px;
+    font-size: 1rem;
   }
   .next-collection a {
-    font-size: 10px;
+    font-size: 1rem;
     min-height: 30px;
   }
   .product-detail {
@@ -2967,7 +2967,7 @@ dd {
     height: 70px;
   }
   .gallery-note {
-    font-size: 7px;
+    font-size: 1rem;
     line-height: 1.8;
   }
   .detail-copy {
@@ -2977,34 +2977,34 @@ dd {
     margin-bottom: 25px;
   }
   .detail-copy > .eyebrow {
-    font-size: 8px;
+    font-size: 1rem;
   }
   .detail-copy h1 {
     font-size: 45px;
   }
   .detail-description {
-    font-size: 12px;
+    font-size: 1rem;
     margin: 23px 0;
   }
   .detail-colour {
-    font-size: 10px;
+    font-size: 1rem;
     padding: 20px 0;
     margin: 25px 0;
   }
   .detail-copy > .button {
-    font-size: 11px;
+    font-size: 1rem;
     padding: 18px 22px;
     max-width: none;
   }
   .detail-note {
-    font-size: 9px;
+    font-size: 1rem;
     margin: 15px 0 25px;
   }
   .detail-copy details {
     max-width: none;
   }
   .detail-copy details p {
-    font-size: 11px;
+    font-size: 1rem;
   }
   .about-hero {
     padding: 45px 6% 0;
@@ -3012,13 +3012,13 @@ dd {
     gap: 40px;
   }
   .about-hero .eyebrow {
-    font-size: 8px;
+    font-size: 1rem;
   }
   .about-hero h1 {
     font-size: 55px;
   }
   .about-hero p:not(.eyebrow) {
-    font-size: 12px;
+    font-size: 1rem;
     margin: 22px 0;
   }
   .about-brand {
@@ -3030,13 +3030,13 @@ dd {
     gap: 35px;
   }
   .about-editorial .eyebrow {
-    font-size: 8px;
+    font-size: 1rem;
   }
   .about-editorial h2 {
     font-size: 47px;
   }
   .about-editorial p:not(.eyebrow) {
-    font-size: 12px;
+    font-size: 1rem;
   }
   .enquiry-page {
     padding: 45px 6%;
@@ -3044,7 +3044,7 @@ dd {
     gap: 35px;
   }
   .enquiry-intro > .eyebrow {
-    font-size: 8px;
+    font-size: 1rem;
     margin-bottom: 22px;
   }
   .enquiry-intro h1 {
@@ -3054,21 +3054,21 @@ dd {
     display: none;
   }
   .enquiry-intro > p:not(.eyebrow) {
-    font-size: 11px;
+    font-size: 1rem;
     margin-top: 22px;
   }
   .enquiry-intro > svg {
     display: none;
   }
   .enquiry-intro .contact-note {
-    font-size: 9px !important;
+    font-size: 1rem !important;
     max-width: 310px;
   }
   .enquiry-form > div {
     margin-bottom: 22px;
   }
   .enquiry-form label {
-    font-size: 11px;
+    font-size: 1rem;
   }
   .enquiry-form input,
   .enquiry-form select,
@@ -3078,16 +3078,16 @@ dd {
   }
   .enquiry-form input::placeholder,
   .enquiry-form textarea::placeholder {
-    font-size: 11px;
+    font-size: 1rem;
   }
   .enquiry-form select {
-    font-size: 12px;
+    font-size: 1rem;
   }
   .form-help {
-    font-size: 8px;
+    font-size: 1rem;
   }
   .prepared-message > textarea {
-    font-size: 11px;
+    font-size: 1rem;
   }
   .empty-state h2 {
     font-size: 32px;
@@ -3124,11 +3124,11 @@ dd {
 
 .book-chapters button {
   min-height: 44px;
-  font-size: 9px;
+  font-size: 1rem;
 }
 
 .page-story > p:not(.eyebrow) {
-  font-size: clamp(9px, 0.75vw, 12px);
+  font-size: max(1rem, clamp(9px, 0.75vw, 12px));
 }
 
 .collection-bottles .collection-image img {
@@ -3146,17 +3146,17 @@ dd {
 
 @media (max-width: 1100px) and (min-width: 801px) {
   .book-chapters button {
-    font-size: 8px;
+    font-size: 1rem;
   }
 }
 
 @media (max-width: 600px) {
   .book-chapters button {
-    font-size: 8px;
+    font-size: 1rem;
     max-width: 62px;
   }
   .page-story > p:not(.eyebrow) {
-    font-size: 10px;
+    font-size: 1rem;
   }
 }
 
@@ -3176,3 +3176,106 @@ dd {
     display: none;
   }
 }
+
+/* Readable type is a site-wide baseline, including captions and mobile controls. */
+:root {
+  font-size: 16px;
+}
+body {
+  font-size: 1rem;
+}
+.brand small {
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+.announcement {
+  min-height: 38px;
+  height: auto;
+  padding: 6px 5%;
+  text-align: center;
+}
+.brand-ribbon {
+  flex-wrap: wrap;
+}
+.brand-ribbon span {
+  letter-spacing: 0.07em;
+}
+.colour-story {
+  flex-wrap: wrap;
+}
+.image-badge,
+.tile-concept,
+.editorial-caption {
+  max-width: calc(100% - 32px);
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+.footer-links > div {
+  min-width: 0;
+}
+.search-sort {
+  flex-wrap: wrap;
+}
+.catalogue-count {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+@media (max-width: 1100px) and (min-width: 601px) {
+  .site-header {
+    height: auto;
+    min-height: 112px;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+  .main-nav {
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 600px) {
+  .brand small {
+    display: none;
+  }
+  .brand > span {
+    font-size: 20px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .menu-toggle {
+    padding-left: 10px;
+  }
+  .brand-ribbon {
+    justify-content: center;
+    gap: 14px;
+  }
+  .brand-ribbon > svg {
+    display: none;
+  }
+  .footer-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .search-sort {
+    align-items: stretch;
+  }
+  .search-field {
+    flex-basis: 100%;
+  }
+  .sort-field select {
+    max-width: none;
+  }
+  .enquiry-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+.zoom-gallery { cursor: zoom-in; overflow: hidden; }
+.zoom-gallery:focus-visible { outline: 2px solid var(--ink, #302b25); outline-offset: 4px; }
+.product-magnifier { position: absolute; inset: 0; z-index: 2; pointer-events: none; background-color: white; background-repeat: no-repeat; background-size: 250% 250%; }
+.zoom-gallery[aria-pressed="true"] { cursor: zoom-out; }
+.zoom-hint { position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 3; width: fit-content; padding: 7px 10px; background: #fffE; font-size: 11px; letter-spacing: .03em; pointer-events: none; }
+.product-options > div { flex-wrap: wrap; }

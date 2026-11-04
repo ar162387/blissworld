@@ -1,0 +1,140 @@
+.featured-spotlight {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  background: #eae1d2;
+}
+.spotlight-viewport {
+  position: relative;
+  overflow: hidden;
+  background: #eeeae2;
+  min-width: 0;
+}
+.spotlight-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.spotlight-photo {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  min-height: 650px;
+  background: #eeeae2;
+}
+.spotlight-photo img {
+  object-fit: contain;
+  padding: 8%;
+  mix-blend-mode: multiply;
+}
+.spotlight-photo-label {
+  position: absolute;
+  bottom: 24px;
+  left: 5%;
+  font-size: 1rem;
+  background: #f7f4ede8;
+  padding: 10px 16px;
+  max-width: 90%;
+}
+.spotlight-copy {
+  padding: 64px 11%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.spotlight-copy > .eyebrow {
+  color: #695741;
+  margin-bottom: 30px;
+  letter-spacing: 0.08em;
+}
+.spotlight-details {
+  animation: spotlight-enter 0.5s ease both;
+}
+.spotlight-details h2 {
+  font-size: clamp(38px, 4vw, 64px);
+  line-height: 1.1;
+  margin-bottom: 24px;
+}
+.spotlight-details > p {
+  font-size: 18px;
+  color: #60584d;
+  margin-bottom: 24px;
+  line-height: 1.8;
+}
+.spotlight-details .store-price {
+  margin-bottom: 20px;
+}
+.spotlight-details .spotlight-price-note {
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-top: 18px;
+}
+.spotlight-details .button {
+  margin-top: 8px;
+  gap: 24px;
+}
+.spotlight-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-top: 1px solid #b9ad99;
+  padding-top: 22px;
+  margin-top: 36px;
+  font-variant-numeric: tabular-nums;
+}
+.spotlight-controls > div {
+  display: flex;
+  gap: 8px;
+}
+.spotlight-controls button {
+  min-height: 44px;
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #b9ad99;
+  padding: 0 10px;
+}
+.spotlight-controls .reverse {
+  display: flex;
+}
+@keyframes spotlight-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1000px) {
+  .spotlight-copy {
+    padding: 40px 8%;
+  }
+}
+@media (max-width: 700px) {
+  .featured-spotlight {
+    grid-template-columns: 1fr;
+  }
+  .spotlight-photo {
+    min-height: 390px;
+  }
+  .spotlight-copy {
+    padding: 38px 6%;
+  }
+  .spotlight-details h2 {
+    font-size: 42px;
+  }
+  .spotlight-details > p {
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-track {
+    transition: none;
+  }
+  .spotlight-details {
+    animation: none;
+  }
+}
