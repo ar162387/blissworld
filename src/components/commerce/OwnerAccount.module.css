@@ -1,0 +1,124 @@
+.account {
+  position: relative;
+  font-family: var(--sans);
+  letter-spacing: normal;
+}
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 7px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #4b3833;
+}
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+  background: #f4eee5;
+  border-color: #e6dccc;
+}
+.avatar {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ece1d2;
+  color: #806342;
+  font-size: 11px;
+  font-weight: 600;
+}
+.chevron {
+  width: 14px;
+  height: 14px;
+  color: #a28b71;
+  transition: transform 150ms;
+}
+.trigger[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+.dropdown {
+  position: absolute;
+  z-index: 40;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 280px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  background: #fffdf9;
+  border: 1px solid #e5dcd0;
+  border-radius: 10px;
+  box-shadow: 0 12px 40px #35231b1c;
+}
+.identity {
+  padding: 12px 12px 16px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #eee6dc;
+}
+.identity strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #44322e;
+  margin-bottom: 5px;
+}
+.identity span {
+  display: block;
+  font-size: 13px;
+  color: #938375;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.item {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 14px;
+  color: #68574c;
+}
+.item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.item:hover,
+.item:focus-visible {
+  background: #f4eee6;
+}
+.item:focus-visible {
+  outline-offset: -2px;
+}
+.signOut {
+  color: #813d49;
+  margin-top: 4px;
+}
+.error {
+  padding: 10px 12px;
+  margin: 4px 0;
+  border-radius: 5px;
+  background: #f9ecea;
+  color: #8c3540;
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .label {
+    display: none;
+  }
+  .trigger {
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

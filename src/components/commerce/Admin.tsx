@@ -9,6 +9,7 @@ import { MediaImage } from "./Shared";
 import { Photos, ProductEditor } from "./ProductEditor";
 import { Overlay } from "./Overlay";
 import { OwnerPassword } from "./OwnerGate";
+import { OwnerAccount } from "./OwnerAccount";
 const navigation = [
   ["Dashboard", "◫"],
   ["Products", "◇"],
@@ -107,7 +108,14 @@ export function Admin() {
             <span className="admin-demo-label">
               {connected ? "LIVE STORE" : "LOCAL PREVIEW"}
             </span>
-            <span className="admin-avatar">MD</span>
+            {connected && (
+              <OwnerAccount
+                onSettings={() => {
+                  setTab("Settings");
+                  setMenu(false);
+                }}
+              />
+            )}
           </div>
         </header>
         <div className="admin-content">
