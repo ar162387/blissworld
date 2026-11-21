@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useCommerce } from "@/lib/demo-store";
 import { label, unitPrice, type Discount, type Order } from "@/lib/commerce";
@@ -118,7 +118,9 @@ export function Admin() {
             )}
           </div>
         </header>
-        <div className="admin-content">
+        <div
+          className={`admin-content ${tab === "Products" ? "admin-products-content" : ""}`}
+        >
           {saving && (
             <p className="sync-status" role="status">
               Saving changes to the store…
@@ -134,7 +136,7 @@ export function Admin() {
               {notice}
             </p>
           )}
-          {!editor && (
+          {!editor && tab !== "Products" && (
             <div className="admin-page-heading">
               <div>
                 <p className="eyebrow">A LITTLE MORE CONTROL</p>
@@ -145,8 +147,6 @@ export function Admin() {
                       {
                         Dashboard:
                           "A thoughtful overview of your everyday business.",
-                        Products:
-                          "Every piece, every variation, beautifully organised.",
                         Categories: "Create collections that tell your story.",
                         Inventory:
                           "The right stock, down to the very last variation.",
@@ -459,6 +459,21 @@ function Products({
   const [query, setQuery] = useState(""),
     [category, setCategory] = useState(""),
     [status, setStatus] = useState("");
+  const grid = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    function closeOnOutsideClick(event: PointerEvent) {
+      const open =
+        grid.current?.querySelector<HTMLDetailsElement>("details[open]");
+      if (open && !open.contains(event.target as Node)) open.open = false;
+    }
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () =>
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, []);
+  const categoryFilters = [
+    { id: "", name: "All", image: "/images/marvdeluxe-monogram.webp" },
+    ...data.catalogue.categories,
+  ];
   const products = data.catalogue.products.filter(
     (p) =>
       `${p.name} ${p.slug} ${(p.combinations ?? []).map((v) => `${v.sku} ${label(v)}`).join(" ")}`
@@ -506,18 +521,38 @@ function Products({
     });
   }
   return (
-    <section className="admin-card">
+    <section className="admin-card admin-products">
       <div className="admin-section-head">
         <div>
-          <h2>Your collection</h2>
+          <h1>Products</h1>
           <p className="admin-hint">
-            {data.catalogue.products.length} products · Drafts are hidden from
-            the storefront
+            {data.catalogue.products.length} products
           </p>
         </div>
         <button className="admin-button primary" onClick={fresh}>
           + Add product
         </button>
+      </div>
+      <div
+        className="product-category-filters"
+        role="group"
+        aria-label="Filter by category"
+      >
+        {categoryFilters.map((filter) => (
+          <button
+            key={filter.id}
+            type="button"
+            className="product-category-filter"
+            aria-pressed={category === filter.id}
+            onClick={() => setCategory(filter.id)}
+          >
+            <MediaImage
+              src={filter.image || "/images/marvdeluxe-monogram.webp"}
+              className={filter.id ? "" : "all-categories-cover"}
+            />
+            <span>{filter.name}</span>
+          </button>
+        ))}
       </div>
       <div className="admin-filters">
         <input
@@ -526,18 +561,6 @@ function Products({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <select
-          aria-label="Filter category"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="">All categories</option>
-          {data.catalogue.categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
         <select
           aria-label="Filter status"
           value={status}
@@ -549,40 +572,141 @@ function Products({
           <option value="archived">Archived</option>
         </select>
       </div>
-      <div className="admin-table-wrap">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Category</th>
-              <th>Status</th>
-              <th>Inventory</th>
-              <th>Price from</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.map((p) => (
-              <tr key={p.slug}>
-                <td>
-                  <button className="product-cell" onClick={() => onEdit(p)}>
-                    <MediaImage src={p.image} alt="" />
-                    <span>
-                      <strong>{p.name}</strong>
-                      <small>
-                        {p.combinations?.length} variations
-                        {p.concept ? " · Editorial concept" : ""}
-                      </small>
-                    </span>
+      <ul className="admin-product-grid" ref={grid}>
+        {products.map((p) => {
+          const variations = p.combinations ?? [];
+          const stock = variations.reduce(
+            (total, variation) => total + variation.stock,
+            0,
+          );
+          const price = variations.length
+            ? Math.min(
+                ...variations.map((variation) =>
+                  unitPrice(p, variation, data.discounts),
+                ),
+              )
+            : p.price;
+          const categoryName = data.catalogue.categories.find(
+            (c) => c.id === p.category,
+          )?.name;
+          return (
+            <li key={p.slug} className="admin-product-tile">
+              <button
+                type="button"
+                className="admin-product-preview"
+                aria-label={`Edit ${p.name}`}
+                onClick={() => onEdit(p)}
+              >
+                <MediaImage
+                  src={p.image || "/images/marvdeluxe-monogram.webp"}
+                  loading="lazy"
+                />
+              </button>
+              <details
+                className="admin-product-actions"
+                name="product-actions"
+                onBlur={(event) => {
+                  if (
+                    event.relatedTarget &&
+                    !event.currentTarget.contains(event.relatedTarget)
+                  )
+                    event.currentTarget.open = false;
+                }}
+                onKeyDown={(event) => {
+                  const actions = event.currentTarget;
+                  if (event.key !== "Escape" || !actions.open) return;
+                  event.preventDefault();
+                  actions.querySelector("summary")?.focus();
+                  actions.open = false;
+                }}
+              >
+                <summary aria-label={`Actions for ${p.name}`}>⋯</summary>
+                <div
+                  className="admin-product-action-list"
+                  onClick={(event) => {
+                    if (!(event.target instanceof HTMLButtonElement)) return;
+                    const actions = event.currentTarget.closest("details");
+                    actions?.querySelector("summary")?.focus();
+                    if (actions) actions.open = false;
+                  }}
+                >
+                  <button
+                    className="danger"
+                    onClick={async () => {
+                      if (
+                        !confirm(
+                          "Delete this product and its unused Cloudinary images?",
+                        )
+                      )
+                        return;
+                      await commit({
+                        ...data,
+                        catalogue: {
+                          ...data.catalogue,
+                          products: data.catalogue.products.filter(
+                            (x) => x.slug !== p.slug,
+                          ),
+                        },
+                        discounts: data.discounts
+                          .map((d) => ({
+                            ...d,
+                            products: d.products.filter((id) => id !== p.slug),
+                          }))
+                          .filter(
+                            (d) =>
+                              d.target === "category" || d.products.length > 0,
+                          ),
+                      });
+                    }}
+                  >
+                    Delete
                   </button>
-                </td>
-                <td>
-                  {
-                    data.catalogue.categories.find((c) => c.id === p.category)
-                      ?.name
-                  }
-                </td>
-                <td>
+                  <button onClick={() => onDiscount(p)}>Discount</button>
+                  <button onClick={() => onEdit(p)}>Edit</button>
+                  <button
+                    onClick={() => {
+                      const clone = structuredClone(p);
+                      clone.slug = "";
+                      clone.name = `${p.name} (copy)`;
+                      clone.published = false;
+                      clone.combinations = clone.combinations?.map((v) => ({
+                        ...v,
+                        id: crypto.randomUUID(),
+                        sku: `${v.sku}-COPY-${crypto.randomUUID().slice(0, 4)}`,
+                      }));
+                      onEdit(clone);
+                    }}
+                  >
+                    Duplicate
+                  </button>
+                  <button
+                    onClick={() =>
+                      commit({
+                        ...data,
+                        catalogue: {
+                          ...data.catalogue,
+                          products: data.catalogue.products.map((x) =>
+                            x.slug === p.slug
+                              ? { ...x, archived: !x.archived }
+                              : x,
+                          ),
+                        },
+                      })
+                    }
+                  >
+                    {p.archived ? "Restore" : "Archive"}
+                  </button>
+                </div>
+              </details>
+              <div className="admin-product-details">
+                <strong>{p.name}</strong>
+                <small>{categoryName}</small>
+                <small>
+                  {variations.length}{" "}
+                  {variations.length === 1 ? "variation" : "variations"}
+                  {p.concept ? " · Editorial concept" : ` · ${stock} in stock`}
+                </small>
+                <div className="admin-product-state">
                   <span
                     className={`admin-badge ${p.archived ? "" : p.published ? "success" : "warning"}`}
                   >
@@ -592,106 +716,13 @@ function Products({
                         ? "Published"
                         : "Draft"}
                   </span>
-                </td>
-                <td>
-                  {p.concept
-                    ? "—"
-                    : p.combinations?.reduce((n, v) => n + v.stock, 0)}
-                  <small className="block-muted">Units</small>
-                </td>
-                <td>
-                  {money(
-                    Math.min(
-                      ...(p.combinations ?? []).map((v) =>
-                        unitPrice(p, v, data.discounts),
-                      ),
-                    ),
-                  )}
-                </td>
-                <td>
-                  <div className="row-actions">
-                    <button
-                      className="text-link danger"
-                      onClick={async () => {
-                        if (
-                          !confirm(
-                            "Delete this product and its unused Cloudinary images?",
-                          )
-                        )
-                          return;
-                        await commit({
-                          ...data,
-                          catalogue: {
-                            ...data.catalogue,
-                            products: data.catalogue.products.filter(
-                              (x) => x.slug !== p.slug,
-                            ),
-                          },
-                          discounts: data.discounts
-                            .map((d) => ({
-                              ...d,
-                              products: d.products.filter(
-                                (id) => id !== p.slug,
-                              ),
-                            }))
-                            .filter(
-                              (d) =>
-                                d.target === "category" ||
-                                d.products.length > 0,
-                            ),
-                        });
-                      }}
-                    >
-                      Delete
-                    </button>
-                    <button className="text-link" onClick={() => onDiscount(p)}>
-                      Discount
-                    </button>
-                    <button className="text-link" onClick={() => onEdit(p)}>
-                      Edit
-                    </button>
-                    <button
-                      className="text-link"
-                      onClick={async () => {
-                        const clone = structuredClone(p);
-                        clone.slug = "";
-                        clone.name = `${p.name} (copy)`;
-                        clone.published = false;
-                        clone.combinations = clone.combinations?.map((v) => ({
-                          ...v,
-                          id: crypto.randomUUID(),
-                          sku: `${v.sku}-COPY-${crypto.randomUUID().slice(0, 4)}`,
-                        }));
-                        onEdit(clone);
-                      }}
-                    >
-                      Duplicate
-                    </button>
-                    <button
-                      className="text-link"
-                      onClick={() =>
-                        commit({
-                          ...data,
-                          catalogue: {
-                            ...data.catalogue,
-                            products: data.catalogue.products.map((x) =>
-                              x.slug === p.slug
-                                ? { ...x, archived: !x.archived }
-                                : x,
-                            ),
-                          },
-                        })
-                      }
-                    >
-                      {p.archived ? "Restore" : "Archive"}
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                  <span>From {money(price)}</span>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
       {!products.length && (
         <p className="admin-empty">No pieces match your filters.</p>
       )}

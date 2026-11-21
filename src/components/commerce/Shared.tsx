@@ -4,10 +4,12 @@ export function MediaImage({
   src,
   alt = "",
   className = "",
+  loading,
 }: {
   src: string;
   alt?: string;
   className?: string;
+  loading?: "eager" | "lazy";
 }) {
   const resolved = useCommerce((s) => s.media[src] ?? src);
   return (
@@ -19,6 +21,7 @@ export function MediaImage({
       }
       alt={alt}
       className={className}
+      loading={loading}
     />
   );
 }
