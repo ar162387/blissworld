@@ -508,7 +508,7 @@ export const useCommerce = create<State>((set, get) => ({
     }
   },
 }));
-// Compatibility projection keeps existing storefront components on the same catalogue and price rules.
+// Resolve media and project the effective product price for the storefront.
 export function storefrontCatalogue(
   data: DemoData,
   media: Record<string, string>,
@@ -523,46 +523,20 @@ export function storefrontCatalogue(
   const products = data.catalogue.products
     .filter((p) => !p.archived && categories.some((c) => c.id === p.category))
     .map((p) => {
-      const enabled = (p.combinations ?? []).filter((v) => v.enabled);
-      const variants = enabled.length ? enabled : (p.combinations ?? []);
-      const priced = variants.map((v) => ({
-        ...v,
-        current: unitPrice(p, v, data.discounts),
-      }));
-      const cheapest = priced.reduce<(typeof priced)[number] | undefined>(
-        (a, b) => (!a || b.current < a.current ? b : a),
-        undefined,
-      );
-      const options = p.options.map((o) => {
-        const matches = priced.filter(
-          (v) => v.optionId === o.id || v.values.colour === o.name,
-        );
-        const v = matches.reduce<(typeof priced)[number] | undefined>(
-          (a, b) => (!a || b.current < a.current ? b : a),
-          undefined,
-        );
-        return {
-          ...o,
-          image: image(o.image),
-          gallery: o.gallery?.map(image),
-          price: v?.price ?? o.price,
-          salePrice: v
-            ? v.current < v.price
-              ? v.current
-              : undefined
-            : o.salePrice,
-        };
-      });
+      const current = unitPrice(p, data.discounts);
+      const salePrice = current < p.price ? current : undefined;
       return {
         ...p,
         image: image(p.image),
         gallery: p.gallery.map(image),
-        options,
-        price: cheapest?.price ?? p.price,
-        salePrice:
-          cheapest && cheapest.current < cheapest.price
-            ? cheapest.current
-            : undefined,
+        options: p.options.map((option) => ({
+          ...option,
+          image: image(option.image),
+          gallery: option.gallery?.map(image),
+          price: p.price,
+          salePrice,
+        })),
+        salePrice,
         combinations: p.combinations?.map((v) => ({
           ...v,
           gallery: v.gallery.map(image),

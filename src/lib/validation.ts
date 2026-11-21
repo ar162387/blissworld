@@ -48,11 +48,8 @@ export function validDemo(value: unknown): value is DemoData {
             (v) =>
               v.id &&
               v.sku.trim() &&
-              integer(v.price) &&
               integer(v.stock) &&
               typeof v.enabled === "boolean" &&
-              (v.salePrice === undefined ||
-                (integer(v.salePrice) && v.salePrice < v.price)) &&
               p.attributes!.length === Object.keys(v.values).length &&
               p.attributes!.every((a) => a.values.includes(v.values[a.id])) &&
               Array.isArray(v.gallery) &&
@@ -83,14 +80,15 @@ export function validDemo(value: unknown): value is DemoData {
               Math.abs(x.value * 100 - Math.round(x.value * 100)) < 0.000001
             : integer(x.value)) &&
           typeof x.enabled === "boolean" &&
-          ["category", "products"].includes(x.target) &&
+          ["all", "category", "products"].includes(x.target) &&
           Array.isArray(x.products) &&
-          (x.target === "category"
-            ? d.catalogue.categories.some((c) => c.id === x.category)
-            : x.products.length > 0 &&
-              x.products.every((id) =>
-                d.catalogue.products.some((p) => p.slug === id),
-              )),
+          (x.target === "all" ||
+            (x.target === "category"
+              ? d.catalogue.categories.some((c) => c.id === x.category)
+              : x.products.length > 0 &&
+                x.products.every((id) =>
+                  d.catalogue.products.some((p) => p.slug === id),
+                ))),
       )
     )
       return false;

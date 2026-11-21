@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useCommerce } from "@/lib/demo-store";
-import { label, unitPrice, type Discount, type Order } from "@/lib/commerce";
+import { label, unitPrice, type Order } from "@/lib/commerce";
 import { slugify, type StoreCategory, type StoreProduct } from "@/data/store";
 import { money } from "@/data/pricing";
 import { MediaImage } from "./Shared";
@@ -10,6 +10,8 @@ import { Photos, ProductEditor } from "./ProductEditor";
 import { Overlay } from "./Overlay";
 import { OwnerPassword } from "./OwnerGate";
 import { OwnerAccount } from "./OwnerAccount";
+import { Discounts, ProductDiscount } from "./Offers";
+import { ProductInventory } from "./ProductInventory";
 const navigation = [
   ["Dashboard", "◫"],
   ["Products", "◇"],
@@ -28,7 +30,8 @@ export function Admin() {
     data = useCommerce((s) => s.data);
   const [tab, setTab] = useState("Dashboard"),
     [menu, setMenu] = useState(false),
-    [discountTarget, setDiscountTarget] = useState(""),
+    [discountTarget, setDiscountTarget] = useState<StoreProduct | null>(null),
+    [inventoryTarget, setInventoryTarget] = useState<StoreProduct | null>(null),
     [editor, setEditor] = useState<StoreProduct | null>(null);
   useEffect(() => {
     document.body.classList.add("admin-mode");
@@ -67,7 +70,7 @@ export function Admin() {
                 )
                   return;
                 setEditor(null);
-                setDiscountTarget("");
+                setDiscountTarget(null);
                 setTab(name);
                 setMenu(false);
               }}
@@ -172,41 +175,39 @@ export function Admin() {
           {tab === "Products" && (
             <Products
               onEdit={setEditor}
-              onDiscount={(p) => {
-                setDiscountTarget(p.slug);
-                setTab("Discounts");
-              }}
+              onDiscount={setDiscountTarget}
+              onInventory={setInventoryTarget}
             />
           )}
           {editor && (
-            <Overlay
-              title="Product editor"
-              onClose={() => {
-                if (confirm("Discard unsaved product changes?"))
-                  setEditor(null);
-              }}
-            >
-              <ProductEditor
-                key={editor.slug || "new"}
-                initial={editor}
-                onClose={() => setEditor(null)}
-                onSaved={() => setEditor(null)}
-              />
-            </Overlay>
+            <ProductEditor
+              key={editor.slug || "new"}
+              initial={editor}
+              onClose={() => setEditor(null)}
+              onSaved={() => setEditor(null)}
+            />
+          )}
+          {discountTarget && (
+            <ProductDiscount
+              product={discountTarget}
+              onClose={() => setDiscountTarget(null)}
+            />
+          )}
+          {inventoryTarget && (
+            <ProductInventory
+              product={inventoryTarget}
+              onClose={() => setInventoryTarget(null)}
+            />
           )}
           {tab === "Categories" && <Categories />}
           {tab === "Inventory" && (
             <Inventory
               onEdit={setEditor}
-              onDiscount={(p) => {
-                setDiscountTarget(p.slug);
-                setTab("Discounts");
-              }}
+              onDiscount={setDiscountTarget}
+              onInventory={setInventoryTarget}
             />
           )}
-          {tab === "Discounts" && (
-            <Discounts key={discountTarget} productId={discountTarget} />
-          )}
+          {tab === "Discounts" && <Discounts />}
           {tab === "Orders" && <Orders />}
           {tab === "Settings" && <Settings />}
         </div>
@@ -450,9 +451,11 @@ function Dashboard() {
 function Products({
   onEdit,
   onDiscount,
+  onInventory,
 }: {
   onEdit: (p: StoreProduct) => void;
   onDiscount: (p: StoreProduct) => void;
+  onInventory: (p: StoreProduct) => void;
 }) {
   const data = useCommerce((s) => s.data),
     commit = useCommerce((s) => s.commit);
@@ -512,7 +515,6 @@ function Products({
           id: crypto.randomUUID(),
           values: {},
           sku: `MD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
-          price: 0,
           stock: 0,
           enabled: true,
           gallery: [],
@@ -579,13 +581,7 @@ function Products({
             (total, variation) => total + variation.stock,
             0,
           );
-          const price = variations.length
-            ? Math.min(
-                ...variations.map((variation) =>
-                  unitPrice(p, variation, data.discounts),
-                ),
-              )
-            : p.price;
+          const price = unitPrice(p, data.discounts);
           const categoryName = data.catalogue.categories.find(
             (c) => c.id === p.category,
           )?.name;
@@ -654,7 +650,7 @@ function Products({
                           }))
                           .filter(
                             (d) =>
-                              d.target === "category" || d.products.length > 0,
+                              d.target !== "products" || d.products.length > 0,
                           ),
                       });
                     }}
@@ -662,6 +658,9 @@ function Products({
                     Delete
                   </button>
                   <button onClick={() => onDiscount(p)}>Discount</button>
+                  {!p.concept && (
+                    <button onClick={() => onInventory(p)}>Inventory</button>
+                  )}
                   <button onClick={() => onEdit(p)}>Edit</button>
                   <button
                     onClick={() => {
@@ -716,7 +715,7 @@ function Products({
                         ? "Published"
                         : "Draft"}
                   </span>
-                  <span>From {money(price)}</span>
+                  <span>{money(price)}</span>
                 </div>
               </div>
             </li>
@@ -997,12 +996,13 @@ function Categories() {
 function Inventory({
   onEdit,
   onDiscount,
+  onInventory,
 }: {
   onEdit: (p: StoreProduct) => void;
   onDiscount: (p: StoreProduct) => void;
+  onInventory: (p: StoreProduct) => void;
 }) {
-  const data = useCommerce((s) => s.data),
-    commit = useCommerce((s) => s.commit);
+  const data = useCommerce((s) => s.data);
   const [query, setQuery] = useState(""),
     [status, setStatus] = useState(""),
     [category, setCategory] = useState("");
@@ -1070,7 +1070,7 @@ function Inventory({
           </thead>
           <tbody>
             {rows.map(({ p, v }) => (
-              <tr key={v.id}>
+              <tr key={`${p.slug}:${v.id}`}>
                 <td>
                   <strong>{p.name}</strong>
                   <small className="block-muted">{label(v)}</small>
@@ -1089,46 +1089,15 @@ function Inventory({
                           : "In stock"}
                   </span>
                 </td>
-                <td>
-                  <input
-                    className="stock-input"
-                    aria-label={`Stock ${p.name} ${label(v)}`}
-                    key={`${v.id}-${v.stock}`}
-                    type="number"
-                    min="0"
-                    step="1"
-                    defaultValue={v.stock}
-                    onBlur={(e) => {
-                      const stock = Number(e.target.value);
-                      if (
-                        !Number.isSafeInteger(stock) ||
-                        stock < 0 ||
-                        stock === v.stock
-                      ) {
-                        e.target.value = String(v.stock);
-                        return;
-                      }
-                      commit({
-                        ...data,
-                        catalogue: {
-                          ...data.catalogue,
-                          products: data.catalogue.products.map((x) =>
-                            x.slug === p.slug
-                              ? {
-                                  ...x,
-                                  combinations: x.combinations!.map((y) =>
-                                    y.id === v.id ? { ...y, stock } : y,
-                                  ),
-                                }
-                              : x,
-                          ),
-                        },
-                      });
-                    }}
-                  />
-                </td>
+                <td>{v.stock}</td>
                 <td>
                   <div className="row-actions">
+                    <button
+                      className="text-link"
+                      onClick={() => onInventory(p)}
+                    >
+                      Manage stock
+                    </button>
                     <button className="text-link" onClick={() => onEdit(p)}>
                       Edit product
                     </button>
@@ -1154,307 +1123,6 @@ function Inventory({
         <p className="admin-empty">No inventory matches your filters.</p>
       )}
     </section>
-  );
-}
-function Discounts({ productId = "" }: { productId?: string }) {
-  const data = useCommerce((s) => s.data),
-    commit = useCommerce((s) => s.commit);
-  const [draft, setDraft] = useState<Discount | null>(() =>
-    productId
-      ? {
-          id: crypto.randomUUID(),
-          name: "",
-          kind: "percent",
-          value: 10,
-          target: "products",
-          category:
-            data.catalogue.products.find((p) => p.slug === productId)
-              ?.category || "",
-          products: [productId],
-          enabled: true,
-        }
-      : null,
-  );
-  const targetProducts = draft
-    ? data.catalogue.products.filter(
-        (p) =>
-          !p.concept &&
-          (draft.target === "category"
-            ? p.category === draft.category
-            : draft.products.includes(p.slug)),
-      )
-    : [];
-  return (
-    <>
-      <div className="admin-section-head">
-        <p className="admin-hint">
-          The best offer wins. Discounts never stack.
-        </p>
-        <button
-          className="admin-button primary"
-          onClick={() =>
-            setDraft({
-              id: crypto.randomUUID(),
-              name: "",
-              kind: "percent",
-              value: 10,
-              target: "category",
-              category: data.catalogue.categories[0]?.id ?? "",
-              products: [],
-              enabled: true,
-            })
-          }
-        >
-          + Create discount
-        </button>
-      </div>
-      <div className="discount-grid">
-        {data.discounts.map((d) => (
-          <article className="admin-card discount-card" key={d.id}>
-            <div className="admin-section-head">
-              <span className="discount-icon">
-                {d.kind === "percent" ? "%" : "£"}
-              </span>
-              <span className={`admin-badge ${d.enabled ? "success" : ""}`}>
-                {d.enabled ? "Active" : "Paused"}
-              </span>
-            </div>
-            <h2>{d.name}</h2>
-            <strong className="discount-amount">
-              {d.kind === "percent" ? `${d.value}%` : money(d.value)} off
-            </strong>
-            <p>
-              {d.target === "category"
-                ? data.catalogue.categories.find((c) => c.id === d.category)
-                    ?.name
-                : `${d.products.length} selected products`}
-            </p>
-            <div className="row-actions">
-              <button
-                className="text-link"
-                onClick={() => setDraft(structuredClone(d))}
-              >
-                Edit
-              </button>
-              <button
-                className="text-link"
-                onClick={() =>
-                  commit({
-                    ...data,
-                    discounts: data.discounts.map((x) =>
-                      x.id === d.id ? { ...x, enabled: !x.enabled } : x,
-                    ),
-                  })
-                }
-              >
-                {d.enabled ? "Pause" : "Enable"}
-              </button>
-              <button
-                className="text-link danger"
-                onClick={async () => {
-                  if (confirm("Delete this discount?"))
-                    commit({
-                      ...data,
-                      discounts: data.discounts.filter((x) => x.id !== d.id),
-                    });
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-      {!data.discounts.length && (
-        <div className="admin-card admin-empty">
-          <h2>A little incentive goes a long way.</h2>
-          <p>Create an offer for a category or hand-pick your products.</p>
-        </div>
-      )}
-      {draft && (
-        <Overlay title="Discount editor" onClose={() => setDraft(null)}>
-          <form
-            className="admin-card discount-editor"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (
-                await commit({
-                  ...data,
-                  discounts: [
-                    ...data.discounts.filter((d) => d.id !== draft.id),
-                    draft,
-                  ],
-                })
-              )
-                setDraft(null);
-            }}
-          >
-            <div className="admin-section-head">
-              <h2>Design your offer</h2>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Close discount editor"
-                onClick={() => setDraft(null)}
-              >
-                ×
-              </button>
-            </div>
-            <label>
-              Offer name
-              <input
-                required
-                value={draft.name}
-                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                placeholder="A little seasonal bliss"
-              />
-            </label>
-            <div className="field-grid">
-              <label>
-                Discount type
-                <select
-                  value={draft.kind}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      kind: e.target.value as Discount["kind"],
-                      value: 10,
-                    })
-                  }
-                >
-                  <option value="percent">Percentage</option>
-                  <option value="fixed">Fixed amount (£)</option>
-                </select>
-              </label>
-              <label>
-                {draft.kind === "percent" ? "Percentage off" : "Amount off (£)"}
-                <input
-                  type="number"
-                  min={draft.kind === "percent" ? 0.01 : 0.01}
-                  max={draft.kind === "percent" ? 100 : undefined}
-                  step="0.01"
-                  required
-                  value={
-                    draft.kind === "percent" ? draft.value : draft.value / 100
-                  }
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      value:
-                        draft.kind === "percent"
-                          ? Number(e.target.value)
-                          : Math.round(Number(e.target.value) * 100),
-                    })
-                  }
-                />
-              </label>
-            </div>
-            <label>
-              Apply to
-              <select
-                value={draft.target}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    target: e.target.value as Discount["target"],
-                  })
-                }
-              >
-                <option value="category">Entire category</option>
-                <option value="products">Selected products</option>
-              </select>
-            </label>
-            {draft.target === "category" ? (
-              <label>
-                Category
-                <select
-                  value={draft.category}
-                  onChange={(e) =>
-                    setDraft({ ...draft, category: e.target.value })
-                  }
-                >
-                  {data.catalogue.categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <div className="discount-picks">
-                {data.catalogue.categories.map((c) => (
-                  <fieldset key={c.id}>
-                    <legend>{c.name}</legend>
-                    {data.catalogue.products
-                      .filter((p) => p.category === c.id && !p.concept)
-                      .map((p) => (
-                        <label className="admin-check" key={p.slug}>
-                          <input
-                            type="checkbox"
-                            checked={draft.products.includes(p.slug)}
-                            onChange={(e) =>
-                              setDraft({
-                                ...draft,
-                                products: e.target.checked
-                                  ? [...draft.products, p.slug]
-                                  : draft.products.filter(
-                                      (id) => id !== p.slug,
-                                    ),
-                              })
-                            }
-                          />
-                          {p.name}
-                        </label>
-                      ))}
-                  </fieldset>
-                ))}
-              </div>
-            )}
-            <label className="admin-check">
-              <input
-                type="checkbox"
-                checked={draft.enabled}
-                onChange={(e) =>
-                  setDraft({ ...draft, enabled: e.target.checked })
-                }
-              />{" "}
-              Offer enabled
-            </label>
-            <div className="discount-preview">
-              <h3>Price preview</h3>
-              {targetProducts.slice(0, 4).map((p) => {
-                const v = p.combinations![0];
-                const current = unitPrice(p, v, [
-                  ...data.discounts.filter((d) => d.id !== draft.id),
-                  draft,
-                ]);
-                return (
-                  <p key={p.slug}>
-                    <span>
-                      {p.name} · {label(v)}
-                    </span>
-                    <span>
-                      <del>{money(v.price)}</del>{" "}
-                      <strong>{money(current)}</strong>
-                    </span>
-                  </p>
-                );
-              })}
-              {!targetProducts.length && (
-                <p>Select products to preview prices.</p>
-              )}
-              <small>
-                Includes existing sale prices and active offers. Lowest price
-                wins.
-              </small>
-            </div>
-            <button className="admin-button primary" type="submit">
-              Save discount
-            </button>
-          </form>
-        </Overlay>
-      )}
-    </>
   );
 }
 function OrderTable({

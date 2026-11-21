@@ -34,8 +34,14 @@ function load(file) {
   cache.set(file, url);
   return url;
 }
-const { seedData, unitPrice, generateCombinations, reconcile, totals } =
-  await import(load("src/lib/commerce.ts"));
+const {
+  seedData,
+  unitPrice,
+  generateCombinations,
+  reconcile,
+  totals,
+  cartDetails,
+} = await import(load("src/lib/commerce.ts"));
 const { useCommerce, validDemo, storefrontCatalogue } = await import(
   load("src/lib/demo-store.ts")
 );
@@ -52,7 +58,7 @@ const attributes = [
   { id: "colour", name: "Colour", values: ["Red", "Green"] },
   { id: "size", name: "Size", values: ["Small", "Medium", "Large"] },
 ];
-let combinations = generateCombinations(attributes, [], 8500).filter(
+let combinations = generateCombinations(attributes, []).filter(
   (v) => v.values.colour === "Red" || v.values.size === "Large",
 );
 combinations = combinations.map((v, i) => ({ ...v, stock: i + 3 }));
@@ -63,11 +69,57 @@ assert.deepEqual(
     .map((v) => v.values.size),
   ["Large"],
 );
-const regenerated = generateCombinations(attributes, combinations, 9000);
+const regenerated = generateCombinations(attributes, combinations);
 for (const v of combinations) {
   assert.equal(regenerated.find((x) => x.id === v.id)?.stock, v.stock);
-  assert.equal(regenerated.find((x) => x.id === v.id)?.price, 8500);
 }
+const { addColour, addSize, loadProductPhotos, prepareProduct, variantGroups } =
+  await import(load("src/lib/product-variants.ts"));
+const editable = loadProductPhotos(p);
+const originalVariant = editable.combinations[0];
+const newColour = addColour(editable, "Forest green");
+const sizedColour = addSize(newColour, "Forest green", ["Large"], true);
+const prepared = prepareProduct(sizedColour);
+assert.ok(prepared);
+assert.deepEqual(
+  variantGroups(prepared)
+    .find((group) => group.name === "Forest green")
+    .variants.map((variant) => [variant.values.size, variant.stock]),
+  [["Large", 0]],
+);
+const existingVariant = prepared.combinations.find(
+  (variant) => variant.id === originalVariant.id,
+);
+assert.equal(existingVariant.sku, originalVariant.sku);
+assert.equal(existingVariant.stock, originalVariant.stock);
+assert.equal(prepared.price, p.price);
+assert.ok(
+  validDemo({
+    ...data,
+    catalogue: {
+      ...data.catalogue,
+      products: data.catalogue.products.map((product) =>
+        product.slug === p.slug ? prepared : product,
+      ),
+    },
+  }),
+);
+const newProduct = {
+  ...p,
+  slug: "single-photo",
+  attributes: [],
+  options: [],
+  image: "",
+  gallery: [],
+  combinations: [
+    { ...v, values: {}, gallery: [], stock: 0, optionId: undefined },
+  ],
+};
+assert.equal(prepareProduct(newProduct), undefined);
+const oneColour = addColour(newProduct, "Red");
+oneColour.combinations[0].gallery = [p.image];
+assert.equal(prepareProduct(oneColour).image, p.image);
+assert.deepEqual(prepareProduct(oneColour).gallery, [p.image]);
 const category = {
   id: "a",
   name: "Category",
@@ -78,6 +130,20 @@ const category = {
   products: [],
   enabled: true,
 };
+const storewide = {
+  ...category,
+  id: "storewide",
+  name: "Storewide",
+  target: "all",
+  value: 10,
+  category: "",
+};
+assert.ok(validDemo({ ...data, discounts: [storewide] }));
+assert.equal(unitPrice({ ...p, price: 5000 }, [storewide]), 4500);
+assert.equal(
+  unitPrice({ ...p, price: 5000, concept: true }, [storewide]),
+  5000,
+);
 const product = {
   ...category,
   id: "b",
@@ -87,37 +153,19 @@ const product = {
   kind: "fixed",
   value: 3000,
 };
+assert.equal(unitPrice({ ...p, price: 10000 }, [category, product]), 7000);
 assert.equal(
-  unitPrice(p, { ...v, price: 10000, salePrice: 9000 }, [category, product]),
-  7000,
-);
-assert.equal(
-  unitPrice(p, { ...v, price: 10000, salePrice: 6000 }, [category, product]),
-  6000,
-);
-assert.equal(
-  unitPrice(p, { ...v, price: 999, salePrice: undefined }, [
-    { ...category, value: 33 },
-  ]),
+  unitPrice({ ...p, price: 999 }, [{ ...category, value: 33 }]),
   669,
 );
-assert.equal(unitPrice(p, v, [{ ...product, value: 999999 }]), 0);
+assert.equal(unitPrice(p, [{ ...product, value: 999999 }]), 0);
+assert.equal(unitPrice({ ...p, price: 50 }, [{ ...category, value: 55 }]), 23);
 assert.equal(
-  unitPrice(p, { ...v, price: 50, salePrice: undefined }, [
-    { ...category, value: 55 },
-  ]),
-  23,
-);
-assert.equal(
-  unitPrice(p, { ...v, price: 100, salePrice: undefined }, [
-    { ...category, value: 42.5 },
-  ]),
+  unitPrice({ ...p, price: 100 }, [{ ...category, value: 42.5 }]),
   58,
 );
 assert.equal(
-  unitPrice(p, { ...v, price: 10000, salePrice: undefined }, [
-    { ...category, enabled: false },
-  ]),
+  unitPrice({ ...p, price: 10000 }, [{ ...category, enabled: false }]),
   10000,
 );
 const invalid = structuredClone(data);
@@ -216,27 +264,30 @@ const projected = storefrontCatalogue(
   {},
 );
 const card = projected.products.find((x) => x.slug === p.slug);
-assert.equal(
-  card.salePrice,
-  Math.min(...p.combinations.map((v) => unitPrice(p, v, [category, product]))),
+const productPrice = unitPrice(p, [category, product]);
+assert.equal(card.salePrice, productPrice);
+assert.ok(
+  card.options.every(
+    (option) => option.price === p.price && option.salePrice === productPrice,
+  ),
 );
-const mixed = structuredClone(data);
-const mixedProduct = mixed.catalogue.products.find((x) => x.slug === p.slug);
-const group = mixedProduct.options[0];
-mixedProduct.combinations = mixedProduct.combinations.map((row, index) => ({
-  ...row,
-  price: index === 1 ? 5000 : 10000,
-  salePrice: index === 0 ? 6800 : undefined,
-}));
-group.salePrice = 6800;
-const mixedView = storefrontCatalogue(mixed, {}).products.find(
-  (x) => x.slug === p.slug,
-).options[0];
-assert.equal(mixedView.price, 5000);
-assert.equal(
-  mixedView.salePrice,
-  undefined,
-  "a non-sale cheapest combination must not inherit another combination’s sale price",
+const variants = p.combinations
+  .filter((variant) => variant.enabled && variant.stock > 0)
+  .slice(0, 2);
+const lines = cartDetails({
+  ...data,
+  discounts: [category, product],
+  cart: variants.map((variant) => ({
+    productId: p.slug,
+    variantId: variant.id,
+    quantity: 1,
+  })),
+});
+assert.equal(lines.length, 2);
+assert.ok(
+  lines.every(
+    (line) => line.price === productPrice && line.original === p.price,
+  ),
 );
 const previous = useCommerce.getState().data;
 globalThis.localStorage.setItem = () => {

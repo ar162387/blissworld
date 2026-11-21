@@ -6,7 +6,7 @@ export type Discount = {
   name: string;
   kind: "percent" | "fixed";
   value: number;
-  target: "category" | "products";
+  target: "all" | "category" | "products";
   category: string;
   products: string[];
   enabled: boolean;
@@ -80,8 +80,6 @@ export function migrateCatalogue(input: StoreState): StoreState {
         id: `${o.id}--${j}`,
         values: { colour: o.name, size },
         sku: `MD-${p.slug.toUpperCase()}-${i + 1}-${j + 1}`,
-        price: o.price,
-        salePrice: o.salePrice,
         stock: p.concept ? 0 : [12, 8, 3, 0][(i + j) % 4],
         enabled: !p.concept,
         gallery: o.gallery?.length ? o.gallery : [o.image],
@@ -96,25 +94,20 @@ export const label = (v: Combination) =>
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, value]) => value)
     .join(" / ") || "Default";
-export function unitPrice(
-  p: StoreProduct,
-  v: Combination,
-  discounts: Discount[],
-) {
-  const candidates = [v.price];
-  if (
-    Number.isSafeInteger(v.salePrice) &&
-    v.salePrice! >= 0 &&
-    v.salePrice! < v.price
-  )
-    candidates.push(v.salePrice!);
+export function discountTargets(discount: Discount, product: StoreProduct) {
+  switch (discount.target) {
+    case "all":
+      return !product.concept;
+    case "category":
+      return discount.category === product.category;
+    case "products":
+      return discount.products.includes(product.slug);
+  }
+}
+export function unitPrice(p: StoreProduct, discounts: Discount[]) {
+  const candidates = [p.price];
   for (const d of discounts)
-    if (
-      d.enabled &&
-      (d.target === "category"
-        ? d.category === p.category
-        : d.products.includes(p.slug))
-    ) {
+    if (d.enabled && discountTargets(d, p)) {
       candidates.push(
         Math.max(
           0,
@@ -122,11 +115,11 @@ export function unitPrice(
             ? // Basis points and integer arithmetic match Postgres numeric rounding,
               // including half-penny boundaries such as 55% off 50p = 23p.
               Number(
-                (BigInt(v.price) * BigInt(10000 - Math.round(d.value * 100)) +
+                (BigInt(p.price) * BigInt(10000 - Math.round(d.value * 100)) +
                   BigInt(5000)) /
                   BigInt(10000),
               )
-            : v.price - d.value,
+            : p.price - d.value,
         ),
       );
     }
@@ -179,8 +172,8 @@ export function cartDetails(data: DemoData): OrderLine[] {
           data.catalogue.categories.find((c) => c.id === p.category)?.name ??
           "",
         image: v.gallery[0] ?? p.image,
-        price: unitPrice(p, v, data.discounts),
-        original: v.price,
+        price: unitPrice(p, data.discounts),
+        original: p.price,
       },
     ];
   });
@@ -220,7 +213,7 @@ export function seedData(): DemoData {
   for (let i = 0; i < 18; i++) {
     const p = products[i % products.length],
       v = p.combinations![0];
-    const price = unitPrice(p, v, []);
+    const price = p.price;
     const quantity = (i % 3) + 1;
     const created = new Date();
     created.setDate(created.getDate() - i * 2);
@@ -249,7 +242,7 @@ export function seedData(): DemoData {
             .name,
           image: v.gallery[0],
           price,
-          original: v.price,
+          original: p.price,
         },
       ],
       subtotal: price * quantity,
@@ -263,7 +256,6 @@ export function seedData(): DemoData {
 export function generateCombinations(
   attributes: Attribute[],
   existing: Combination[],
-  price: number,
 ): Combination[] {
   let rows: Record<string, string>[] = [{}];
   for (const a of attributes)
@@ -282,7 +274,6 @@ export function generateCombinations(
         id: crypto.randomUUID(),
         values,
         sku: `MD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
-        price,
         stock: 0,
         enabled: true,
         gallery: [],

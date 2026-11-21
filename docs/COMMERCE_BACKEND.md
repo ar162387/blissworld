@@ -12,8 +12,8 @@ The public `/api/store` snapshot excludes draft/archived catalogue entries and a
 | ---------------------------------------------- | ------------------------------------------------------------------------------- |
 | `md_settings`                                  | Store settings and shared revision                                              |
 | `md_categories`, `md_products`                 | Stable route IDs and frontend-compatible content                                |
-| `md_variants`                                  | Exact combinations, SKU, integer-pence prices, enabled state, stock and gallery |
-| `md_discounts`, `md_discount_products`         | Category and selected-product offers                                            |
+| `md_variants`                                  | Exact combinations, SKU, enabled state, stock and gallery |
+| `md_discounts`, `md_discount_products`         | Store-wide, category and selected-product offers                                            |
 | `md_orders`, `md_order_items`                  | Idempotent order identity and immutable line snapshots                          |
 | `md_media`                                     | Managed Cloudinary assets eligible for cleanup                                  |
 | `md_inventory_movements`                       | Append-only stock-change ledger                                                 |
@@ -26,7 +26,7 @@ Migrations in `supabase/migrations` were created with Supabase CLI and applied t
 
 ## Pricing, stock and concurrent changes
 
-The frontend `unitPrice` and database `md_price` implement the same best-price rule: minimum of regular price, valid sale price and each applicable non-stacking offer, clamped at zero. Percentage reductions round to integer pence.
+The product stores one base price in integer pence for all its variations. The frontend `unitPrice` and database `md_price` use the lowest applicable offer, with a floor of zero. Percentage discounts round to integer pence. A quick product discount covers every variation and competes with other applicable offers without stacking.
 
 Catalogue saves, order placement and cancellation acquire the same settings-row lock. Saves require the expected revision. Product editors retain the revision from when editing began, so a later stock change cannot be overwritten by a stale editor. The database validates stock, public/enabled status, each quoted unit price and the total before creating an order. A unique checkout request ID ensures retrying cannot create a second order or decrement stock twice. Cancellation restores stock only when transitioning from a non-cancelled order; cancelled orders cannot be reopened. Variations referenced by active orders must be disabled, not deleted.
 

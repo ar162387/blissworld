@@ -5,10 +5,14 @@ export function Overlay({
   children,
   onClose,
   title,
+  width = "wide",
+  showError = true,
 }: {
   children: ReactNode;
   onClose: () => void;
   title: string;
+  width?: "wide" | "medium" | "small";
+  showError?: boolean;
 }) {
   const error = useCommerce((s) => s.error);
   const ref = useRef<HTMLDialogElement>(null);
@@ -29,7 +33,7 @@ export function Overlay({
   return (
     <dialog
       ref={ref}
-      className="admin-overlay"
+      className={`admin-overlay admin-overlay-${width}`}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();
@@ -57,7 +61,7 @@ export function Overlay({
       }}
     >
       <div className="admin-overlay-content">
-        {error && (
+        {showError && error && (
           <p role="alert" className="commerce-alert">
             {error}
           </p>

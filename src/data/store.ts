@@ -26,8 +26,6 @@ export type StoreProduct = Omit<Product, "category" | "variants"> & {
     id: string;
     values: Record<string, string>;
     sku: string;
-    price: number;
-    salePrice?: number;
     stock: number;
     enabled: boolean;
     gallery: string[];

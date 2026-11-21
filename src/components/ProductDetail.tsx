@@ -5,7 +5,6 @@ import type { Product } from "@/data/catalogue";
 import { findItem, categoryHref, type StoreProduct } from "@/data/store";
 import { useStore } from "./store/StoreProvider";
 import { useCommerce } from "@/lib/demo-store";
-import { unitPrice } from "@/lib/commerce";
 import { Price } from "./store/Price";
 import { ProductCard } from "./ProductCard";
 import { MediaImage, Quantity } from "./commerce/Shared";
@@ -19,11 +18,10 @@ export function ProductDetail({
     setQuantity = useCommerce((s) => s.setQuantity),
     openCart = useCommerce((s) => s.setCartOpen);
   const p = findItem(store, product.slug);
-  const raw = p ? findItem(data.catalogue, p.slug) : undefined;
   const [selected, setSelected] = useState(""),
     [active, setActive] = useState(0),
     [zoom, setZoom] = useState(false);
-  if (!p || !raw || !p.published)
+  if (!p || !p.published)
     return (
       <section className="empty-state">
         <h1>
@@ -37,20 +35,25 @@ export function ProductDetail({
   const combinations = p.combinations ?? [];
   const variant =
     combinations.find((v) => v.id === selected) ??
-    combinations.find((v) => v.optionId === product.slug && v.enabled) ??
+    (product.slug !== p.slug
+      ? combinations.find((v) => v.optionId === product.slug && v.enabled)
+      : undefined) ??
+    combinations.find(
+      (v) => v.enabled && v.stock > 0 && v.gallery.includes(p.image),
+    ) ??
     combinations.find((v) => v.enabled && v.stock > 0) ??
+    combinations.find((v) => v.enabled && v.gallery.includes(p.image)) ??
     combinations[0];
-  const rawVariant = raw.combinations?.find((v) => v.id === variant?.id);
-  const gallery = variant?.gallery.length ? variant.gallery : p.gallery;
+  const photos = variant?.gallery.length ? variant.gallery : p.gallery;
+  const gallery = photos.includes(p.image)
+    ? [p.image, ...photos.filter((photo) => photo !== p.image)]
+    : photos;
   const c = store.categories.find((c) => c.id === p.category);
   const quantity =
     data.cart.find((l) => l.productId === p.slug && l.variantId === variant?.id)
       ?.quantity ?? 0;
   const available =
     !!variant && variant.enabled && variant.stock > 0 && !p.concept;
-  const current = rawVariant
-    ? unitPrice(raw, rawVariant, data.discounts)
-    : p.price;
   const related = store.products
     .filter(
       (x) =>
@@ -118,13 +121,7 @@ export function ProductDetail({
           <p className="eyebrow">{c?.name}</p>
           <h1>{p.name}</h1>
           {!p.concept && (
-            <Price
-              price={variant?.price ?? p.price}
-              salePrice={
-                current < (variant?.price ?? p.price) ? current : undefined
-              }
-              detailed
-            />
+            <Price price={p.price} salePrice={p.salePrice} detailed />
           )}
           <p className="detail-description">{p.description}</p>
           {(p.attributes ?? []).map((a, attributeIndex) => (
