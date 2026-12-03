@@ -45,23 +45,21 @@ export default function About() {
       </section>
       <section className="about-editorial">
         <Image
-          src="/images/editorial/marvdeluxe-school.webp"
-          alt="Lavender MarvDeluxe backpack and bottle concept pairing"
+          src="/images/products/lavender-backpack-lavender.webp"
+          alt="The Adventure School Bag in lavender"
           width={1536}
           height={1024}
         />
         <div>
-          <p className="eyebrow">IMAGINING WHAT’S NEXT</p>
+          <p className="eyebrow">SCHOOL ESSENTIALS</p>
           <h2>
-            Room for
+            Ready for
             <br />
-            <em>new ideas.</em>
+            <em>the school day.</em>
           </h2>
           <p>
-            Alongside the supplied product collection, our lookbook explores
-            coordinated colours and new branded concepts. These imagined pieces
-            are clearly marked, so you can enjoy the inspiration and know what
-            you’re viewing.
+            Explore school bags in playful colours and choose the one that suits
+            their day.
           </p>
           <Link className="text-link" href="/catalogue">
             Find your next favourite

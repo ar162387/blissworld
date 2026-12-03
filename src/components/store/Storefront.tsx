@@ -11,6 +11,7 @@ export function Storefront() {
   const { store, ready } = useStore();
   const item = params.get("item"),
     category = params.get("category");
+  if (!ready) return <div className="empty-state">Opening the collection…</div>;
   const c = store.categories.find((c) => c.id === category);
   if (item) {
     const p = findItem(store, item);

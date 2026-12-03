@@ -10,10 +10,26 @@ import { useState } from "react";
 import "./FeaturedSpotlight.css";
 
 export function FeaturedSpotlight() {
-  const { store } = useStore();
-  const products = store.products.filter(
-    (product) => product.published && product.featured,
-  );
+  const { store, ready } = useStore();
+  const products = store.products.flatMap((product) => {
+    if (!product.published || !product.featured || product.concept) return [];
+    const inStock = (product.combinations ?? []).filter(
+      (variant) => variant.enabled && variant.stock > 0,
+    );
+    const variant =
+      inStock.find((item) => item.gallery.includes(product.image)) ??
+      inStock[0];
+    if (!variant) return [];
+    return [
+      {
+        ...product,
+        image: variant.gallery.includes(product.image)
+          ? product.image
+          : (variant.gallery[0] ?? product.image),
+        colour: variant.values.colour ?? product.colour,
+      },
+    ];
+  });
   const [index, setIndex] = useState(0);
   const active = index % (products.length || 1);
   const product = products[active];
@@ -23,7 +39,7 @@ export function FeaturedSpotlight() {
         ((value % products.length) + offset + products.length) %
         products.length,
     );
-  if (!product) return null;
+  if (!ready || !product) return null;
   const category = store.categories.find(
     (item) => item.id === product.category,
   );
@@ -70,23 +86,7 @@ export function FeaturedSpotlight() {
         <div className="spotlight-details" key={product.slug}>
           <h2>{product.name}</h2>
           <p>{product.description}</p>
-          {!product.concept && (
-            <Price
-              price={product.price}
-              salePrice={product.salePrice}
-              detailed
-            />
-          )}
-          {!product.concept && !product.pricingConfirmed && (
-            <p className="spotlight-price-note">
-              Illustrative pricing · Final price to be confirmed.
-            </p>
-          )}
-          {product.concept && (
-            <p className="spotlight-price-note">
-              Concept editorial · Not confirmed inventory.
-            </p>
-          )}
+          <Price price={product.price} salePrice={product.salePrice} detailed />
           <Link className="button dark" href={itemHref(product)}>
             Discover this piece
           </Link>

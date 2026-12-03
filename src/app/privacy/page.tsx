@@ -48,6 +48,25 @@ export default function PrivacyPage() {
           and legal record-keeping obligations.
         </p>
       </section>
+      <section id="cookies">
+        <h2>Cookies and browser storage</h2>
+        <p>
+          MarvDeluxe uses browser storage to remember your shopping bag and
+          selected delivery country, and session storage to resume an unfinished
+          checkout in the same tab. The owner workspace uses sign-in cookies to
+          maintain its session. Clearing site data can empty your bag or sign
+          you out.
+        </p>
+        <p>
+          When you proceed to payment, Stripe’s hosted checkout may use its own
+          cookies and similar technologies for checkout, payment security and
+          services such as Link. See{" "}
+          <a href="https://stripe.com/legal/cookies-policy">
+            Stripe’s cookie policy
+          </a>
+          .
+        </p>
+      </section>
       <section>
         <h2>Your rights and how to contact us</h2>
         <p>

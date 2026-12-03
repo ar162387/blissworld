@@ -8,7 +8,7 @@ import { money } from "@/data/pricing";
 import { MediaImage } from "./Shared";
 import { StripeCheckout } from "./StripeCheckout";
 import { DeliveryRequest } from "./DeliveryRequest";
-import { countryName } from "@/lib/international-shipping";
+import { countryName, isAvailableDestination, shippingCountry } from "@/lib/international-shipping";
 export function Checkout() {
   const data = useCommerce((s) => s.data),
     connected = useCommerce((s) => s.connected),
@@ -29,7 +29,7 @@ export function Checkout() {
     connected && !orderRequests && international
       ? attempt
         ? (attempt.country ?? "GB")
-        : selectedCountry
+        : (shippingCountry(selectedCountry, international) ?? "GB")
       : "GB";
   const locked = useRef(false);
   const quote = totals(data, country);
@@ -110,6 +110,7 @@ export function Checkout() {
                 >
                   <option value="GB">United Kingdom</option>
                   {Object.keys(international.countries)
+                    .filter((code) => isAvailableDestination(international, code))
                     .map((code) => ({ code, name: countryName(code) }))
                     .sort((a, b) => a.name.localeCompare(b.name))
                     .map(({ code, name }) => (

@@ -4,19 +4,20 @@ import Image from "next/image";
 import Form from "next/form";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useStore } from "./store/StoreProvider";
-import { categorySearchHref } from "@/data/shopping";
+import { categoryHref, hasPublishedProducts } from "@/data/store";
+import { cartDetails } from "@/lib/commerce";
 import "./Shopping.css";
 import { useCommerce } from "@/lib/demo-store";
 
 export function Header() {
   const count = useCommerce((s) =>
-    s.data.cart.reduce((n, l) => n + l.quantity, 0),
+    cartDetails(s.data).reduce((n, l) => n + l.quantity, 0),
   );
   const openCart = useCommerce((s) => s.setCartOpen);
   const path = usePathname();
   const name = useCommerce((s) => s.data.settings.name);
   const params = useSearchParams();
-  const { store } = useStore();
+  const { store, ready } = useStore();
   const category = path.startsWith("/collections/")
     ? decodeURIComponent(path.split("/")[2])
     : params.get("category") || "";
@@ -89,24 +90,29 @@ export function Header() {
           Bag <span className="cart-count">{count}</span>
         </button>
       </div>
-      {isResults && (
+      {ready && (
         <nav className="shopping-category-nav" aria-label="Shop by category">
           <Link
             href="/catalogue"
             className={path === "/catalogue" && !selectedId ? "selected" : ""}
+            aria-current={
+              path === "/catalogue" && !selectedId ? "page" : undefined
+            }
           >
             Shop all
           </Link>
-          {store.categories.map((item) => (
-            <Link
-              key={item.id}
-              href={categorySearchHref(item)}
-              className={selectedId === item.id ? "selected" : ""}
-              aria-current={selectedId === item.id ? "page" : undefined}
-            >
-              {item.name}
-            </Link>
-          ))}
+          {store.categories
+            .filter((item) => hasPublishedProducts(store, item.id))
+            .map((item) => (
+              <Link
+                key={item.id}
+                href={categoryHref(item.id)}
+                className={selectedId === item.id ? "selected" : ""}
+                aria-current={selectedId === item.id ? "page" : undefined}
+              >
+                {item.name}
+              </Link>
+            ))}
         </nav>
       )}
     </header>

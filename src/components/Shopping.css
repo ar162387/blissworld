@@ -702,6 +702,9 @@
 .category-mood-card:nth-child(5) {
   grid-column: span 2;
 }
+.category-mood-card:nth-child(4):last-child {
+  grid-column: span 4;
+}
 .category-mood-card img {
   object-fit: cover;
   transition: transform 0.6s ease;
@@ -782,6 +785,9 @@
   .category-mood-card {
     grid-column: span 1 !important;
     grid-row: span 1 !important;
+  }
+  .category-mood-card:nth-child(4):last-child {
+    grid-column: auto;
   }
   .category-mood-card:first-child {
     grid-column: span 2 !important;

@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { StoreLink as Link } from "@/components/StoreLink";
 import { useCommerce } from "@/lib/demo-store";
+import { checkoutAttempt } from "@/lib/checkout-attempt";
 import { totals } from "@/lib/commerce";
 import { money } from "@/data/pricing";
 import { MediaImage, Quantity } from "./Shared";
@@ -15,6 +16,8 @@ export function CartDrawer() {
     notice = useCommerce((s) => s.notice);
   const dialog = useRef<HTMLDialogElement>(null);
   const summary = totals(data, country);
+  const attempt = open ? checkoutAttempt() : null;
+  const count = summary.lines.reduce((sum, item) => sum + item.quantity, 0);
   const manualDelivery = summary.deliveryQuote?.kind === "manual";
   const freeDelivery = country === "GB" ? data.settings.freeDelivery : null;
   const remaining = Math.max(0, (freeDelivery ?? 0) - summary.subtotal);
@@ -71,7 +74,7 @@ export function CartDrawer() {
             <p className="eyebrow">YOUR EVERYDAY FAVOURITES</p>
             <h2 id="bag-title">
               Shopping bag{" "}
-              <span>({data.cart.reduce((n, l) => n + l.quantity, 0)})</span>
+              <span>({count})</span>
             </h2>
           </div>
           <button
@@ -95,7 +98,14 @@ export function CartDrawer() {
           </p>
         )}
         <div className="cart-items">
-          {summary.lines.length > 0 && freeDelivery !== null && (
+          {attempt && (
+            <div className="cart-empty">
+              <h3>Your checkout is open</h3>
+              <p>Return to checkout to resume payment or release the stock held for this order.</p>
+              <Link href="/checkout" className="button dark" onClick={() => setOpen(false)}>Return to checkout</Link>
+            </div>
+          )}
+          {!attempt && summary.lines.length > 0 && freeDelivery !== null && (
             <section className="cart-delivery-progress" aria-label="Free delivery">
               <p role="status">
                 {remaining ? (
@@ -115,7 +125,7 @@ export function CartDrawer() {
               )}
             </section>
           )}
-          {summary.lines.length ? (
+          {attempt ? null : summary.lines.length ? (
             summary.lines.map((line) => {
               const v = data.catalogue.products
                 .find((p) => p.slug === line.productId)!
@@ -180,7 +190,7 @@ export function CartDrawer() {
             </div>
           )}
         </div>
-        {summary.lines.length > 0 && (
+        {!attempt && summary.lines.length > 0 && (
           <div className="cart-summary">
             {summary.savings > 0 && (
               <p className="cart-savings">

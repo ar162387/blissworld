@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { storeSupport } from "@/lib/support";
 import { StoreLink as Link } from "@/components/StoreLink";
 import { PublicContact, SupportPage } from "@/components/support/SupportPage";
 
@@ -18,6 +19,10 @@ export default function ContactPage() {
       <section>
         <h2>Customer support</h2>
         <PublicContact showAddress />
+        <p>
+          Support hours are {storeSupport.hours}.{" "}
+          <a href={storeSupport.whatsapp}>Message us on WhatsApp</a>.
+        </p>
         <p>
           If you’re contacting us about an order, include your order reference
           and the name of the item.

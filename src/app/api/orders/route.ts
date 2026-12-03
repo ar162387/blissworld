@@ -107,6 +107,7 @@ export async function POST(request: Request) {
     const session = await stripe().checkout.sessions.create(
       {
         mode: "payment",
+        branding_settings: { display_name: "MarvDeluxe" },
         integration_identifier: "marvdeluxe_checkout_jfpmvqtx",
         client_reference_id: input.requestId,
         metadata: { source: stripeSource, delivery_country: country },

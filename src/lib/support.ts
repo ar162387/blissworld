@@ -3,6 +3,8 @@ export const storeSupport = {
   email: "info@marvdeluxe.com",
   phone: "+44 7417 486965",
   phoneUri: "tel:+447417486965",
+  whatsapp: "https://wa.me/447417486965",
+  hours: "Monday–Saturday, 9am–5pm UK time",
   companyNumber: "16652028",
   address: "44A Linden Grove, Peckham, London SE15 3LF, United Kingdom",
 };

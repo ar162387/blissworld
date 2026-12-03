@@ -183,6 +183,8 @@ export function StripeCheckout({
       <p className="checkout-care-links">
         <Link href="/delivery">Delivery information</Link>
         <Link href="/returns">Returns &amp; refunds</Link>
+        <Link href="/terms">Terms &amp; conditions</Link>
+        <Link href="/privacy">Privacy information</Link>
         <Link href="/contact">Seller contact details</Link>
       </p>
       <span className="sr-only" role="status">

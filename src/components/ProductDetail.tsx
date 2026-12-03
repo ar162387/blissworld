@@ -15,6 +15,7 @@ export function ProductDetail({
   product: Product | StoreProduct;
 }) {
   const { store, ready } = useStore();
+  const onlineCheckout = useCommerce((s) => s.onlineCheckout);
   const data = useCommerce((s) => s.data),
     setQuantity = useCommerce((s) => s.setQuantity),
     openCart = useCommerce((s) => s.setCartOpen);
@@ -222,9 +223,14 @@ export function ProductDetail({
               )}
             </div>
           )}
-          <p className="detail-note">
-            Online card payments are not enabled yet.
-          </p>
+          {!p.concept && (
+            <p className="detail-note">
+              {onlineCheckout && <>Secure card checkout with Stripe. </>}
+              <Link href="/delivery">Delivery details</Link>
+              {" · "}
+              <Link href="/returns">Returns &amp; refunds</Link>
+            </p>
+          )}
           <details open>
             <summary>
               About this piece <span>+</span>

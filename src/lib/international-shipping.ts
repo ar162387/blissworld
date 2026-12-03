@@ -80,6 +80,15 @@ export function internationalBands(
     .sort((a, b) => a.price - b.price);
 }
 
+// Destinations the store does not currently serve, including manual quotes.
+const unavailableDestinations = new Set(["AQ", "BV", "CU", "IR", "KP", "RU", "SY"]);
+
+export function isAvailableDestination(rates: InternationalRates, code: string) {
+  return Object.hasOwn(rates.countries, code) &&
+    !unavailableDestinations.has(code) &&
+    !rates.countries[code].paused;
+}
+
 export function shippingCountry(
   input: unknown,
   rates?: InternationalRates,
@@ -88,7 +97,7 @@ export function shippingCountry(
   return typeof input === "string" &&
     /^[A-Z]{2}$/.test(input) &&
     rates &&
-    Object.hasOwn(rates.countries, input)
+    isAvailableDestination(rates, input)
     ? input
     : null;
 }

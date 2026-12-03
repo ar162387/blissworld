@@ -154,6 +154,12 @@ export function enrichPhotographedProducts(store: StoreState): StoreState {
   return result;
 }
 export const initialStore = enrichPhotographedProducts(baseStore);
+export function hasPublishedProducts(state: StoreState, category: string) {
+  return state.products.some(
+    (p) => p.category === category && p.published && !p.archived && !p.concept,
+  );
+}
+
 export function findItem(state: StoreState, slug: string) {
   return (
     state.products.find((p) => p.slug === slug) ??

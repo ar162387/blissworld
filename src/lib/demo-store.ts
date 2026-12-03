@@ -12,6 +12,7 @@ import {
   type Address,
   type Order,
 } from "./commerce";
+import { shippingCountry } from "./international-shipping";
 import { allMedia, putMedia, blobData } from "./media";
 const KEY = "blissworld.demo.v2";
 import { validDemo } from "./validation";
@@ -136,7 +137,7 @@ export const useCommerce = create<State>((set, get) => ({
           let deliveryCountry = "GB";
           try {
             const saved = localStorage.getItem("marvdeluxe.delivery-country");
-            if (saved && Object.hasOwn(remote.data.settings.internationalShipping?.countries ?? {}, saved))
+            if (saved && shippingCountry(saved, remote.data.settings.internationalShipping))
               deliveryCountry = saved;
             const raw = JSON.parse(
               localStorage.getItem("marvdeluxe.cart.v1") || "[]",

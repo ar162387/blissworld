@@ -396,6 +396,7 @@ const postCheckout = (overrides = {}, origin = "https://shop.test") =>
     }),
   }));
 assert.equal((await postCheckout()).status, 200);
+assert.equal(checkoutPayloads[0].payload.branding_settings.display_name, "MarvDeluxe");
 assert.deepEqual(checkoutPayloads[0].payload.shipping_address_collection.allowed_countries, ["GB"]);
 assert.equal(checkoutPayloads[0].payload.shipping_options[0].shipping_rate_data.fixed_amount.amount, 290);
 assert.equal(reservations[0].name, "md_reserve_shipped_checkout");
@@ -446,6 +447,9 @@ assert.equal(Object.keys(international.countries).length, 240);
 assert.equal(countryName("ZA"), "South Africa");
 assert.equal(shippingCountry("ZZ", international), null);
 assert.equal(shippingCountry("GB", international), "GB");
+for (const country of ["AQ", "BV", "CU", "IR", "KP", "RU", "SY"]) {
+  assert.equal(shippingCountry(country, international), null, country);
+}
 assert.deepEqual(internationalBands(international, "US"), []);
 assert.equal(internationalBands(international, "DE").find(rate=>rate.id==="int-small-1000").price, 995);
 assert.equal(internationalBands(international, "IE").find(rate=>rate.id==="int-small-1000").price, 880);
@@ -455,6 +459,7 @@ assert.ok(internationalBands(international, "GM").every(rate=>rate.maxGrams<=100
 const paused = structuredClone(international);
 paused.countries.ZA.paused = true;
 assert.deepEqual(internationalBands(paused, "ZA"), []);
+assert.equal(shippingCountry("ZA", paused), null);
 
 apiData.settings.internationalShipping = international;
 coOrdProfile.dimensions = [300, 220, 65];
@@ -468,6 +473,7 @@ assert.equal(germany.delivery,995);
 assert.equal(southAfrica.delivery,2465);
 assert.equal(totals({...apiData,cart:apiCart}, "US").deliveryQuote.kind,"manual");
 assert.equal((await postCheckout({country:"ZZ"})).status,400);
+assert.equal((await postCheckout({country:"BV"})).status,400);
 assert.equal((await postCheckout({country:"US"})).status,409);
 assert.equal((await postCheckout({country:"DE",total:germany.total,deliveryBand:germany.deliveryQuote.band})).status,200);
 assert.deepEqual(checkoutPayloads.at(-1).payload.shipping_address_collection.allowed_countries, ["DE"]);

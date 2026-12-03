@@ -4,11 +4,13 @@ import { useCommerce } from "@/lib/demo-store";
 import { usePathname } from "next/navigation";
 import { useStore } from "./store/StoreProvider";
 import { storeSupport } from "@/lib/support";
-import { categoryHref } from "@/data/store";
+import { categoryHref, hasPublishedProducts } from "@/data/store";
 export function Footer() {
-  const { store } = useStore();
+  const { store, ready } = useStore();
   const pathname = usePathname();
-  const categories = store.categories;
+  const categories = ready
+    ? store.categories.filter((c) => hasPublishedProducts(store, c.id))
+    : [];
   const settings = useCommerce((s) => s.data.settings);
   if (pathname === "/studio") return null;
   return (
@@ -39,7 +41,6 @@ export function Footer() {
             <Link href="/about">Our world</Link>
             <Link href="/catalogue">Shop the collection</Link>
             <Link href="/#collections">Discover</Link>
-            <Link href="/studio">Owner workspace</Link>
           </div>
           <div>
             <p>CUSTOMER CARE</p>
@@ -49,15 +50,17 @@ export function Footer() {
             <Link href="/contact">Contact</Link>
             <a href={`mailto:${storeSupport.email}`}>{storeSupport.email}</a>
             <a href={storeSupport.phoneUri}>{storeSupport.phone}</a>
+            <Link href="/terms">Terms &amp; conditions</Link>
             <Link href="/privacy">Privacy information</Link>
+            <Link href="/privacy#cookies">Cookies</Link>
           </div>
         </div>
       </div>
-      <div className="footer-wordmark">
-        {settings.name.toUpperCase()}
-      </div>
+      <div className="footer-wordmark">{settings.name.toUpperCase()}</div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} {storeSupport.company}</span>
+        <span>
+          © {new Date().getFullYear()} {storeSupport.company}
+        </span>
         <span>Quality · Style · Everyday living</span>
         <span>{settings.description}</span>
       </div>

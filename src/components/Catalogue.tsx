@@ -201,11 +201,6 @@ export function Catalogue({ category }: { category?: string }) {
             </h1>
           </div>
         </div>
-        {visible.some((product) => !product.pricingConfirmed) && (
-          <p className="shopping-price-note">
-            Illustrative prices · Final prices and availability to be confirmed.
-          </p>
-        )}
         {visible.length ? (
           <div className="masonry-products">
             {visible.map((product) => (
