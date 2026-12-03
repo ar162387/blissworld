@@ -192,6 +192,41 @@ button:disabled {
   overflow-y: auto;
   min-height: 0;
 }
+.cart-delivery-progress {
+  margin-top: 14px;
+  padding: 12px 14px;
+  color: var(--admin-ink);
+  background: #f3eee4;
+  border: 1px solid var(--admin-line);
+}
+.cart-delivery-progress p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cart-delivery-progress strong {
+  color: var(--admin-wine);
+}
+.cart-delivery-progress progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 9px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #ded3c2;
+}
+.cart-delivery-progress progress::-webkit-progress-bar {
+  background: #ded3c2;
+}
+.cart-delivery-progress progress::-webkit-progress-value {
+  background: var(--admin-wine);
+}
+.cart-delivery-progress progress::-moz-progress-bar {
+  background: var(--admin-wine);
+}
 .cart-line {
   display: grid;
   grid-template-columns: 95px 1fr;
@@ -245,11 +280,6 @@ button:disabled {
   font-size: 16px;
   gap: 16px;
   margin: 10px 0;
-}
-.cart-summary > small {
-  color: var(--admin-muted);
-  display: block;
-  margin: 14px 0;
 }
 .cart-summary .cart-savings {
   color: #557057;
@@ -2374,8 +2404,73 @@ button:disabled {
   margin-bottom: 0;
 }
 
-.stripe-checkout > .text-link {
+.stripe-checkout-primary {
+  position: relative;
+  padding-inline: 3rem;
+}
+
+.stripe-checkout-primary:disabled {
+  background: var(--ink);
+  transform: none;
+}
+
+.stripe-checkout-primary[data-opening="true"] {
+  opacity: 1;
+}
+
+.stripe-checkout-icon {
+  position: absolute;
+  inset-inline-end: 1.15rem;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.stripe-checkout-spinner {
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: stripe-checkout-spin 850ms linear infinite;
+}
+
+@keyframes stripe-checkout-spin {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stripe-checkout-spinner {
+    animation: none;
+  }
+}
+
+.stripe-checkout-back {
   align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: .9rem;
+}
+
+.stripe-checkout-back svg {
+  transform: rotate(180deg);
+}
+
+.stripe-checkout-back:hover:not(:disabled) {
+  background: #eae3d7;
+}
+
+.stripe-checkout-back:focus-visible,
+.stripe-checkout-primary:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 3px;
 }
 
 .shipping-settings {

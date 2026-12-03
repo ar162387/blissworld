@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useCommerce } from "@/lib/demo-store";
 import { totals, type Address } from "@/lib/commerce";
@@ -17,14 +17,13 @@ export function Checkout() {
     placeOrder = useCommerce((s) => s.placeOrder),
     error = useCommerce((s) => s.error);
   const [confirmation, setConfirmation] = useState("");
-  const [attempt, setAttempt] = useState<CheckoutAttempt | null>(null);
+  const [savedAttempt, setAttempt] =
+    useState<CheckoutAttempt | null>(checkoutAttempt);
+  const attempt = connected && !orderRequests ? savedAttempt : null;
   const locked = useRef(false);
   const quote = totals(data);
   const summary = attempt?.summary ?? quote;
   const manualDelivery = summary.deliveryQuote?.kind === "manual";
-  useEffect(() => {
-    if (connected) setAttempt(checkoutAttempt());
-  }, [connected]);
   if (!ready) return <div className="empty-state">Opening checkout…</div>;
   if (confirmation)
     return (
@@ -82,14 +81,12 @@ export function Checkout() {
         {connected && manualDelivery && !attempt ? (
           <DeliveryRequest key={JSON.stringify(data.cart)} cart={data.cart} />
         ) : connected && !orderRequests ? (
-          <Suspense fallback={<p role="status">Opening checkout…</p>}>
-            <StripeCheckout
-              cart={data.cart}
-              quote={quote}
-              attempt={attempt}
-              setAttempt={setAttempt}
-            />
-          </Suspense>
+          <StripeCheckout
+            cart={data.cart}
+            quote={quote}
+            attempt={attempt}
+            setAttempt={setAttempt}
+          />
         ) : (
           <form
             className="checkout-form"
@@ -226,7 +223,7 @@ export function Checkout() {
               <strong>{money(summary.total)}</strong>
             </p>
           </div>
-          {!attempt && (
+          {!attempt && (!connected || orderRequests || manualDelivery) && (
             <button
               className="text-link"
               onClick={() => useCommerce.getState().setCartOpen(true)}

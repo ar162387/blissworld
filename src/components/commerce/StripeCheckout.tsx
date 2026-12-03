@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { Arrow } from "@/components/Icons";
 import { api } from "@/lib/remote";
 import { useCommerce } from "@/lib/demo-store";
 import {
@@ -25,20 +26,17 @@ export function StripeCheckout({
 }) {
   const [busy, setBusy] = useState<"opening" | "closing" | null>(null);
   const [message, setMessage] = useState("");
-  const [returned, setReturned] = useState(false);
   const lock = useRef(false);
   const router = useRouter();
-  const params = useSearchParams();
-  const cancelled = params.get("cancelled") === "1";
   const onlineCheckout = useCommerce((state) => state.onlineCheckout);
 
   useEffect(() => {
-    const restore = () => {
+    const restore = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
       setAttempt(checkoutAttempt());
       setBusy(null);
       lock.current = false;
     };
-    restore();
     window.addEventListener("pageshow", restore);
     return () => window.removeEventListener("pageshow", restore);
   }, [setAttempt]);
@@ -66,12 +64,14 @@ export function StripeCheckout({
           created: next.created,
           cart: next.cart,
           total: next.total,
-          deliveryBand: next.summary?.deliveryQuote?.kind === "parcel"
-            ? next.summary.deliveryQuote.band
-            : undefined,
-          parcelCount: next.summary?.deliveryQuote?.kind === "parcel"
-            ? next.summary.deliveryQuote.parcels?.length
-            : undefined,
+          deliveryBand:
+            next.summary?.deliveryQuote?.kind === "parcel"
+              ? next.summary.deliveryQuote.band
+              : undefined,
+          parcelCount:
+            next.summary?.deliveryQuote?.kind === "parcel"
+              ? next.summary.deliveryQuote.parcels?.length
+              : undefined,
         }),
       });
       if (result.receipt) {
@@ -90,8 +90,12 @@ export function StripeCheckout({
     }
   }
 
-  async function cancel() {
-    if (!attempt || lock.current) return;
+  async function backToBag() {
+    if (lock.current) return;
+    if (!attempt) {
+      useCommerce.getState().setCartOpen(true);
+      return;
+    }
     lock.current = true;
     setBusy("closing");
     setMessage("");
@@ -107,40 +111,33 @@ export function StripeCheckout({
         return;
       }
       saveCheckoutAttempt(null);
-      setAttempt(null);
-      setReturned(true);
-      if (cancelled) router.replace("/checkout", { scroll: false });
+      const checkoutUrl = new URL(window.location.href);
+      if (checkoutUrl.searchParams.has("cancelled")) {
+        checkoutUrl.searchParams.delete("cancelled");
+        window.history.replaceState(null, "", checkoutUrl);
+      }
       await useCommerce
         .getState()
         .refresh()
         .catch(() => {});
+      setAttempt(null);
+      useCommerce.getState().setCartOpen(true);
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Could not cancel checkout.",
       );
-    } finally {
-      lock.current = false;
-      setBusy(null);
     }
+    lock.current = false;
+    setBusy(null);
   }
 
   return (
     <section className="checkout-form stripe-checkout">
       <h2>Payment & delivery</h2>
       <p>
-        Enter your delivery and payment details on Stripe. We deliver to England,
-        Scotland, Wales and Northern Ireland.
+        Enter your delivery and payment details on Stripe. We deliver to
+        England, Scotland, Wales and Northern Ireland.
       </p>
-      {cancelled && attempt && (
-        <p>
-          Payment was cancelled. Resume this checkout or return to your bag.
-        </p>
-      )}
-      {returned && (
-        <p role="status">
-          Checkout closed. You can review your bag and start again.
-        </p>
-      )}
       {!onlineCheckout && (
         <p role="status">Online payment is temporarily unavailable.</p>
       )}
@@ -150,29 +147,43 @@ export function StripeCheckout({
         </p>
       )}
       <button
-        className="button dark"
+        type="button"
+        className="button dark stripe-checkout-primary"
         disabled={
           !onlineCheckout || !!busy || (!attempt && !quote.lines.length)
         }
+        data-opening={busy === "opening"}
         onClick={start}
       >
         {busy === "opening"
           ? "Opening Stripe…"
           : attempt
-            ? "Resume Stripe checkout"
+            ? "Resume payment"
             : `Continue to Stripe · ${money(quote.total)}`}
+        <span className="stripe-checkout-icon" aria-hidden="true">
+          {busy === "opening" ? (
+            <span className="stripe-checkout-spinner" />
+          ) : (
+            <Arrow />
+          )}
+        </span>
       </button>
-      {attempt && (
-        <button
-          className="text-link"
-          disabled={!onlineCheckout || !!busy}
-          onClick={cancel}
-        >
-          {busy === "closing"
-            ? "Closing checkout…"
-            : "Close checkout and edit bag"}
-        </button>
-      )}
+      <button
+        type="button"
+        className="stripe-checkout-back"
+        disabled={!!busy || (!!attempt && !onlineCheckout)}
+        onClick={backToBag}
+      >
+        <Arrow />
+        {busy === "closing" ? "Opening your bag…" : "Back to bag"}
+      </button>
+      <span className="sr-only" role="status">
+        {busy === "opening"
+          ? "Opening Stripe checkout."
+          : busy === "closing"
+            ? "Opening your shopping bag."
+            : ""}
+      </span>
     </section>
   );
 }

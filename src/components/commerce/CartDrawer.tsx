@@ -15,6 +15,8 @@ export function CartDrawer() {
   const dialog = useRef<HTMLDialogElement>(null);
   const summary = totals(data);
   const manualDelivery = summary.deliveryQuote?.kind === "manual";
+  const freeDelivery = data.settings.freeDelivery;
+  const remaining = Math.max(0, (freeDelivery ?? 0) - summary.subtotal);
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
@@ -92,6 +94,26 @@ export function CartDrawer() {
           </p>
         )}
         <div className="cart-items">
+          {summary.lines.length > 0 && freeDelivery !== null && (
+            <section className="cart-delivery-progress" aria-label="Free delivery">
+              <p role="status">
+                {remaining ? (
+                  <>Add <strong>{money(remaining)}</strong> more for free delivery.</>
+                ) : manualDelivery ? (
+                  <>Your bag qualifies for free delivery. Request a quote to confirm packing.</>
+                ) : (
+                  <strong>You’ve unlocked free delivery.</strong>
+                )}
+              </p>
+              {freeDelivery > 0 && (
+                <progress
+                  aria-hidden="true"
+                  max={freeDelivery}
+                  value={Math.min(summary.subtotal, freeDelivery)}
+                />
+              )}
+            </section>
+          )}
           {summary.lines.length ? (
             summary.lines.map((line) => {
               const v = data.catalogue.products
@@ -174,13 +196,6 @@ export function CartDrawer() {
                 {manualDelivery ? "Quote required" : summary.delivery ? money(summary.delivery) : "Free"}
               </strong>
             </p>
-            {!manualDelivery && data.settings.freeDelivery !== null &&
-              summary.subtotal < data.settings.freeDelivery && (
-                <small>
-                  Add {money(data.settings.freeDelivery - summary.subtotal)} for
-                  free delivery
-                </small>
-              )}
             <p className="cart-total">
               <span>{manualDelivery ? "Total before delivery" : "Estimated total"}</span>
               <strong>{money(summary.total)}</strong>
