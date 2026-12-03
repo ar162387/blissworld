@@ -89,6 +89,7 @@
   margin-left: 12px;
 }
 .shopping-category-nav {
+  position: relative;
   display: flex;
   gap: 28px;
   padding: 0 3%;
