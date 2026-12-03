@@ -379,6 +379,7 @@ const dependencies = {
     } } }),
   },
   "@/lib/commerce": { totals },
+  "@/lib/international-shipping": { shippingCountry: input => input },
 };
 const routeBytes = ts.transpileModule(fs.readFileSync("src/app/api/orders/route.ts", "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -435,3 +436,49 @@ assert.equal(splitOptions.fixed_amount.amount, splitQuote.delivery);
 assert.match(splitOptions.display_name, /parcels/);
 assert.deepEqual(reservations.at(-1).payload.shipping_quote.parcels, splitQuote.deliveryQuote.parcels);
 console.log("Checkout API checks passed for a split parcel plan, stale parcel count, and exact Stripe total.");
+
+const international = JSON.parse(fs.readFileSync("src/data/international-postage.json", "utf8"));
+const { countryName, internationalBands, shippingCountry, validInternationalRates } =
+  await import(load("src/lib/international-shipping.ts"));
+dependencies["@/lib/international-shipping"].shippingCountry = shippingCountry;
+assert.ok(validInternationalRates(international));
+assert.equal(Object.keys(international.countries).length, 240);
+assert.equal(countryName("ZA"), "South Africa");
+assert.equal(shippingCountry("ZZ", international), null);
+assert.equal(shippingCountry("GB", international), "GB");
+assert.deepEqual(internationalBands(international, "US"), []);
+assert.equal(internationalBands(international, "DE").find(rate=>rate.id==="int-small-1000").price, 995);
+assert.equal(internationalBands(international, "IE").find(rate=>rate.id==="int-small-1000").price, 880);
+assert.equal(internationalBands(international, "CA").find(rate=>rate.id==="int-small-1000").price, 2027);
+assert.equal(internationalBands(international, "ZA").find(rate=>rate.id==="int-small-1000").price, 2465);
+assert.ok(internationalBands(international, "GM").every(rate=>rate.maxGrams<=10000));
+const paused = structuredClone(international);
+paused.countries.ZA.paused = true;
+assert.deepEqual(internationalBands(paused, "ZA"), []);
+
+apiData.settings.internationalShipping = international;
+coOrdProfile.dimensions = [300, 220, 65];
+coOrdProfile.grams = 700;
+apiProduct.price = 12000;
+const UK = totals({...apiData,cart:apiCart}, "GB");
+const germany = totals({...apiData,cart:apiCart}, "DE");
+const southAfrica = totals({...apiData,cart:apiCart}, "ZA");
+assert.equal(UK.delivery,0);
+assert.equal(germany.delivery,995);
+assert.equal(southAfrica.delivery,2465);
+assert.equal(totals({...apiData,cart:apiCart}, "US").deliveryQuote.kind,"manual");
+assert.equal((await postCheckout({country:"ZZ"})).status,400);
+assert.equal((await postCheckout({country:"US"})).status,409);
+assert.equal((await postCheckout({country:"DE",total:germany.total,deliveryBand:germany.deliveryQuote.band})).status,200);
+assert.deepEqual(checkoutPayloads.at(-1).payload.shipping_address_collection.allowed_countries, ["DE"]);
+assert.equal(checkoutPayloads.at(-1).payload.metadata.delivery_country,"DE");
+assert.equal(reservations.at(-1).payload.shipping_quote.country,"DE");
+assert.equal(checkoutPayloads.at(-1).payload.shipping_options[0].shipping_rate_data.fixed_amount.amount,995);
+assert.equal((await postCheckout({country:"ZA",total:germany.total,deliveryBand:germany.deliveryQuote.band})).status,409);
+dependencies["@/server/stripe"].stripe = () => ({ checkout: { sessions: {
+  retrieve: async () => ({status:"open",url:"https://checkout.stripe.com/existing-de",metadata:{delivery_country:"DE"}}),
+} } });
+previousSession = { payment_status:"pending", stripe_session_id:"cs_test_germany" };
+assert.equal((await postCheckout({country:"ZA"})).status,409);
+assert.equal((await postCheckout({country:"DE"})).status,200);
+console.log("International rates, UK-only free delivery, and Stripe destination locking passed.");

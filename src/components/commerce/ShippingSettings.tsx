@@ -6,6 +6,12 @@ import { label } from "@/lib/commerce";
 import { useCommerce } from "@/lib/demo-store";
 import { api } from "@/lib/remote";
 import {
+  countryName,
+  internationalBandName,
+  internationalBands,
+  type InternationalRates,
+} from "@/lib/international-shipping";
+import {
   defaultShipping,
   validShipping,
   type Dimensions,
@@ -16,6 +22,7 @@ type DeliveryRequest = {
   id: string;
   email: string;
   postcode: string;
+  country?: string;
   subtotal: number;
   basket: { name: string; attributes: string; sku: string; quantity: number }[];
 };
@@ -363,7 +370,132 @@ export function ShippingSettings() {
         </button>
         {message && <p role="status">{message}</p>}
       </form>
-      {connected && <DeliveryRequests />}
+      {connected && (
+        <div>
+          {data.settings.internationalShipping && (
+            <InternationalDestinations
+              rates={data.settings.internationalShipping}
+            />
+          )}
+          <DeliveryRequests />
+        </div>
+      )}
+    </section>
+  );
+}
+
+function InternationalDestinations({ rates }: { rates: InternationalRates }) {
+  const [country, setCountry] = useState("ZA");
+  const [status, setStatus] = useState("");
+  const saving = useCommerce((state) => state.saving);
+  const destination = rates.countries[country];
+  const options = Object.keys(rates.countries)
+    .map((code) => ({ code, name: countryName(code) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const preview =
+    destination &&
+    internationalBands(
+      {
+        ...rates,
+        countries: {
+          [country]: { ...destination, paused: false, review: false },
+        },
+      },
+      country,
+    );
+  return (
+    <section className="admin-card">
+      <h2>International destinations</h2>
+      <p>
+        Published online Royal Mail rates. Free delivery applies to UK orders
+        only.
+      </p>
+      <label>
+        Delivery country
+        <select
+          value={country}
+          onChange={(event) => {
+            setCountry(event.target.value);
+            setStatus("");
+          }}
+        >
+          {options.map(({ code, name }) => (
+            <option key={code} value={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {destination && (
+        <>
+          <p>
+            {destination.review
+              ? "Quote required for customs or service review."
+              : destination.paused
+                ? "Automatic checkout paused."
+                : "Automatic checkout available."}
+          </p>
+          <details className="shipping-rule">
+            <summary>View postage rates</summary>
+            <ul>
+              {preview &&
+                [...preview]
+                  .sort(
+                    (a, b) =>
+                      a.id.split("-")[1].localeCompare(b.id.split("-")[1]) ||
+                      a.maxGrams - b.maxGrams,
+                  )
+                  .map((band) => (
+                    <li key={band.id}>
+                      {internationalBandName(band.id)} · {money(band.price)}
+                    </li>
+                  ))}
+            </ul>
+          </details>
+          {!destination.review && (
+            <button
+              type="button"
+              className="admin-button"
+              disabled={saving}
+              onClick={async () => {
+                const { data, commit } = useCommerce.getState();
+                const current = data.settings.internationalShipping;
+                if (
+                  !current?.countries[country] ||
+                  current.countries[country].review
+                )
+                  return;
+                const paused = !current.countries[country].paused;
+                if (
+                  await commit({
+                    ...data,
+                    settings: {
+                      ...data.settings,
+                      internationalShipping: {
+                        ...current,
+                        countries: {
+                          ...current.countries,
+                          [country]: { ...current.countries[country], paused },
+                        },
+                      },
+                    },
+                  })
+                )
+                  setStatus(
+                    paused
+                      ? "Automatic checkout paused."
+                      : "Automatic checkout enabled.",
+                  );
+              }}
+            >
+              {destination.paused
+                ? "Enable automatic checkout"
+                : "Pause automatic checkout"}
+            </button>
+          )}
+        </>
+      )}
+      {status && <p role="status">{status}</p>}
     </section>
   );
 }
@@ -381,14 +513,16 @@ function DeliveryRequests() {
       <h2>Delivery quote requests</h2>
       <p>
         Reply with the postage and service before arranging payment. Orders from
-        £100 qualify for free delivery if the basket can ship.
+        £100 qualify for free delivery in the UK if the basket can ship.
       </p>
       {status && <p role="status">{status}</p>}
       {!requests.length && !status && <p>No open requests.</p>}
       {requests.map((request) => (
         <details className="shipping-rule" key={request.id}>
           <summary>
-            {request.postcode} · {money(request.subtotal)} · {request.email}
+            {countryName(request.country ?? "GB")}
+            {request.postcode ? ` · ${request.postcode}` : ""} ·{" "}
+            {money(request.subtotal)} · {request.email}
           </summary>
           <ul>
             {request.basket.map((item) => (

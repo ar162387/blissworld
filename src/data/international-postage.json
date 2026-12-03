@@ -1,0 +1,1845 @@
+{
+  "version": "royal-mail-online-2026-12-04",
+  "countries": {
+    "AC": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "AD": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "AE": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "AF": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "review": true
+    },
+    "AG": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "AI": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "AL": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "AM": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "AO": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "AQ": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "review": true
+    },
+    "AR": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "AT": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "AU": {
+      "small": "AU",
+      "medium": "AU",
+      "letter": "W2"
+    },
+    "AW": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "AX": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "AZ": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "BA": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "BB": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BD": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BE": {
+      "small": "BE",
+      "medium": "BE",
+      "letter": "E"
+    },
+    "BF": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BG": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "BH": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BI": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BJ": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BL": {
+      "small": "FR",
+      "medium": "FR",
+      "letter": "E"
+    },
+    "BM": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BN": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BO": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BQ": {
+      "small": "NL",
+      "medium": "NL",
+      "letter": "E"
+    },
+    "BR": {
+      "small": "BR",
+      "medium": "BR",
+      "letter": "W1"
+    },
+    "BS": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BT": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BV": {
+      "small": "NO",
+      "medium": "NO",
+      "letter": "E"
+    },
+    "BW": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "BY": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E",
+      "review": true
+    },
+    "BZ": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CA": {
+      "small": "CA",
+      "medium": "CA",
+      "letter": "W1"
+    },
+    "CD": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CF": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CG": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CH": {
+      "small": "CH",
+      "medium": "CH",
+      "letter": "E"
+    },
+    "CI": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CK": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "CL": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CM": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CN": {
+      "small": "CN",
+      "medium": "CN",
+      "letter": "W1"
+    },
+    "CO": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CR": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CV": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CW": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CY": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "CZ": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "DE": {
+      "small": "DE",
+      "medium": "DE",
+      "letter": "E"
+    },
+    "DJ": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "DK": {
+      "small": "E1",
+      "medium": "DK",
+      "letter": "E"
+    },
+    "DM": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "DO": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "DZ": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "EC": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "EE": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "EG": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "EH": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "ER": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "ES": {
+      "small": "ES",
+      "medium": "ES",
+      "letter": "E"
+    },
+    "ET": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "FI": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "FJ": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "FK": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "FO": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "FR": {
+      "small": "FR",
+      "medium": "FR",
+      "letter": "E"
+    },
+    "GA": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "GD": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "GE": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "GF": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "GG": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "GH": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "GI": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "GL": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "GM": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "maxMedium": 10000
+    },
+    "GN": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "GP": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "GQ": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "GR": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "GS": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "GT": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "GU": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "GW": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "GY": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "HK": {
+      "small": "HK",
+      "medium": "HK",
+      "letter": "W1"
+    },
+    "HN": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "HR": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "HT": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "HU": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "ID": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "IE": {
+      "small": "IE",
+      "medium": "IE",
+      "letter": "E"
+    },
+    "IL": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "IM": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "IN": {
+      "small": "IN",
+      "medium": "IN",
+      "letter": "W1"
+    },
+    "IO": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2",
+      "review": true
+    },
+    "IQ": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "IS": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "IT": {
+      "small": "IT",
+      "medium": "IT",
+      "letter": "E"
+    },
+    "JE": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "JM": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "JO": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "JP": {
+      "small": "JP",
+      "medium": "JP",
+      "letter": "W1"
+    },
+    "KE": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "KG": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "KH": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "KI": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "KM": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "KN": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "KR": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "KW": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "KY": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "maxMedium": 10000
+    },
+    "KZ": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "LA": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "LB": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "LC": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "LI": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "LK": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "LR": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "LS": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "LT": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "LU": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "LV": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "LY": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "review": true
+    },
+    "MA": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MC": {
+      "small": "E1",
+      "medium": "E1",
+      "letter": "E"
+    },
+    "MD": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "ME": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "MF": {
+      "small": "FR",
+      "medium": "FR",
+      "letter": "E"
+    },
+    "MG": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MK": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "ML": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MM": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MN": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MO": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "MQ": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MR": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MS": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MT": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "MU": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MV": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MW": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MX": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MY": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "MZ": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "NA": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "NC": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "NE": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "NG": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "NI": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "NL": {
+      "small": "NL",
+      "medium": "NL",
+      "letter": "E"
+    },
+    "NO": {
+      "small": "NO",
+      "medium": "NO",
+      "letter": "E"
+    },
+    "NP": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "NR": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "NU": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "NZ": {
+      "small": "NZ",
+      "medium": "NZ",
+      "letter": "W2"
+    },
+    "OM": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "PA": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "PE": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "PF": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "PG": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "PH": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "PK": {
+      "small": "PK",
+      "medium": "PK",
+      "letter": "W1"
+    },
+    "PL": {
+      "small": "PL",
+      "medium": "PL",
+      "letter": "E"
+    },
+    "PM": {
+      "small": "FR",
+      "medium": "FR",
+      "letter": "E"
+    },
+    "PN": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "PR": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "PS": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "PT": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "PY": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "QA": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "RE": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "RO": {
+      "small": "RO",
+      "medium": "RO",
+      "letter": "E"
+    },
+    "RS": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "RU": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E",
+      "review": true
+    },
+    "RW": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "SA": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "SB": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "SC": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "SD": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "review": true
+    },
+    "SE": {
+      "small": "SE",
+      "medium": "SE",
+      "letter": "E"
+    },
+    "SG": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "SH": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "SI": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "SJ": {
+      "small": "NO",
+      "medium": "NO",
+      "letter": "E"
+    },
+    "SK": {
+      "small": "E2",
+      "medium": "E2",
+      "letter": "E"
+    },
+    "SL": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "SM": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "SN": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "SO": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "review": true
+    },
+    "SR": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "SS": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "review": true
+    },
+    "ST": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "SV": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "SX": {
+      "small": "NL",
+      "medium": "NL",
+      "letter": "E"
+    },
+    "SZ": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "TA": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "TC": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "TD": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "TF": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "TG": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "TH": {
+      "small": "TH",
+      "medium": "TH",
+      "letter": "W1"
+    },
+    "TJ": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "TK": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "TL": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "TM": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "TN": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "TO": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "TR": {
+      "small": "TR",
+      "medium": "TR",
+      "letter": "E"
+    },
+    "TT": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "TV": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "TW": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "TZ": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "UA": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E",
+      "review": true
+    },
+    "UG": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "US": {
+      "small": "W3",
+      "medium": "W3",
+      "letter": "W3",
+      "review": true
+    },
+    "UY": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "UZ": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "VA": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "VC": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "VE": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "VG": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "VN": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "VU": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "WF": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "WS": {
+      "small": "W2",
+      "medium": "W2",
+      "letter": "W2"
+    },
+    "XK": {
+      "small": "E3",
+      "medium": "E3",
+      "letter": "E"
+    },
+    "YE": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "review": true
+    },
+    "YT": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "ZA": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "ZM": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "ZW": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1"
+    },
+    "CU": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "review": true,
+      "maxMedium": 10000
+    },
+    "IR": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "review": true
+    },
+    "KP": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "review": true
+    },
+    "SY": {
+      "small": "W1",
+      "medium": "W1",
+      "letter": "W1",
+      "review": true
+    }
+  },
+  "small": {
+    "E1": [
+      895,
+      1005,
+      1070,
+      1095,
+      1180,
+      1180,
+      1200
+    ],
+    "E2": [
+      985,
+      1070,
+      1145,
+      1210,
+      1245,
+      1245,
+      1315
+    ],
+    "E3": [
+      1215,
+      1440,
+      1500,
+      1615,
+      1725,
+      1795,
+      1845
+    ],
+    "W1": [
+      1440,
+      1815,
+      2125,
+      2465,
+      2775,
+      2885,
+      2990
+    ],
+    "W2": [
+      1490,
+      1915,
+      2375,
+      2790,
+      3185,
+      3490,
+      3755
+    ],
+    "W3": [
+      1217,
+      1425,
+      1753,
+      1753,
+      2020,
+      2020,
+      2020
+    ],
+    "FR": [
+      990,
+      1085,
+      1110,
+      1115,
+      1115,
+      1115,
+      1115
+    ],
+    "DE": [
+      815,
+      940,
+      995,
+      995,
+      995,
+      995,
+      995
+    ],
+    "IE": [
+      880,
+      880,
+      880,
+      880,
+      1030,
+      1030,
+      1030
+    ],
+    "BE": [
+      965,
+      1060,
+      1115,
+      1190,
+      1230,
+      1230,
+      1300
+    ],
+    "IT": [
+      965,
+      1060,
+      1115,
+      1190,
+      1230,
+      1230,
+      1300
+    ],
+    "NL": [
+      920,
+      1010,
+      1065,
+      1085,
+      1125,
+      1125,
+      1190
+    ],
+    "PL": [
+      985,
+      1070,
+      1130,
+      1200,
+      1245,
+      1245,
+      1315
+    ],
+    "RO": [
+      1415,
+      1500,
+      1560,
+      1630,
+      1675,
+      1675,
+      1745
+    ],
+    "ES": [
+      960,
+      1020,
+      1075,
+      1140,
+      1185,
+      1185,
+      1250
+    ],
+    "SE": [
+      965,
+      1060,
+      1115,
+      1190,
+      1230,
+      1230,
+      1300
+    ],
+    "NO": [
+      1090,
+      1250,
+      1305,
+      1405,
+      1500,
+      1560,
+      1605
+    ],
+    "CH": [
+      1195,
+      1195,
+      1225,
+      1320,
+      1375,
+      1430,
+      1455
+    ],
+    "TR": [
+      1165,
+      1390,
+      1450,
+      1565,
+      1675,
+      1745,
+      1795
+    ],
+    "BR": [
+      1230,
+      1560,
+      1920,
+      2230,
+      2515,
+      2615,
+      2805
+    ],
+    "CA": [
+      1444,
+      1444,
+      1701,
+      2027,
+      2295,
+      2452,
+      2452
+    ],
+    "CN": [
+      1140,
+      1315,
+      1315,
+      1315,
+      1775,
+      1775,
+      1775
+    ],
+    "HK": [
+      1155,
+      1435,
+      1715,
+      1990,
+      2240,
+      2540,
+      2725
+    ],
+    "IN": [
+      1250,
+      1580,
+      1850,
+      2145,
+      2415,
+      2510,
+      2690
+    ],
+    "JP": [
+      1245,
+      1570,
+      1850,
+      2145,
+      2415,
+      2710,
+      2910
+    ],
+    "PK": [
+      1440,
+      1815,
+      2125,
+      2465,
+      2775,
+      2885,
+      2990
+    ],
+    "TH": [
+      1295,
+      1570,
+      1825,
+      2010,
+      2245,
+      2480,
+      2660
+    ],
+    "AU": [
+      1235,
+      1585,
+      1840,
+      1940,
+      2510,
+      2510,
+      2510
+    ],
+    "NZ": [
+      1530,
+      1630,
+      2025,
+      2025,
+      2720,
+      3005,
+      3205
+    ]
+  },
+  "medium": {
+    "E1": [
+      1430,
+      1520,
+      1735,
+      1785,
+      1840,
+      2405,
+      2925,
+      3965,
+      4945
+    ],
+    "E2": [
+      1355,
+      1640,
+      1900,
+      3425,
+      3740,
+      5555,
+      6855,
+      7865,
+      8525
+    ],
+    "E3": [
+      1730,
+      2425,
+      2835,
+      3585,
+      4225,
+      5900,
+      8060,
+      10300,
+      11800
+    ],
+    "W1": [
+      2790,
+      3110,
+      3555,
+      4255,
+      5335,
+      7185,
+      10775,
+      13820,
+      19050
+    ],
+    "W2": [
+      2970,
+      3790,
+      4195,
+      4660,
+      5595,
+      7625,
+      10575,
+      14320,
+      18470
+    ],
+    "W3": [
+      2520,
+      3150,
+      3240,
+      3980,
+      4550,
+      5950,
+      7600,
+      11070,
+      13300
+    ],
+    "DK": [
+      1430,
+      1520,
+      1735,
+      1785,
+      1840,
+      2405,
+      2995,
+      3965,
+      4945
+    ],
+    "FR": [
+      1175,
+      1175,
+      1320,
+      1320,
+      1320,
+      1580,
+      1580,
+      2035,
+      2035
+    ],
+    "DE": [
+      1170,
+      1170,
+      1260,
+      1370,
+      1435,
+      1575,
+      1935,
+      2980,
+      3745
+    ],
+    "IE": [
+      1110,
+      1110,
+      1130,
+      1210,
+      1340,
+      1540,
+      1670,
+      1885,
+      1995
+    ],
+    "BE": [
+      1300,
+      1610,
+      1865,
+      3360,
+      3665,
+      5445,
+      5810,
+      7860,
+      9510
+    ],
+    "IT": [
+      1405,
+      1695,
+      1980,
+      2520,
+      2800,
+      3190,
+      3750,
+      5540,
+      6790
+    ],
+    "NL": [
+      1235,
+      1370,
+      1585,
+      2855,
+      3115,
+      4630,
+      6340,
+      7900,
+      9500
+    ],
+    "PL": [
+      1355,
+      1640,
+      1900,
+      2910,
+      3740,
+      5445,
+      7455,
+      8565,
+      10925
+    ],
+    "RO": [
+      1785,
+      2070,
+      2330,
+      3290,
+      4170,
+      5445,
+      7455,
+      8565,
+      10925
+    ],
+    "ES": [
+      1480,
+      1710,
+      1980,
+      2450,
+      2900,
+      3800,
+      4600,
+      5500,
+      6000
+    ],
+    "SE": [
+      1300,
+      1610,
+      1865,
+      2995,
+      3665,
+      5340,
+      7310,
+      8360,
+      10710
+    ],
+    "NO": [
+      1665,
+      2335,
+      2730,
+      3455,
+      4065,
+      5685,
+      7765,
+      9985,
+      12960
+    ],
+    "CH": [
+      1635,
+      2155,
+      2680,
+      3385,
+      3990,
+      5000,
+      5900,
+      7500,
+      9400
+    ],
+    "TR": [
+      1630,
+      2325,
+      2735,
+      3485,
+      4125,
+      5800,
+      7960,
+      10200,
+      11700
+    ],
+    "BR": [
+      2585,
+      2880,
+      2985,
+      3890,
+      4840,
+      6535,
+      9975,
+      12595,
+      17340
+    ],
+    "CA": [
+      2410,
+      2505,
+      2940,
+      3285,
+      3790,
+      4825,
+      6325,
+      6500,
+      6880
+    ],
+    "CN": [
+      2535,
+      2825,
+      3345,
+      3915,
+      4695,
+      5405,
+      6780,
+      9350,
+      11000
+    ],
+    "HK": [
+      2635,
+      2940,
+      3125,
+      3970,
+      4690,
+      6035,
+      7975,
+      10595,
+      13340
+    ],
+    "IN": [
+      2585,
+      2880,
+      3250,
+      3860,
+      4940,
+      5655,
+      6975,
+      8800,
+      10945
+    ],
+    "JP": [
+      2740,
+      3055,
+      3135,
+      3790,
+      4440,
+      6035,
+      7475,
+      10895,
+      12840
+    ],
+    "PK": [
+      2790,
+      3130,
+      3555,
+      4255,
+      5335,
+      7185,
+      10775,
+      13820,
+      19050
+    ],
+    "TH": [
+      2740,
+      3055,
+      3485,
+      4175,
+      5235,
+      7055,
+      9990,
+      13570,
+      18705
+    ],
+    "AU": [
+      2750,
+      3510,
+      3885,
+      4550,
+      4950,
+      6395,
+      8030,
+      12340,
+      17000
+    ],
+    "NZ": [
+      2750,
+      3650,
+      4040,
+      4600,
+      5500,
+      7000,
+      9120,
+      12835,
+      17715
+    ]
+  },
+  "letter": {
+    "E": [
+      980,
+      990,
+      1050,
+      1090
+    ],
+    "W1": [
+      1175,
+      1255,
+      1460,
+      1785
+    ],
+    "W2": [
+      1130,
+      1325,
+      1565,
+      1995
+    ],
+    "W3": [
+      1090,
+      1205,
+      1420,
+      1665
+    ]
+  }
+}

@@ -47,6 +47,8 @@ type State = {
   notice: string;
   media: Record<string, string>;
   cartOpen: boolean;
+  deliveryCountry: string;
+  setDeliveryCountry: (country: string) => void;
   hydrate: () => Promise<void>;
   commit: (
     data: DemoData,
@@ -117,6 +119,13 @@ export const useCommerce = create<State>((set, get) => ({
   notice: "",
   media: {},
   cartOpen: false,
+  deliveryCountry: "GB",
+  setDeliveryCountry: (deliveryCountry) => {
+    set({ deliveryCountry });
+    try {
+      localStorage.setItem("marvdeluxe.delivery-country", deliveryCountry);
+    } catch {}
+  },
   hydrate: () => {
     if (hydrating) return hydrating;
     hydrating = (async () => {
@@ -124,7 +133,11 @@ export const useCommerce = create<State>((set, get) => ({
         const remote = await api("/api/store");
         if (remote.connected) {
           let cart = [];
+          let deliveryCountry = "GB";
           try {
+            const saved = localStorage.getItem("marvdeluxe.delivery-country");
+            if (saved && Object.hasOwn(remote.data.settings.internationalShipping?.countries ?? {}, saved))
+              deliveryCountry = saved;
             const raw = JSON.parse(
               localStorage.getItem("marvdeluxe.cart.v1") || "[]",
             );
@@ -140,6 +153,7 @@ export const useCommerce = create<State>((set, get) => ({
           } catch {}
           set({
             connected: true,
+            deliveryCountry,
             onlineCheckout: remote.onlineCheckout === true,
             orderRequests: remote.orderRequests === true,
             data: { ...remote.data, cart },

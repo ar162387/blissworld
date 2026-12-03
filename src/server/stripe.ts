@@ -84,6 +84,7 @@ function deliveryDetails(session: Stripe.Checkout.Session): Address {
       .filter(Boolean)
       .join(", "),
     city: shipping.address.city ?? "",
+    region: shipping.address.state ?? "",
     postcode: shipping.address.postal_code ?? "",
     country: shipping.address.country ?? "",
   };

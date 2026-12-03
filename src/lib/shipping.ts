@@ -9,13 +9,15 @@ export type PackingProfile = {
   compressible: boolean;
   largeLetter: boolean;
 };
-type ParcelBand = {
+export type ParcelBand = {
   id: string;
   name: string;
   dimensions: Dimensions;
   maxGrams: number;
   packagingGrams: number;
   price: number;
+  largeLetter?: boolean;
+  maxCombinedMm?: number;
 };
 export type ShippingPolicy = {
   enabled: boolean;
@@ -299,20 +301,34 @@ function parcelBand(policy: ShippingPolicy, lines: PackedLine[]) {
       (item.roomy && rigidUnits > 1),
   );
   return policy.bands.find((band) => {
+    const largeLetter = band.id === "large-letter" || band.largeLetter;
     if (
-      band.id === "large-letter" &&
+      largeLetter &&
       (units !== 1 || !lines[0]?.item.largeLetter)
     )
       return false;
     if (band.id === "small-parcel" && needsMedium) return false;
     // Allow for the mailer or box walls. Profile dimensions include each item's wrap.
     const capacity: Dimensions = band.dimensions.map(
-      (size) => size - (band.id === "large-letter" ? 2 : 10),
+      (size) => size - (largeLetter ? 2 : 10),
     ) as Dimensions;
-    return (
-      grams + band.packagingGrams <= band.maxGrams && fitsStack(lines, capacity)
-    );
+    if (grams + band.packagingGrams > band.maxGrams) return false;
+    return band.maxCombinedMm
+      ? fitsCombinedLimit(lines, capacity[0], band.maxCombinedMm - 30)
+      : fitsStack(lines, capacity);
   });
+}
+
+// A feasible stack's two fixed dimensions come from an item's rotated footprint.
+function fitsCombinedLimit(lines: PackedLine[], longest: number, combined: number) {
+  const widths = [...new Set(lines.flatMap(line => line.item.dimensions))].sort((a, b) => a - b);
+  for (const [index, width] of widths.entries()) {
+    for (const height of widths.slice(index)) {
+      const length = Math.min(longest, combined - width - height);
+      if (length > 0 && height <= longest && fitsStack(lines, [length, width, height])) return true;
+    }
+  }
+  return false;
 }
 
 const positiveInteger = (value: unknown, max: number) =>

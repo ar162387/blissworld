@@ -6,6 +6,7 @@ export type CheckoutAttempt = {
   created: number;
   cart: CartLine[];
   total: number;
+  country?: string;
   summary?: ReturnType<typeof totals>;
 };
 let inMemory: CheckoutAttempt | null = null;

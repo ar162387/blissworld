@@ -16,6 +16,7 @@ import { ProductInventory } from "./ProductInventory";
 import { OrderPayment, paymentLabel, amountRefunded } from "./OrderPayment";
 import { ShippingSettings } from "./ShippingSettings";
 import { defaultShipping } from "@/lib/shipping";
+import { countryName, internationalBandName } from "@/lib/international-shipping";
 const navigation = [
   ["Dashboard", "◫"],
   ["Products", "◇"],
@@ -1124,7 +1125,8 @@ function Orders() {
                     <br />
                     {o.customer.city}, {o.customer.postcode}
                     <br />
-                    {o.customer.country}
+                    {o.customer.region && <>{o.customer.region}<br /></>}
+                    {o.deliveryCountry ? countryName(o.deliveryCountry) : o.customer.country}
                   </p>
                 ) : (
                   <p>Delivery details appear after payment.</p>
@@ -1201,9 +1203,10 @@ function Orders() {
                 <strong>{money(o.subtotal)}</strong>
               </p>
               <p>
-                <span>{o.deliveryParcels?.length
-                  ? `Tracked 48 · ${o.deliveryParcels.length} parcels`
-                  : o.deliveryService ? `Tracked 48 · ${defaultShipping.bands.find(band => band.id === o.deliveryService)?.name ?? "Delivery"}` : "Delivery"}</span>
+                <span>{o.deliveryCountry && o.deliveryCountry !== "GB" ? "International delivery" : "Delivery"}
+                  {o.deliveryParcels?.length ? ` · ${o.deliveryParcels.length} parcels` : o.deliveryService
+                    ? ` · ${internationalBandName(o.deliveryService) ?? defaultShipping.bands.find(band => band.id === o.deliveryService)?.name ?? "Tracked"}`
+                    : ""}</span>
                 <strong>{money(o.delivery)}</strong>
               </p>
               <p className="cart-total">
@@ -1217,7 +1220,7 @@ function Orders() {
                 <ol>
                   {o.deliveryParcels.map((parcel, index) => (
                     <li key={index}>
-                      <strong>{defaultShipping.bands.find(band => band.id === parcel.band)?.name ?? parcel.band}</strong>
+                      <strong>{internationalBandName(parcel.band) ?? defaultShipping.bands.find(band => band.id === parcel.band)?.name ?? parcel.band}</strong>
                       <ul>
                         {parcel.items.map(item => {
                           const line = o.lines.find(line => line.productId === item.productId && line.variantId === item.variantId);
@@ -1251,7 +1254,7 @@ function Settings() {
         className="admin-card"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (await commit({ ...data, settings: { ...draft, shipping: data.settings.shipping } }))
+          if (await commit({ ...data, settings: { ...draft, shipping: data.settings.shipping, internationalShipping: data.settings.internationalShipping } }))
             setMessage("Store settings saved.");
         }}
       >

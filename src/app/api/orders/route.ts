@@ -12,6 +12,7 @@ import {
   validBag,
 } from "@/server/stripe";
 import { totals, type DemoData } from "@/lib/commerce";
+import { shippingCountry } from "@/lib/international-shipping";
 
 export async function POST(request: Request) {
   if (!sameOrigin(request))
@@ -28,14 +29,28 @@ export async function POST(request: Request) {
       total: number;
       deliveryBand?: string;
       parcelCount?: number;
+      country?: string;
     };
     if (!uuid.test(input?.requestId))
       return json({ error: "Invalid checkout attempt." }, 400);
+    const requestedCountry = input.country === undefined ? "GB" : input.country;
+    if (
+      typeof requestedCountry !== "string" ||
+      !/^[A-Z]{2}$/.test(requestedCountry)
+    )
+      return json({ error: "Choose a delivery country." }, 400);
     const existing = await stripeOrder("request_id", input.requestId);
     if (existing) {
       const session = await stripe().checkout.sessions.retrieve(
         existing.stripe_session_id,
       );
+      if ((session.metadata?.delivery_country ?? "GB") !== requestedCountry)
+        return json(
+          {
+            error: "Close this checkout before changing its delivery country.",
+          },
+          409,
+        );
       if (
         session.status === "open" &&
         session.url &&
@@ -59,7 +74,15 @@ export async function POST(request: Request) {
     const { data } = (await rpc("md_snapshot", { include_private: false })) as {
       data: DemoData;
     };
-    const quote = totals({ ...data, cart: input.cart });
+    const country = shippingCountry(
+      requestedCountry,
+      data.settings.internationalShipping,
+    );
+    if (!country)
+      return json({ error: "Choose an available delivery country." }, 400);
+    const service =
+      country === "GB" ? "Royal Mail Tracked 48" : "Royal Mail International";
+    const quote = totals({ ...data, cart: input.cart }, country);
     if (quote.deliveryQuote?.kind === "manual")
       return json(
         { error: "This basket needs a delivery quote before payment." },
@@ -86,12 +109,12 @@ export async function POST(request: Request) {
         mode: "payment",
         integration_identifier: "marvdeluxe_checkout_jfpmvqtx",
         client_reference_id: input.requestId,
-        metadata: { source: stripeSource },
+        metadata: { source: stripeSource, delivery_country: country },
         payment_intent_data: {
           metadata: { source: stripeSource, checkout_attempt: input.requestId },
         },
         adaptive_pricing: { enabled: false },
-        shipping_address_collection: { allowed_countries: ["GB"] },
+        shipping_address_collection: { allowed_countries: [country] },
         line_items: quote.lines.map((line) => ({
           quantity: line.quantity,
           price_data: {
@@ -105,10 +128,10 @@ export async function POST(request: Request) {
             shipping_rate_data: {
               type: "fixed_amount",
               display_name: quote.deliveryQuote?.parcels
-                ? `${quote.delivery ? "Royal Mail Tracked 48" : "Free delivery"} · ${quote.deliveryQuote.name}`
+                ? `${quote.delivery ? service : "Free delivery"} · ${quote.deliveryQuote.name}`
                 : quote.delivery
                   ? quote.deliveryQuote
-                    ? `Royal Mail Tracked 48 · ${quote.deliveryQuote.name}`
+                    ? `${service} · ${quote.deliveryQuote.name}`
                     : "Standard delivery"
                   : "Free delivery",
               fixed_amount: { amount: quote.delivery, currency: "gbp" },
@@ -146,6 +169,11 @@ export async function POST(request: Request) {
             parcels: quote.deliveryQuote?.parcels,
             policy: data.settings.shipping,
             freeDelivery: data.settings.freeDelivery,
+            country,
+            internationalVersion:
+              country === "GB"
+                ? undefined
+                : data.settings.internationalShipping?.version,
           },
         })
       : rpc("md_reserve_checkout", reservation));

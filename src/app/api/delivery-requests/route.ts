@@ -2,6 +2,7 @@ import { totals, type DemoData } from "@/lib/commerce";
 import { json, readJSON, sameOrigin } from "@/server/http";
 import { owner, rpc, supabase, throttle } from "@/server/supabase";
 import { uuid, validBag } from "@/server/stripe";
+import { shippingCountry } from "@/lib/international-shipping";
 
 const requests = "/rest/v1/md_delivery_requests";
 
@@ -13,22 +14,22 @@ export async function POST(request: Request) {
       email?: unknown;
       postcode?: unknown;
       cart?: unknown;
+      country?: unknown;
     } | null;
     const email = typeof input?.email === "string" ? input.email.trim() : "";
     const postcode =
       typeof input?.postcode === "string"
-        ? input.postcode.trim().toUpperCase().replace(/\s+/g, "")
+        ? input.postcode.trim().toUpperCase()
         : "";
     if (
       email.length > 200 ||
       !/^\S+@\S+\.\S+$/.test(email) ||
-      !/^(?:GIR0AA|[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2})$/.test(postcode) ||
+      postcode.length > 30 ||
       !validBag(input?.cart)
     )
       return json(
         {
-          error:
-            "Enter an email address, a UK postcode and an available basket.",
+          error: "Enter a valid email address and an available basket.",
         },
         400,
       );
@@ -36,7 +37,18 @@ export async function POST(request: Request) {
     const { data } = (await rpc("md_snapshot", { include_private: false })) as {
       data: DemoData;
     };
-    const quote = totals({ ...data, cart: input.cart });
+    const country = shippingCountry(
+      input.country,
+      data.settings.internationalShipping,
+    );
+    const localPostcode = postcode.replace(/\s+/g, "");
+    if (
+      !country ||
+      (country === "GB" &&
+        !/^(?:GIR0AA|[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2})$/.test(localPostcode))
+    )
+      return json({ error: "Check your delivery country and postcode." }, 400);
+    const quote = totals({ ...data, cart: input.cart }, country);
     if (
       quote.lines.length !== input.cart.length ||
       quote.deliveryQuote?.kind !== "manual"
@@ -52,7 +64,11 @@ export async function POST(request: Request) {
       method: "POST",
       body: JSON.stringify({
         email,
-        postcode: `${postcode.slice(0, -3)} ${postcode.slice(-3)}`,
+        postcode:
+          country === "GB"
+            ? `${localPostcode.slice(0, -3)} ${localPostcode.slice(-3)}`
+            : postcode,
+        country,
         subtotal: quote.subtotal,
         basket: quote.lines.map(({ name, attributes, sku, quantity }) => ({
           name,

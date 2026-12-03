@@ -16,11 +16,13 @@ import { money } from "@/data/pricing";
 export function StripeCheckout({
   cart,
   quote,
+  country,
   attempt,
   setAttempt,
 }: {
   cart: CartLine[];
   quote: ReturnType<typeof totals>;
+  country: string;
   attempt: CheckoutAttempt | null;
   setAttempt: (attempt: CheckoutAttempt | null) => void;
 }) {
@@ -52,6 +54,7 @@ export function StripeCheckout({
       created: Math.floor(Date.now() / 1000),
       cart,
       total: quote.total,
+      country,
       summary: quote,
     };
     saveCheckoutAttempt(next);
@@ -64,6 +67,7 @@ export function StripeCheckout({
           created: next.created,
           cart: next.cart,
           total: next.total,
+          country: next.country,
           deliveryBand:
             next.summary?.deliveryQuote?.kind === "parcel"
               ? next.summary.deliveryQuote.band
@@ -134,10 +138,7 @@ export function StripeCheckout({
   return (
     <section className="checkout-form stripe-checkout">
       <h2>Payment & delivery</h2>
-      <p>
-        Enter your delivery and payment details on Stripe. We deliver to
-        England, Scotland, Wales and Northern Ireland.
-      </p>
+      <p>Enter your delivery and payment details securely on Stripe.</p>
       {!onlineCheckout && (
         <p role="status">Online payment is temporarily unavailable.</p>
       )}

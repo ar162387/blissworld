@@ -10,12 +10,13 @@ export function CartDrawer() {
     open = useCommerce((s) => s.cartOpen),
     setOpen = useCommerce((s) => s.setCartOpen),
     setQuantity = useCommerce((s) => s.setQuantity),
+    country = useCommerce((s) => s.deliveryCountry),
     error = useCommerce((s) => s.error),
     notice = useCommerce((s) => s.notice);
   const dialog = useRef<HTMLDialogElement>(null);
-  const summary = totals(data);
+  const summary = totals(data, country);
   const manualDelivery = summary.deliveryQuote?.kind === "manual";
-  const freeDelivery = data.settings.freeDelivery;
+  const freeDelivery = country === "GB" ? data.settings.freeDelivery : null;
   const remaining = Math.max(0, (freeDelivery ?? 0) - summary.subtotal);
   useEffect(() => {
     const el = dialog.current;
@@ -98,11 +99,11 @@ export function CartDrawer() {
             <section className="cart-delivery-progress" aria-label="Free delivery">
               <p role="status">
                 {remaining ? (
-                  <>Add <strong>{money(remaining)}</strong> more for free delivery.</>
+                  <>Add <strong>{money(remaining)}</strong> more for free UK delivery.</>
                 ) : manualDelivery ? (
-                  <>Your bag qualifies for free delivery. Request a quote to confirm packing.</>
+                  <>Your bag qualifies for free UK delivery. Request a quote to confirm packing.</>
                 ) : (
-                  <strong>You’ve unlocked free delivery.</strong>
+                  <strong>You’ve unlocked free UK delivery.</strong>
                 )}
               </p>
               {freeDelivery > 0 && (

@@ -1,5 +1,6 @@
 import { initialStore, type StoreState, type StoreProduct } from "@/data/store";
 import { quoteDelivery, type DeliveryParcel, type ShippingPolicy } from "./shipping";
+import { internationalBands, type InternationalRates } from "./international-shipping";
 export type Combination = NonNullable<StoreProduct["combinations"]>[number];
 export type Attribute = NonNullable<StoreProduct["attributes"]>[number];
 export type Discount = {
@@ -19,6 +20,7 @@ export type Settings = {
   delivery: number;
   freeDelivery: number | null;
   shipping?: ShippingPolicy;
+  internationalShipping?: InternationalRates;
 };
 export type CartLine = {
   productId: string;
@@ -40,6 +42,7 @@ export type Address = {
   email: string;
   address: string;
   city: string;
+  region?: string;
   postcode: string;
   country: string;
 };
@@ -59,6 +62,7 @@ export type Order = {
   total: number;
   deliveryService?: string | null;
   deliveryParcels?: DeliveryParcel[] | null;
+  deliveryCountry?: string | null;
   sample: boolean;
   paymentStatus?: "unpaid" | "pending" | "paid" | "failed" | "refunded";
   paymentId?: string | null;
@@ -223,14 +227,16 @@ export function cartDetails(data: DemoData): OrderLine[] {
     ];
   });
 }
-export function totals(data: DemoData) {
+export function totals(data: DemoData, country = "GB") {
   const lines = cartDetails(data);
   const subtotal = lines.reduce((n, l) => n + l.price * l.quantity, 0);
-  const free = data.settings.freeDelivery !== null && subtotal >= data.settings.freeDelivery;
+  const free = country === "GB" && data.settings.freeDelivery !== null && subtotal >= data.settings.freeDelivery;
   const shipping = data.settings.shipping;
-  const deliveryQuote = lines.length && shipping?.enabled
-    ? quoteDelivery(shipping, lines, free)
-    : undefined;
+  const international = data.settings.internationalShipping;
+  const bands = country !== "GB" && international ? internationalBands(international, country) : [];
+  const deliveryQuote = !lines.length ? undefined
+    : country !== "GB" ? (shipping?.enabled && bands.length ? quoteDelivery({ ...shipping, bands }, lines, false) : { kind: "manual" as const })
+    : shipping?.enabled ? quoteDelivery(shipping, lines, free) : undefined;
   const delivery = deliveryQuote?.kind === "parcel" ? deliveryQuote.price
     : deliveryQuote?.kind === "manual" || !lines.length || free ? 0
     : data.settings.delivery;

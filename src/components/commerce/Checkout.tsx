@@ -8,6 +8,7 @@ import { money } from "@/data/pricing";
 import { MediaImage } from "./Shared";
 import { StripeCheckout } from "./StripeCheckout";
 import { DeliveryRequest } from "./DeliveryRequest";
+import { countryName } from "@/lib/international-shipping";
 export function Checkout() {
   const data = useCommerce((s) => s.data),
     connected = useCommerce((s) => s.connected),
@@ -17,11 +18,21 @@ export function Checkout() {
     placeOrder = useCommerce((s) => s.placeOrder),
     error = useCommerce((s) => s.error);
   const [confirmation, setConfirmation] = useState("");
-  const [savedAttempt, setAttempt] =
-    useState<CheckoutAttempt | null>(checkoutAttempt);
+  const [savedAttempt, setAttempt] = useState<CheckoutAttempt | null>(
+    checkoutAttempt,
+  );
   const attempt = connected && !orderRequests ? savedAttempt : null;
+  const selectedCountry = useCommerce((state) => state.deliveryCountry);
+  const setDeliveryCountry = useCommerce((state) => state.setDeliveryCountry);
+  const international = data.settings.internationalShipping;
+  const country =
+    connected && !orderRequests && international
+      ? attempt
+        ? (attempt.country ?? "GB")
+        : selectedCountry
+      : "GB";
   const locked = useRef(false);
-  const quote = totals(data);
+  const quote = totals(data, country);
   const summary = attempt?.summary ?? quote;
   const manualDelivery = summary.deliveryQuote?.kind === "manual";
   if (!ready) return <div className="empty-state">Opening checkout…</div>;
@@ -64,8 +75,17 @@ export function Checkout() {
     <section className="checkout-page">
       <header>
         {process.env.NEXT_PUBLIC_STRIPE_TEST_MODE === "true" && (
-          <p role="status" style={{padding: "12px", background: "#fff0c2", color: "#542e00", fontWeight: 700}}>
-            Test checkout only. No real payments are accepted and orders will not be fulfilled.
+          <p
+            role="status"
+            style={{
+              padding: "12px",
+              background: "#fff0c2",
+              color: "#542e00",
+              fontWeight: 700,
+            }}
+          >
+            Test checkout only. No real payments are accepted and orders will
+            not be fulfilled.
           </p>
         )}
         <h1>Checkout</h1>
@@ -78,108 +98,158 @@ export function Checkout() {
         </p>
       </header>
       <div className="checkout-grid">
-        {connected && manualDelivery && !attempt ? (
-          <DeliveryRequest key={JSON.stringify(data.cart)} cart={data.cart} />
-        ) : connected && !orderRequests ? (
-          <StripeCheckout
-            cart={data.cart}
-            quote={quote}
-            attempt={attempt}
-            setAttempt={setAttempt}
-          />
-        ) : (
-          <form
-            className="checkout-form"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (locked.current) return;
-              locked.current = true;
-              const f = new FormData(e.currentTarget);
-              const address = Object.fromEntries(
-                ["name", "email", "address", "city", "postcode", "country"].map(
-                  (k) => [k, String(f.get(k) ?? "").trim()],
-                ),
-              ) as Address;
-              const id = await placeOrder(address);
-              if (id) setConfirmation(id);
-              else locked.current = false;
-            }}
-          >
-            <h2>Contact & delivery</h2>
-            <label>
-              Full name
-              <input name="name" autoComplete="name" required maxLength={120} />
-            </label>
-            <label>
-              Email address
-              <input
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                maxLength={200}
-              />
-            </label>
-            <label>
-              Street address
-              <input
-                name="address"
-                autoComplete="street-address"
-                required
-                maxLength={240}
-              />
-            </label>
-            <div className="field-grid">
+        <div>
+          {connected && !orderRequests && international && (
+            <div className="checkout-form checkout-destination">
               <label>
-                City
+                Delivery country
+                <select
+                  value={country}
+                  disabled={!!attempt}
+                  onChange={(event) => setDeliveryCountry(event.target.value)}
+                >
+                  <option value="GB">United Kingdom</option>
+                  {Object.keys(international.countries)
+                    .map((code) => ({ code, name: countryName(code) }))
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map(({ code, name }) => (
+                      <option key={code} value={code}>
+                        {name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              {attempt && (
+                <p>
+                  To change the delivery country, go back to your bag first.
+                </p>
+              )}
+              {country !== "GB" && (
+                <p>
+                  International postage is charged on all orders. Local import
+                  taxes, duties or handling fees may be due before delivery.
+                </p>
+              )}
+            </div>
+          )}
+          {connected && manualDelivery && !attempt ? (
+            <DeliveryRequest
+              key={`${country}:${JSON.stringify(data.cart)}`}
+              cart={data.cart}
+              country={country}
+            />
+          ) : connected && !orderRequests ? (
+            <StripeCheckout
+              cart={data.cart}
+              quote={quote}
+              country={country}
+              attempt={attempt}
+              setAttempt={setAttempt}
+            />
+          ) : (
+            <form
+              className="checkout-form"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (locked.current) return;
+                locked.current = true;
+                const f = new FormData(e.currentTarget);
+                const address = Object.fromEntries(
+                  [
+                    "name",
+                    "email",
+                    "address",
+                    "city",
+                    "postcode",
+                    "country",
+                  ].map((k) => [k, String(f.get(k) ?? "").trim()]),
+                ) as Address;
+                const id = await placeOrder(address);
+                if (id) setConfirmation(id);
+                else locked.current = false;
+              }}
+            >
+              <h2>Contact & delivery</h2>
+              <label>
+                Full name
                 <input
-                  name="city"
-                  autoComplete="address-level2"
+                  name="name"
+                  autoComplete="name"
+                  required
+                  maxLength={120}
+                />
+              </label>
+              <label>
+                Email address
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={200}
+                />
+              </label>
+              <label>
+                Street address
+                <input
+                  name="address"
+                  autoComplete="street-address"
+                  required
+                  maxLength={240}
+                />
+              </label>
+              <div className="field-grid">
+                <label>
+                  City
+                  <input
+                    name="city"
+                    autoComplete="address-level2"
+                    required
+                    maxLength={100}
+                  />
+                </label>
+                <label>
+                  Postcode
+                  <input
+                    name="postcode"
+                    autoComplete="postal-code"
+                    required
+                    maxLength={30}
+                  />
+                </label>
+              </div>
+              <label>
+                Country
+                <input
+                  name="country"
+                  autoComplete="country-name"
+                  defaultValue="United Kingdom"
                   required
                   maxLength={100}
                 />
               </label>
-              <label>
-                Postcode
-                <input
-                  name="postcode"
-                  autoComplete="postal-code"
-                  required
-                  maxLength={30}
-                />
-              </label>
-            </div>
-            <label>
-              Country
-              <input
-                name="country"
-                autoComplete="country-name"
-                defaultValue="United Kingdom"
-                required
-                maxLength={100}
-              />
-            </label>
-            {!connected && (
-              <div className="demo-payment">
-                <strong>Demo checkout</strong>
-                <p>No card details needed for this local demonstration.</p>
-              </div>
-            )}
-            {error && (
-              <p role="alert" className="commerce-alert">
-                {error}
-              </p>
-            )}
-            <button className="button dark" type="submit" disabled={saving}>
-              {saving
-                ? "Placing order…"
-                : orderRequests
-                  ? "Place order request"
-                  : "Place demo order"}{" "}
-              · {money(summary.total)}
-            </button>
-          </form>
-        )}
+              {!connected && (
+                <div className="demo-payment">
+                  <strong>Demo checkout</strong>
+                  <p>No card details needed for this local demonstration.</p>
+                </div>
+              )}
+              {error && (
+                <p role="alert" className="commerce-alert">
+                  {error}
+                </p>
+              )}
+              <button className="button dark" type="submit" disabled={saving}>
+                {saving
+                  ? "Placing order…"
+                  : orderRequests
+                    ? "Place order request"
+                    : "Place demo order"}{" "}
+                · {money(summary.total)}
+              </button>
+            </form>
+          )}
+        </div>
         <aside className="checkout-review">
           <h2>Your order</h2>
           {!summary.lines.length && (
@@ -210,9 +280,17 @@ export function Checkout() {
               <strong>{money(summary.subtotal)}</strong>
             </p>
             <p>
-              <span>{summary.deliveryQuote?.kind === "parcel" ? `Tracked 48 · ${summary.deliveryQuote.name}` : "Delivery"}</span>
+              <span>
+                {summary.deliveryQuote?.kind === "parcel"
+                  ? `${country === "GB" ? "Tracked 48" : "International delivery"} · ${summary.deliveryQuote.name}`
+                  : "Delivery"}
+              </span>
               <strong>
-                {manualDelivery ? "Quote required" : summary.delivery ? money(summary.delivery) : "Free"}
+                {manualDelivery
+                  ? "Quote required"
+                  : summary.delivery
+                    ? money(summary.delivery)
+                    : "Free"}
               </strong>
             </p>
             {summary.savings > 0 && (
