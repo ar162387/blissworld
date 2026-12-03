@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { StoreLink as Link } from "@/components/StoreLink";
 import { Arrow } from "@/components/Icons";
 import { api } from "@/lib/remote";
 import { useCommerce } from "@/lib/demo-store";
@@ -178,6 +179,12 @@ export function StripeCheckout({
         <Arrow />
         {busy === "closing" ? "Opening your bag…" : "Back to bag"}
       </button>
+      <p>For change-of-mind returns, you cover direct return postage.</p>
+      <p className="checkout-care-links">
+        <Link href="/delivery">Delivery information</Link>
+        <Link href="/returns">Returns &amp; refunds</Link>
+        <Link href="/contact">Seller contact details</Link>
+      </p>
       <span className="sr-only" role="status">
         {busy === "opening"
           ? "Opening Stripe checkout."

@@ -15,6 +15,7 @@ import { Discounts, ProductDiscount } from "./Offers";
 import { ProductInventory } from "./ProductInventory";
 import { OrderPayment, paymentLabel, amountRefunded } from "./OrderPayment";
 import { ShippingSettings } from "./ShippingSettings";
+import { ReturnInbox } from "./ReturnInbox";
 import { defaultShipping } from "@/lib/shipping";
 import { countryName, internationalBandName } from "@/lib/international-shipping";
 const navigation = [
@@ -23,6 +24,7 @@ const navigation = [
   ["Categories", "▦"],
   ["Discounts", "%"],
   ["Orders", "▣"],
+  ["Returns", "↩"],
   ["Shipping", "↗"],
   ["Settings", "⚙"],
 ];
@@ -215,6 +217,7 @@ export function Admin() {
             <Discounts onEditIndividual={setDiscountTarget} />
           )}
           {tab === "Orders" && <Orders />}
+          {tab === "Returns" && <ReturnInbox />}
           {tab === "Shipping" && <ShippingSettings />}
           {tab === "Settings" && <Settings />}
         </div>

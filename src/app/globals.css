@@ -1214,9 +1214,9 @@ summary:focus-visible {
 
 .footer-links {
   display: flex;
-  gap: 90px;
+  flex-wrap: wrap;
+  gap: 30px clamp(24px, 4vw, 62px);
   padding-top: 4px;
-  padding-right: 30px;
 }
 
 .footer-links > div {
@@ -1235,6 +1235,7 @@ summary:focus-visible {
 .footer-links a {
   font-size: 1rem;
   color: #d8d0c1;
+  overflow-wrap: anywhere;
 }
 
 .footer-links a:hover {
@@ -1955,9 +1956,6 @@ dd {
   .enquiry-page {
     gap: 10%;
     padding: 70px 7%;
-  }
-  .footer-links {
-    gap: 50px;
   }
   .product-detail {
     grid-template-columns: 52% 48%;
@@ -2722,7 +2720,7 @@ dd {
   }
   .footer-links {
     margin-top: 45px;
-    gap: 55px;
+    gap: 28px;
   }
   .footer-links p {
     font-size: 1rem;

@@ -1,0 +1,66 @@
+import type { Metadata } from "next";
+import { PublicContact, SupportPage } from "@/components/support/SupportPage";
+
+export const metadata: Metadata = {
+  title: "Privacy Information",
+  description:
+    "How MarvDeluxe uses information for online orders, payments, delivery and customer support.",
+  alternates: { canonical: "https://marvdeluxe.com/privacy" },
+};
+
+export default function PrivacyPage() {
+  return (
+    <SupportPage
+      title="Privacy information"
+      intro="How MARVDELUXE GATEWAY LTD uses your order and customer support information."
+    >
+      <section>
+        <h2>Orders, delivery and customer support</h2>
+        <p>
+          When you shop or ask for help, we use information such as your contact
+          details, delivery address, order reference, order items and the
+          details you share with us. We use it to arrange delivery, handle
+          returns, and respond to you. The return form asks for your order email
+          and reference so we can find your purchase and reply.
+        </p>
+        <p>
+          We use this information to carry out our contract with you, meet legal
+          obligations such as applicable consumer and record-keeping
+          requirements, and pursue our legitimate interests in handling support
+          queries and protecting the store from misuse.
+        </p>
+      </section>
+      <section>
+        <h2>Payment and service providers</h2>
+        <p>
+          Stripe collects payment details on its checkout page. MarvDeluxe uses
+          payment status, order totals and order references to manage purchases
+          and refunds. We use hosting and database providers to run the site and
+          store order and support records. Delivery and customs providers
+          receive the information needed to deliver your order.
+        </p>
+      </section>
+      <section>
+        <h2>How long we keep information</h2>
+        <p>
+          We determine retention based on the time needed to fulfil orders,
+          handle support requests and disputes, and meet applicable accounting
+          and legal record-keeping obligations.
+        </p>
+      </section>
+      <section>
+        <h2>Your rights and how to contact us</h2>
+        <p>
+          Depending on the circumstances, you can ask for access, correction,
+          deletion, restriction or portability of your personal information, or
+          object to some uses. You can also{" "}
+          <a href="https://ico.org.uk/make-a-complaint/">
+            raise a concern with the Information Commissioner’s Office
+          </a>
+          .
+        </p>
+        <PublicContact showAddress />
+      </section>
+    </SupportPage>
+  );
+}

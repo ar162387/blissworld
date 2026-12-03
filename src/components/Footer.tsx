@@ -3,6 +3,7 @@ import { StoreLink as Link } from "@/components/StoreLink";
 import { useCommerce } from "@/lib/demo-store";
 import { usePathname } from "next/navigation";
 import { useStore } from "./store/StoreProvider";
+import { storeSupport } from "@/lib/support";
 import { categoryHref } from "@/data/store";
 export function Footer() {
   const { store } = useStore();
@@ -38,8 +39,17 @@ export function Footer() {
             <Link href="/about">Our world</Link>
             <Link href="/catalogue">Shop the collection</Link>
             <Link href="/#collections">Discover</Link>
-            <Link href="/catalogue">All products</Link>
             <Link href="/studio">Owner workspace</Link>
+          </div>
+          <div>
+            <p>CUSTOMER CARE</p>
+            <Link href="/#faqs">FAQs</Link>
+            <Link href="/delivery">Delivery</Link>
+            <Link href="/returns">Returns &amp; refunds</Link>
+            <Link href="/contact">Contact</Link>
+            <a href={`mailto:${storeSupport.email}`}>{storeSupport.email}</a>
+            <a href={storeSupport.phoneUri}>{storeSupport.phone}</a>
+            <Link href="/privacy">Privacy information</Link>
           </div>
         </div>
       </div>
@@ -47,7 +57,7 @@ export function Footer() {
         {settings.name.toUpperCase()}
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} MarvDeluxe</span>
+        <span>© {new Date().getFullYear()} {storeSupport.company}</span>
         <span>Quality · Style · Everyday living</span>
         <span>{settings.description}</span>
       </div>

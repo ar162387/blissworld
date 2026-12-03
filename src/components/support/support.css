@@ -1,0 +1,232 @@
+.product-faqs,
+.support-page {
+  width: min(86%, 1120px);
+  margin: 0 auto;
+  padding: clamp(48px, 8vw, 100px) 0;
+}
+
+.product-faqs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  gap: clamp(28px, 6vw, 90px);
+}
+
+#faqs,
+#return-request {
+  scroll-margin-top: 150px;
+}
+
+.product-faqs h2,
+.support-header h1 {
+  font-size: clamp(2.3rem, 4.6vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.product-faqs header p,
+.support-header > p {
+  color: var(--muted);
+  margin-top: 14px;
+  line-height: 1.65;
+}
+
+.product-faqs .text-link {
+  margin-top: 20px;
+}
+
+.product-faqs details {
+  border-top: 1px solid var(--line);
+}
+
+.product-faqs details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.product-faqs summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  cursor: pointer;
+  list-style: none;
+  padding: 18px 0;
+  font-weight: 600;
+}
+
+.product-faqs summary::-webkit-details-marker {
+  display: none;
+}
+
+.product-faqs summary::after {
+  content: "+";
+  color: var(--burgundy);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.product-faqs details[open] summary::after {
+  content: "−";
+}
+
+.product-faqs details p {
+  color: var(--muted);
+  padding: 0 28px 18px 0;
+  line-height: 1.65;
+}
+
+.support-page {
+  max-width: 800px;
+}
+
+.support-header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 25px;
+  margin-bottom: 32px;
+}
+
+.support-header nav,
+.checkout-care-links,
+.return-inbox-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+
+.support-header nav {
+  margin-top: 19px;
+}
+
+.support-content section + section {
+  margin-top: 32px;
+}
+
+.support-content h2 {
+  font-size: clamp(1.55rem, 3vw, 2.1rem);
+  line-height: 1.2;
+  margin: 14px 0 9px;
+}
+
+.support-content p,
+.support-contact {
+  margin: 8px 0 12px;
+  line-height: 1.65;
+}
+
+.support-content a:not(.button),
+.support-header a,
+.product-faqs details a,
+.checkout-care-links a {
+  color: var(--burgundy);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.support-contact {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.support-cancellation summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.support-template {
+  white-space: pre-line;
+}
+
+.support-contact span {
+  margin-top: 8px;
+}
+
+.support-form-panel {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  padding: clamp(16px, 4vw, 34px);
+}
+
+.support-form-panel h2 {
+  margin-top: 0;
+}
+
+.support-form {
+  display: grid;
+  gap: 15px;
+}
+
+.support-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.support-form label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.support-form small {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: normal;
+}
+
+.support-form input,
+.support-form select,
+.support-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  font: inherit;
+  font-weight: normal;
+  color: var(--ink);
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  background: var(--paper);
+}
+
+.support-form textarea {
+  resize: vertical;
+}
+
+.support-form .button {
+  justify-self: start;
+}
+
+.support-form-status:empty {
+  display: none;
+}
+
+.return-inbox-item {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.return-inbox-item p {
+  overflow-wrap: anywhere;
+}
+
+.return-inbox-message {
+  white-space: pre-wrap;
+}
+
+.return-inbox-actions {
+  margin: 12px 0;
+}
+
+.return-inbox button[aria-pressed="true"] {
+  border-color: currentColor;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .product-faqs,
+  .support-form-row {
+    grid-template-columns: 1fr;
+  }
+}

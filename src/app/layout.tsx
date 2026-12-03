@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import "./globals.css";
 import "@/components/store/store.css";
+import "@/components/support/support.css";
 import { StoreProvider } from "@/components/store/StoreProvider";
 import { CartDrawer } from "@/components/commerce/CartDrawer";
 import "@/components/commerce/commerce.css";
