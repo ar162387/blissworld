@@ -1,10 +1,9 @@
 "use client";
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/StoreLink";
 import { useCommerce } from "@/lib/demo-store";
 import { usePathname } from "next/navigation";
 import { useStore } from "./store/StoreProvider";
 import { categoryHref } from "@/data/store";
-import { Arrow, Sparkle } from "./Icons";
 export function Footer() {
   const { store } = useStore();
   const pathname = usePathname();
@@ -22,7 +21,7 @@ export function Footer() {
             <em>Extraordinary feeling.</em>
           </h2>
           <Link className="text-link" href="/catalogue">
-            Find your next favourite <Arrow diagonal />
+            Find your next favourite
           </Link>
         </div>
         <div className="footer-links">
@@ -46,9 +45,6 @@ export function Footer() {
       </div>
       <div className="footer-wordmark">
         {settings.name.toUpperCase()}
-        <span>
-          <Sparkle />
-        </span>
       </div>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} MarvDeluxe</span>

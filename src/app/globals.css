@@ -997,23 +997,6 @@ summary:focus-visible {
   letter-spacing: -0.04em;
 }
 
-.round-arrow {
-  display: grid;
-  place-items: center;
-  border: 1px solid #85775f66;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  transition: background 0.3s;
-}
-
-.collection-tile:hover .round-arrow {
-  background: #fff8;
-}
-
-.round-arrow svg {
-  width: 16px;
-}
 
 .editorial-feature {
   display: grid;
@@ -1116,7 +1099,7 @@ summary:focus-visible {
 .product-image > img {
   object-fit: contain;
   padding: 28px;
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--product-photo-blend, multiply);
   transition: transform 0.7s;
 }
 
@@ -1128,27 +1111,6 @@ summary:focus-visible {
 
 .product-card:hover .product-image > img {
   transform: scale(1.035);
-}
-
-.product-arrow {
-  position: absolute;
-  bottom: 16px;
-  right: 16px;
-  display: grid;
-  place-items: center;
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
-  background: #f7f4edc9;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: 0.3s;
-}
-
-.product-card:hover .product-arrow,
-.product-card:focus-visible .product-arrow {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .image-badge {
@@ -1197,12 +1159,6 @@ summary:focus-visible {
   margin-bottom: 24px;
 }
 
-.world-section > svg {
-  margin: 0 auto 25px;
-  color: #ac8b50;
-  width: 27px;
-  height: 27px;
-}
 
 .world-section h2 {
   font-size: max(1rem, clamp(40px, 4.4vw, 68px));
@@ -1295,18 +1251,6 @@ summary:focus-visible {
   text-align: center;
   color: #e4dcca;
   padding-bottom: 15px;
-}
-
-.footer-wordmark > span {
-  position: absolute;
-  top: 3px;
-  right: 0;
-}
-
-.footer-wordmark svg {
-  width: 26px;
-  height: 26px;
-  color: #b3a184;
 }
 
 .footer-bottom {
@@ -1548,7 +1492,7 @@ summary:focus-visible {
 .gallery-main img {
   object-fit: contain;
   padding: 25px;
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--product-photo-blend, multiply);
   animation: reveal 0.45s ease both;
 }
 
@@ -2163,19 +2107,11 @@ dd {
   .collection-label h3 {
     font-size: 23px;
   }
-  .round-arrow {
-    width: 30px;
-    height: 30px;
-  }
   .collection-tile:nth-child(n + 3) .collection-label {
     padding: 16px;
   }
   .collection-tile:nth-child(n + 3) h3 {
     font-size: 20px;
-  }
-  .collection-tile:nth-child(n + 3) .round-arrow {
-    width: 25px;
-    height: 25px;
   }
   .editorial-feature {
     grid-template-columns: 1fr 1fr;
@@ -2652,15 +2588,6 @@ dd {
     letter-spacing: 0.12em;
     margin-bottom: 7px;
   }
-  .collection-label .round-arrow,
-  .collection-tile:nth-child(n + 3) .round-arrow {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-  }
-  .round-arrow svg {
-    width: 13px;
-  }
   .collection-handbags .collection-image img {
     padding: 15px 45px;
   }
@@ -2750,17 +2677,6 @@ dd {
     font-size: 1rem;
     margin-top: 6px;
   }
-  .product-arrow {
-    width: 28px;
-    height: 28px;
-    bottom: 10px;
-    right: 10px;
-    opacity: 1;
-    transform: none;
-  }
-  .product-arrow svg {
-    width: 15px;
-  }
   .featured-grid .image-badge {
     font-size: 1rem;
     padding: 7px 9px;
@@ -2787,10 +2703,6 @@ dd {
     line-height: 1.9;
     margin: 22px auto;
     max-width: 300px;
-  }
-  .world-section > svg {
-    width: 23px;
-    height: 23px;
   }
   .world-section .text-link {
     font-size: 1rem;
@@ -2827,10 +2739,6 @@ dd {
     padding-bottom: 20px;
     padding-top: 10px;
     letter-spacing: -0.06em;
-  }
-  .footer-wordmark svg {
-    width: 15px;
-    height: 15px;
   }
   .footer-bottom {
     flex-wrap: wrap;
@@ -3308,4 +3216,13 @@ body {
 }
 .product-options > div {
   flex-wrap: wrap;
+}
+
+.store-link:active {
+  filter: brightness(0.88);
+}
+
+.store-link:has(> .store-link-status:not(:empty)) {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
 }

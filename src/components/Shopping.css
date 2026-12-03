@@ -196,7 +196,7 @@
 .moodboard-grid .product-image > img {
   object-fit: contain;
   padding: 18px;
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--product-photo-blend, multiply);
 }
 .moodboard-grid .product-meta {
   padding: 14px 18px 16px;
@@ -223,10 +223,6 @@
 }
 .moodboard-grid .store-price strong {
   font-size: 20px;
-}
-.moodboard-grid .product-arrow {
-  opacity: 1;
-  transform: none;
 }
 .moodboard-end {
   display: flex;
@@ -432,7 +428,7 @@
 .masonry-products .product-image > img {
   object-fit: contain;
   padding: 18px;
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--product-photo-blend, multiply);
 }
 .masonry-products .product-meta {
   padding: 16px;
@@ -452,10 +448,6 @@
 .masonry-products .product-colour {
   font-size: 1rem;
   line-height: 1.5;
-}
-.masonry-products .product-arrow {
-  opacity: 1;
-  transform: none;
 }
 .masonry-products .store-price strong {
   font-size: 22px;
@@ -764,28 +756,6 @@
 .category-mood-card:nth-child(n + 4) .category-mood-action {
   display: none;
 }
-.category-mood-arrow {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border: 1px solid #fff9;
-  border-radius: 50%;
-}
-.category-mood-card:nth-child(n + 4) .category-mood-arrow {
-  display: none;
-}
-.category-mood-concept {
-  position: absolute;
-  left: 16px;
-  top: 16px;
-  padding: 5px 10px;
-  background: #f7f4ede6;
-  color: #453a2e;
-  font-size: 1rem;
-  z-index: 1;
-}
 .shopping-header-results ~ main .shop-filters {
   top: 164px;
   max-height: calc(100svh - 184px);
@@ -828,14 +798,8 @@
   .category-mood-card:nth-child(n + 4) .category-mood-name {
     font-size: 27px;
   }
-  .category-mood-card:not(:first-child) .category-mood-action,
-  .category-mood-card:not(:first-child) .category-mood-arrow {
+  .category-mood-card:not(:first-child) .category-mood-action {
     display: none;
-  }
-  .category-mood-concept {
-    left: 10px;
-    top: 10px;
-    padding: 4px 7px;
   }
   .shopping-sidebar .shop-filter-content {
     display: block;
@@ -885,4 +849,11 @@
 .shopping-sidebar .shop-filter-group legend {
   float: none;
   padding-top: 14px;
+}
+
+.category-mood-card:is(:hover, :focus-visible) .category-mood-name,
+.product-card:is(:hover, :focus-visible) .product-meta h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
 }

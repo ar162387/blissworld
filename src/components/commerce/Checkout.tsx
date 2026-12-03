@@ -1,20 +1,30 @@
 "use client";
-import { useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCommerce } from "@/lib/demo-store";
 import { totals, type Address } from "@/lib/commerce";
+import { checkoutAttempt, type CheckoutAttempt } from "@/lib/checkout-attempt";
 import { money } from "@/data/pricing";
 import { MediaImage } from "./Shared";
+import { StripeCheckout } from "./StripeCheckout";
+import { DeliveryRequest } from "./DeliveryRequest";
 export function Checkout() {
   const data = useCommerce((s) => s.data),
     connected = useCommerce((s) => s.connected),
+    orderRequests = useCommerce((s) => s.orderRequests),
     saving = useCommerce((s) => s.saving),
     ready = useCommerce((s) => s.ready),
     placeOrder = useCommerce((s) => s.placeOrder),
     error = useCommerce((s) => s.error);
   const [confirmation, setConfirmation] = useState("");
+  const [attempt, setAttempt] = useState<CheckoutAttempt | null>(null);
   const locked = useRef(false);
-  const summary = totals(data);
+  const quote = totals(data);
+  const summary = attempt?.summary ?? quote;
+  const manualDelivery = summary.deliveryQuote?.kind === "manual";
+  useEffect(() => {
+    if (connected) setAttempt(checkoutAttempt());
+  }, [connected]);
   if (!ready) return <div className="empty-state">Opening checkout…</div>;
   if (confirmation)
     return (
@@ -22,25 +32,27 @@ export function Checkout() {
         <p className="eyebrow">A LITTLE MORE BLISS</p>
         <span className="confirmation-mark">✓</span>
         <h1>
-          {connected ? "Your order request is in." : "Your demo order is in."}
+          {orderRequests ? "Order request received." : "Your demo order is in."}
         </h1>
         <p>
           Order <strong>{confirmation}</strong>
         </p>
         <p>
-          {connected
-            ? "Your order has been received. No online payment has been collected; the store will confirm the next steps."
-            : "This is a local demonstration; no payment was collected."}
+          {orderRequests
+            ? "The store will contact you about your order. No payment was collected."
+            : "This is a local demonstration. No payment was collected."}
         </p>
         <Link href="/catalogue" className="button dark">
           Continue shopping
         </Link>
-        <Link href="/studio" className="text-link">
-          View it in the owner workspace ↗
-        </Link>
+        {!connected && (
+          <Link href="/studio" className="text-link">
+            View it in the owner workspace
+          </Link>
+        )}
       </section>
     );
-  if (!summary.lines.length)
+  if ((!connected || orderRequests) && !summary.lines.length)
     return (
       <section className="empty-state">
         <h1>Your bag is empty.</h1>
@@ -52,112 +64,135 @@ export function Checkout() {
   return (
     <section className="checkout-page">
       <header>
-        <p className="eyebrow">MARVDELUXE / CHECKOUT</p>
-        <h1>
-          A little closer to <em>yours.</em>
-        </h1>
+        {process.env.NEXT_PUBLIC_STRIPE_TEST_MODE === "true" && (
+          <p role="status" style={{padding: "12px", background: "#fff0c2", color: "#542e00", fontWeight: 700}}>
+            Test checkout only. No real payments are accepted and orders will not be fulfilled.
+          </p>
+        )}
+        <h1>Checkout</h1>
         <p>
-          {connected
-            ? "Review your delivery details and order. Online card payments are not enabled yet."
-            : "Frontend demonstration. No payment is collected."}
+          {orderRequests
+            ? "Send your order request to MarvDeluxe. No payment is collected at checkout."
+            : connected
+              ? "Review your bag before paying."
+              : "Frontend demonstration. No payment is collected."}
         </p>
       </header>
       <div className="checkout-grid">
-        <form
-          className="checkout-form"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (locked.current) return;
-            locked.current = true;
-            const f = new FormData(e.currentTarget);
-            const address = Object.fromEntries(
-              ["name", "email", "address", "city", "postcode", "country"].map(
-                (k) => [k, String(f.get(k) ?? "").trim()],
-              ),
-            ) as Address;
-            const id = await placeOrder(address);
-            if (id) setConfirmation(id);
-            else locked.current = false;
-          }}
-        >
-          <h2>Contact & delivery</h2>
-          <label>
-            Full name
-            <input name="name" autoComplete="name" required maxLength={120} />
-          </label>
-          <label>
-            Email address
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={200}
+        {connected && manualDelivery && !attempt ? (
+          <DeliveryRequest key={JSON.stringify(data.cart)} cart={data.cart} />
+        ) : connected && !orderRequests ? (
+          <Suspense fallback={<p role="status">Opening checkout…</p>}>
+            <StripeCheckout
+              cart={data.cart}
+              quote={quote}
+              attempt={attempt}
+              setAttempt={setAttempt}
             />
-          </label>
-          <label>
-            Street address
-            <input
-              name="address"
-              autoComplete="street-address"
-              required
-              maxLength={240}
-            />
-          </label>
-          <div className="field-grid">
+          </Suspense>
+        ) : (
+          <form
+            className="checkout-form"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (locked.current) return;
+              locked.current = true;
+              const f = new FormData(e.currentTarget);
+              const address = Object.fromEntries(
+                ["name", "email", "address", "city", "postcode", "country"].map(
+                  (k) => [k, String(f.get(k) ?? "").trim()],
+                ),
+              ) as Address;
+              const id = await placeOrder(address);
+              if (id) setConfirmation(id);
+              else locked.current = false;
+            }}
+          >
+            <h2>Contact & delivery</h2>
             <label>
-              City
+              Full name
+              <input name="name" autoComplete="name" required maxLength={120} />
+            </label>
+            <label>
+              Email address
               <input
-                name="city"
-                autoComplete="address-level2"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={200}
+              />
+            </label>
+            <label>
+              Street address
+              <input
+                name="address"
+                autoComplete="street-address"
+                required
+                maxLength={240}
+              />
+            </label>
+            <div className="field-grid">
+              <label>
+                City
+                <input
+                  name="city"
+                  autoComplete="address-level2"
+                  required
+                  maxLength={100}
+                />
+              </label>
+              <label>
+                Postcode
+                <input
+                  name="postcode"
+                  autoComplete="postal-code"
+                  required
+                  maxLength={30}
+                />
+              </label>
+            </div>
+            <label>
+              Country
+              <input
+                name="country"
+                autoComplete="country-name"
+                defaultValue="United Kingdom"
                 required
                 maxLength={100}
               />
             </label>
-            <label>
-              Postcode
-              <input
-                name="postcode"
-                autoComplete="postal-code"
-                required
-                maxLength={30}
-              />
-            </label>
-          </div>
-          <label>
-            Country
-            <input
-              name="country"
-              autoComplete="country-name"
-              defaultValue="United Kingdom"
-              required
-              maxLength={100}
-            />
-          </label>
-          <div className="demo-payment">
-            <strong>{connected ? "Order request" : "Demo checkout"}</strong>
-            <p>
-              {connected
-                ? "Your order is saved to the store and stock is updated. Card payments will be added later."
-                : "No card details needed for this local demonstration."}
-            </p>
-          </div>
-          {error && (
-            <p role="alert" className="commerce-alert">
-              {error}
-            </p>
-          )}
-          <button className="button dark" type="submit" disabled={saving}>
-            {saving
-              ? "Placing order…"
-              : connected
-                ? "Place order request"
-                : "Place demo order"}{" "}
-            · {money(summary.total)}
-          </button>
-        </form>
+            {!connected && (
+              <div className="demo-payment">
+                <strong>Demo checkout</strong>
+                <p>No card details needed for this local demonstration.</p>
+              </div>
+            )}
+            {error && (
+              <p role="alert" className="commerce-alert">
+                {error}
+              </p>
+            )}
+            <button className="button dark" type="submit" disabled={saving}>
+              {saving
+                ? "Placing order…"
+                : orderRequests
+                  ? "Place order request"
+                  : "Place demo order"}{" "}
+              · {money(summary.total)}
+            </button>
+          </form>
+        )}
         <aside className="checkout-review">
           <h2>Your order</h2>
+          {!summary.lines.length && (
+            <p>
+              Your bag has no available items.{" "}
+              <Link className="text-link" href="/catalogue">
+                Continue shopping
+              </Link>
+            </p>
+          )}
           {summary.lines.map((l) => (
             <article
               className="checkout-line"
@@ -178,25 +213,27 @@ export function Checkout() {
               <strong>{money(summary.subtotal)}</strong>
             </p>
             <p>
-              <span>Delivery</span>
+              <span>{summary.deliveryQuote?.kind === "parcel" ? `Tracked 48 · ${summary.deliveryQuote.name}` : "Delivery"}</span>
               <strong>
-                {summary.delivery ? money(summary.delivery) : "Free"}
+                {manualDelivery ? "Quote required" : summary.delivery ? money(summary.delivery) : "Free"}
               </strong>
             </p>
             {summary.savings > 0 && (
               <p className="cart-savings">You save {money(summary.savings)}</p>
             )}
             <p className="cart-total">
-              <span>Total</span>
+              <span>{manualDelivery ? "Total before delivery" : "Total"}</span>
               <strong>{money(summary.total)}</strong>
             </p>
           </div>
-          <button
-            className="text-link"
-            onClick={() => useCommerce.getState().setCartOpen(true)}
-          >
-            Edit your bag ↗
-          </button>
+          {!attempt && (
+            <button
+              className="text-link"
+              onClick={() => useCommerce.getState().setCartOpen(true)}
+            >
+              Edit your bag
+            </button>
+          )}
         </aside>
       </div>
     </section>

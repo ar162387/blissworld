@@ -8,7 +8,6 @@ import { StoreProvider } from "@/components/store/StoreProvider";
 import { CartDrawer } from "@/components/commerce/CartDrawer";
 import "@/components/commerce/commerce.css";
 import { ScrollReveals } from "@/components/ScrollReveals";
-export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: {
     default: "MarvDeluxe — A little more bliss, every day.",

@@ -1,11 +1,11 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/StoreLink";
 import type { Product } from "@/data/catalogue";
 import { findItem, itemHref, type StoreProduct } from "@/data/store";
 import { useStore } from "./store/StoreProvider";
 import { Price } from "./store/Price";
-import { Arrow } from "./Icons";
+import { productBackdrop } from "@/lib/product-backdrop";
 export function ProductCard({ product }: { product: Product | StoreProduct }) {
   const { store } = useStore();
   const p = findItem(store, product.slug);
@@ -24,7 +24,7 @@ export function ProductCard({ product }: { product: Product | StoreProduct }) {
       href={itemHref(p)}
       className={`product-card ${p.concept ? "concept-product" : ""}`}
     >
-      <div className="product-image">
+      <div className="product-image" style={productBackdrop(p)}>
         <Image
           src={p.image}
           alt={`${p.name} in ${p.colour}`}
@@ -35,9 +35,6 @@ export function ProductCard({ product }: { product: Product | StoreProduct }) {
           }
         />
         {p.concept && <span className="image-badge">CONCEPT EDITORIAL</span>}
-        <span className="product-arrow">
-          <Arrow diagonal />
-        </span>
       </div>
       <div className="product-meta">
         <p className="eyebrow">{c?.name}</p>

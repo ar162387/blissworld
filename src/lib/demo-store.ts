@@ -1,6 +1,7 @@
 "use client";
 import { create } from "zustand";
 import { api } from "./remote";
+import { checkoutAttempt, saveCheckoutAttempt } from "./checkout-attempt";
 import { validateStore, type StoreState } from "@/data/store";
 import {
   seedData,
@@ -35,6 +36,8 @@ type State = {
   ready: boolean;
   connected: boolean;
   admin: boolean;
+  onlineCheckout: boolean;
+  orderRequests: boolean;
   saving: boolean;
   uploading: number;
   revision: number;
@@ -52,6 +55,7 @@ type State = {
   setQuantity: (productId: string, variantId: string, quantity: number) => void;
   setCartOpen: (open: boolean) => void;
   addMedia: (id: string, url: string) => void;
+  finishCheckout: (requestId: string) => void;
   placeOrder: (address: Address) => string | null | Promise<string | null>;
   orderStatus: (id: string, status: Order["status"]) => void;
   reset: () => void;
@@ -64,12 +68,27 @@ export const useCommerce = create<State>((set, get) => ({
   ready: false,
   connected: false,
   admin: false,
+  onlineCheckout: false,
+  orderRequests: false,
   saving: false,
   uploading: 0,
   revision: 0,
   applySnapshot: (snapshot) => {
     const current = { ...snapshot.data, cart: get().data.cart };
-    const checked = reconcile(current);
+    const reserved = checkoutAttempt()?.cart ?? [];
+    // A reservation lowers server stock before the shopper returns from Stripe.
+    const held = current.cart.filter((line) =>
+      reserved.some(
+        (item) =>
+          item.productId === line.productId &&
+          item.variantId === line.variantId,
+      ),
+    );
+    const checked = reconcile({
+      ...current,
+      cart: current.cart.filter((line) => !held.includes(line)),
+    });
+    checked.cart.push(...held);
     set({
       data: { ...current, cart: checked.cart },
       revision: snapshot.revision,
@@ -119,7 +138,12 @@ export const useCommerce = create<State>((set, get) => ({
                   l.quantity > 0,
               );
           } catch {}
-          set({ connected: true, data: { ...remote.data, cart } });
+          set({
+            connected: true,
+            onlineCheckout: remote.onlineCheckout === true,
+            orderRequests: remote.orderRequests === true,
+            data: { ...remote.data, cart },
+          });
           if (get().admin) await get().refresh(true);
           else get().applySnapshot(remote);
           return;
@@ -286,8 +310,29 @@ export const useCommerce = create<State>((set, get) => ({
   },
   setCartOpen: (cartOpen) => set({ cartOpen }),
   addMedia: (id, url) => set((s) => ({ media: { ...s.media, [id]: url } })),
+  finishCheckout: (requestId) => {
+    const attempt = checkoutAttempt();
+    if (attempt?.requestId !== requestId) return;
+    saveCheckoutAttempt(null);
+    const cart = get().data.cart.flatMap((line) => {
+      const purchased = attempt.cart.find(
+        (item) =>
+          item.productId === line.productId &&
+          item.variantId === line.variantId,
+      );
+      const quantity = line.quantity - (purchased?.quantity ?? 0);
+      return quantity > 0 ? [{ ...line, quantity }] : [];
+    });
+    set((state) => ({ data: { ...state.data, cart } }));
+    try {
+      localStorage.setItem("marvdeluxe.cart.v1", JSON.stringify(cart));
+    } catch {}
+    void get()
+      .refresh()
+      .catch(() => {});
+  },
   placeOrder: (customer) => {
-    if (get().connected)
+    if (get().orderRequests)
       return (async () => {
         if (get().saving) return null;
         set({ saving: true, error: "" });
@@ -332,6 +377,7 @@ export const useCommerce = create<State>((set, get) => ({
           set({ saving: false });
         }
       })();
+    if (get().connected) return null;
     const { data } = get();
     const checked = reconcile(data);
     if (checked.changed) {

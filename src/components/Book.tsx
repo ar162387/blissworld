@@ -41,7 +41,7 @@ function PrintedStory({
         <div className="folio-story-rule" />
         <p className="folio-description">{category.description}</p>
         <Link className="folio-explore" href={`/collections/${category.id}`}>
-          Explore the collection <Arrow diagonal />
+          Explore the collection
         </Link>
       </div>
       <div className="folio-foot">
@@ -229,7 +229,7 @@ export function Book() {
           </div>
           <div className="folio-heading-actions">
             <a href="#collections" className="folio-skip">
-              Skip to the collection <Arrow diagonal />
+              Skip to the collection
             </a>
             <button
               className="folio-motion-toggle"
@@ -328,7 +328,6 @@ export function Book() {
                   {nextCategory.name}
                   <small>CONCEPT EDITORIAL</small>
                 </span>
-                <Arrow diagonal />
               </Link>
               <span className="folio-photo-number">
                 {String(view.next * 2 + 2).padStart(2, "0")}
@@ -385,7 +384,7 @@ export function Book() {
                   <em>little joys.</em>
                 </div>
                 <button onClick={() => goToPage(0)} className="folio-open">
-                  Open the lookbook <Arrow />
+                  Open the lookbook
                 </button>
                 <span className="folio-cover-foot">
                   VOLUME 01 <span>MARVDELUXE</span>

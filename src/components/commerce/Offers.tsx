@@ -1,9 +1,16 @@
 import { useRef, useState } from "react";
 import type { StoreProduct } from "@/data/store";
 import { money } from "@/data/pricing";
-import { discountTargets, unitPrice, type Discount } from "@/lib/commerce";
+import {
+  discountTargets,
+  isIndividualDiscount,
+  productDiscountId,
+  productPricing,
+  type Discount,
+} from "@/lib/commerce";
 import { useCommerce } from "@/lib/demo-store";
-import { MediaImage } from "./Shared";
+import { MediaImage, WorkspacePrice } from "./Shared";
+import { ProductTile } from "./ProductTile";
 import { Overlay } from "./Overlay";
 
 function displayValue(offer: Discount) {
@@ -62,25 +69,6 @@ function DiscountFields({
   );
 }
 
-function productPrice(product: StoreProduct, offers: Discount[]) {
-  return { original: product.price, current: unitPrice(product, offers) };
-}
-
-function PriceComparison({
-  original,
-  current,
-}: {
-  original: number;
-  current: number;
-}) {
-  return (
-    <span className="workspace-price">
-      {original !== current && <del>{money(original)}</del>}
-      <strong>{money(current)}</strong>
-    </span>
-  );
-}
-
 export function ProductDiscount({
   product,
   onClose,
@@ -91,7 +79,7 @@ export function ProductDiscount({
   const offers = useCommerce((state) => state.data.discounts);
   const saving = useCommerce((state) => state.saving);
   const revision = useRef(useCommerce.getState().revision);
-  const offerId = `product:${product.slug}`;
+  const offerId = productDiscountId(product.slug);
   const [existing] = useState(() =>
     offers.find((offer) => offer.id === offerId),
   );
@@ -113,7 +101,7 @@ export function ProductDiscount({
     enabled: true,
   };
   const otherOffers = offers.filter((item) => item.id !== offer.id);
-  const preview = productPrice(
+  const preview = productPricing(
     product,
     value && (edited || existing?.enabled)
       ? [...otherOffers, offer]
@@ -203,7 +191,7 @@ export function ProductDiscount({
         </div>
         <div className="workspace-discount-price">
           <span>Storefront price</span>
-          <PriceComparison {...preview} />
+          <WorkspacePrice {...preview} />
         </div>
         <p className="admin-hint">
           Enter 0 to turn off this product discount. Other active offers still
@@ -245,13 +233,27 @@ export function ProductDiscount({
   );
 }
 
-export function Discounts() {
+export function Discounts({
+  onEditIndividual,
+}: {
+  onEditIndividual: (product: StoreProduct) => void;
+}) {
   const offers = useCommerce((state) => state.data.discounts);
-  const categories = useCommerce((state) => state.data.catalogue.categories);
+  const { categories, products } = useCommerce((state) => state.data.catalogue);
   const saving = useCommerce((state) => state.saving);
   const [draft, setDraft] = useState<Discount | null>(null);
   const [error, setError] = useState("");
-  const bulkOffers = offers.filter((offer) => !offer.id.startsWith("product:"));
+  const individualOffers = new Map<string, Discount>();
+  const collectiveOffers: Discount[] = [];
+  for (const offer of offers) {
+    if (isIndividualDiscount(offer))
+      individualOffers.set(offer.products[0], offer);
+    else collectiveOffers.push(offer);
+  }
+  const discountedProducts = products.filter((product) =>
+    individualOffers.has(product.slug),
+  );
+
   async function changeOffers(update: (current: Discount[]) => Discount[]) {
     const state = useCommerce.getState();
     setError("");
@@ -267,96 +269,155 @@ export function Discounts() {
 
   return (
     <>
-      <div className="admin-section-head workspace-offers-heading">
-        <h2>Offers</h2>
-        <button
-          className="admin-button primary"
-          onClick={() =>
-            setDraft({
-              id: crypto.randomUUID(),
-              name: "",
-              kind: "percent",
-              value: 10,
-              target: "category",
-              category:
-                categories.find((category) => !category.archived)?.id ?? "",
-              products: [],
-              enabled: true,
-            })
-          }
-        >
-          + Create offer
-        </button>
-      </div>
-      {error && (
-        <p className="commerce-alert" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="discount-grid">
-        {bulkOffers.map((offer) => (
-          <article className="admin-card discount-card" key={offer.id}>
-            <div className="admin-section-head">
-              <h2>{offer.name}</h2>
-              <span className={`admin-badge ${offer.enabled ? "success" : ""}`}>
-                {offer.enabled ? "Active" : "Paused"}
-              </span>
-            </div>
-            <strong>
-              {offer.kind === "percent"
-                ? `${offer.value}%`
-                : money(offer.value)}{" "}
-              off
-            </strong>
-            <p>
-              {offer.target === "all"
-                ? "All products"
-                : offer.target === "category"
-                  ? categories.find(
-                      (category) => category.id === offer.category,
+      <section
+        className="admin-card admin-products workspace-individual-offers"
+        aria-labelledby="individual-discounts"
+      >
+        <div className="admin-section-head">
+          <h2 id="individual-discounts">Individual discounts</h2>
+        </div>
+        {discountedProducts.length ? (
+          <ul className="admin-product-grid">
+            {discountedProducts.map((product) => {
+              const offer = individualOffers.get(product.slug)!;
+              const amount =
+                offer.kind === "percent"
+                  ? `${offer.value}%`
+                  : money(offer.value);
+              return (
+                <ProductTile
+                  key={product.slug}
+                  product={product}
+                  category={
+                    categories.find(
+                      (category) => category.id === product.category,
                     )?.name
-                  : `${offer.products.length} selected products`}
-            </p>
-            <div className="row-actions">
-              <button
-                className="text-link"
-                disabled={saving}
-                onClick={() => setDraft(offer)}
-              >
-                Edit
-              </button>
-              <button
-                className="text-link"
-                disabled={saving}
-                onClick={() =>
-                  void changeOffers((current) =>
-                    current.map((item) =>
-                      item.id === offer.id
-                        ? { ...item, enabled: !item.enabled }
-                        : item,
-                    ),
-                  )
-                }
-              >
-                {offer.enabled ? "Pause" : "Enable"}
-              </button>
-              <button
-                className="text-link danger"
-                disabled={saving}
-                onClick={() => {
-                  if (window.confirm("Delete this offer?"))
+                  }
+                  openLabel={`Edit discount for ${product.name}`}
+                  onOpen={() => onEditIndividual(product)}
+                  footer={
+                    <div className="admin-product-pricing">
+                      <div className="admin-product-state">
+                        <span className="admin-badge discount-source">
+                          {amount} off{offer.enabled ? "" : " · Paused"}
+                        </span>
+                        <WorkspacePrice {...productPricing(product, [offer])} />
+                      </div>
+                      <button
+                        type="button"
+                        className="text-link"
+                        onClick={() => onEditIndividual(product)}
+                      >
+                        Edit discount
+                      </button>
+                    </div>
+                  }
+                />
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="admin-hint">
+            Set an individual discount from the Products menu.
+          </p>
+        )}
+      </section>
+      <section aria-labelledby="collective-offers">
+        <div className="admin-section-head workspace-offers-heading">
+          <h2 id="collective-offers">Collective offers</h2>
+          <button
+            className="admin-button primary"
+            onClick={() =>
+              setDraft({
+                id: crypto.randomUUID(),
+                name: "",
+                kind: "percent",
+                value: 10,
+                target: "category",
+                category:
+                  categories.find((category) => !category.archived)?.id ?? "",
+                products: [],
+                enabled: true,
+              })
+            }
+          >
+            + Create offer
+          </button>
+        </div>
+        {error && (
+          <p className="commerce-alert" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="discount-grid">
+          {collectiveOffers.map((offer) => (
+            <article className="admin-card discount-card" key={offer.id}>
+              <div className="admin-section-head">
+                <h2>{offer.name}</h2>
+                <span
+                  className={`admin-badge ${offer.enabled ? "success" : ""}`}
+                >
+                  {offer.enabled ? "Active" : "Paused"}
+                </span>
+              </div>
+              <strong>
+                {offer.kind === "percent"
+                  ? `${offer.value}%`
+                  : money(offer.value)}{" "}
+                off
+              </strong>
+              <p>
+                {offer.target === "all"
+                  ? "All products"
+                  : offer.target === "category"
+                    ? categories.find(
+                        (category) => category.id === offer.category,
+                      )?.name
+                    : `${offer.products.length} selected products`}
+              </p>
+              <div className="row-actions">
+                <button
+                  className="text-link"
+                  disabled={saving}
+                  onClick={() => setDraft(offer)}
+                >
+                  Edit
+                </button>
+                <button
+                  className="text-link"
+                  disabled={saving}
+                  onClick={() =>
                     void changeOffers((current) =>
-                      current.filter((item) => item.id !== offer.id),
-                    );
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-      {!bulkOffers.length && <p className="admin-empty">No offers yet.</p>}
+                      current.map((item) =>
+                        item.id === offer.id
+                          ? { ...item, enabled: !item.enabled }
+                          : item,
+                      ),
+                    )
+                  }
+                >
+                  {offer.enabled ? "Pause" : "Enable"}
+                </button>
+                <button
+                  className="text-link danger"
+                  disabled={saving}
+                  onClick={() => {
+                    if (window.confirm("Delete this offer?"))
+                      void changeOffers((current) =>
+                        current.filter((item) => item.id !== offer.id),
+                      );
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+        {!collectiveOffers.length && (
+          <p className="admin-hint">No collective offers yet.</p>
+        )}
+      </section>
       {draft && <OfferEditor initial={draft} onClose={() => setDraft(null)} />}
     </>
   );
@@ -556,7 +617,7 @@ function OfferEditor({
                 <div className="workspace-offer-products">
                   {products.map((product) => {
                     const selected = discountTargets(draft, product);
-                    const price = productPrice(
+                    const price = productPricing(
                       product,
                       selected ? previewOffers : currentOffers,
                     );
@@ -565,7 +626,7 @@ function OfferEditor({
                         <MediaImage src={product.image} loading="lazy" />
                         <span>
                           <strong>{product.name}</strong>
-                          <PriceComparison {...price} />
+                          <WorkspacePrice {...price} />
                         </span>
                       </>
                     );

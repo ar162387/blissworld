@@ -1,4 +1,5 @@
 import { initialStore, type StoreState, type StoreProduct } from "@/data/store";
+import { quoteDelivery, type DeliveryParcel, type ShippingPolicy } from "./shipping";
 export type Combination = NonNullable<StoreProduct["combinations"]>[number];
 export type Attribute = NonNullable<StoreProduct["attributes"]>[number];
 export type Discount = {
@@ -17,6 +18,7 @@ export type Settings = {
   lowStock: number;
   delivery: number;
   freeDelivery: number | null;
+  shipping?: ShippingPolicy;
 };
 export type CartLine = {
   productId: string;
@@ -41,6 +43,11 @@ export type Address = {
   postcode: string;
   country: string;
 };
+export type OrderRefund = {
+  id: string;
+  amount: number;
+  status: "pending" | "requires_action" | "succeeded" | "failed" | "canceled";
+};
 export type Order = {
   id: string;
   created: string;
@@ -50,7 +57,13 @@ export type Order = {
   subtotal: number;
   delivery: number;
   total: number;
+  deliveryService?: string | null;
+  deliveryParcels?: DeliveryParcel[] | null;
   sample: boolean;
+  paymentStatus?: "unpaid" | "pending" | "paid" | "failed" | "refunded";
+  paymentId?: string | null;
+  paymentLive?: boolean | null;
+  refunds?: OrderRefund[];
 };
 export type DemoData = {
   version: 2;
@@ -104,26 +117,58 @@ export function discountTargets(discount: Discount, product: StoreProduct) {
       return discount.products.includes(product.slug);
   }
 }
-export function unitPrice(p: StoreProduct, discounts: Discount[]) {
-  const candidates = [p.price];
-  for (const d of discounts)
-    if (d.enabled && discountTargets(d, p)) {
-      candidates.push(
-        Math.max(
-          0,
-          d.kind === "percent"
-            ? // Basis points and integer arithmetic match Postgres numeric rounding,
-              // including half-penny boundaries such as 55% off 50p = 23p.
-              Number(
-                (BigInt(p.price) * BigInt(10000 - Math.round(d.value * 100)) +
-                  BigInt(5000)) /
-                  BigInt(10000),
-              )
-            : p.price - d.value,
-        ),
-      );
+export function productDiscountId(slug: string) {
+  return `product:${slug}`;
+}
+
+export function isIndividualDiscount(offer: Discount) {
+  return (
+    offer.target === "products" &&
+    offer.products.length === 1 &&
+    offer.id === productDiscountId(offer.products[0])
+  );
+}
+
+export function productPricing(product: StoreProduct, discounts: Discount[]) {
+  const original = product.price;
+  let current = original;
+  let individual = false;
+  let collective = false;
+  for (const offer of discounts) {
+    if (!offer.enabled || !discountTargets(offer, product)) continue;
+    const price = Math.max(
+      0,
+      offer.kind === "percent"
+        ? // Integer arithmetic matches Postgres rounding at half-penny boundaries.
+          Number(
+            (BigInt(original) * BigInt(10000 - Math.round(offer.value * 100)) +
+              BigInt(5000)) /
+              BigInt(10000),
+          )
+        : original - offer.value,
+    );
+    if (price >= original || price > current) continue;
+    if (price < current) {
+      current = price;
+      individual = false;
+      collective = false;
     }
-  return Math.min(...candidates);
+    if (isIndividualDiscount(offer)) individual = true;
+    else collective = true;
+  }
+  const discountLabel =
+    individual && collective
+      ? "Individual + collective"
+      : individual
+        ? "Individual discount"
+        : collective
+          ? "Collective discount"
+          : undefined;
+  return { original, current, discountLabel };
+}
+
+export function unitPrice(product: StoreProduct, discounts: Discount[]) {
+  return productPricing(product, discounts).current;
 }
 export function available(
   data: DemoData,
@@ -181,18 +226,19 @@ export function cartDetails(data: DemoData): OrderLine[] {
 export function totals(data: DemoData) {
   const lines = cartDetails(data);
   const subtotal = lines.reduce((n, l) => n + l.price * l.quantity, 0);
-  const delivery =
-    lines.length &&
-    !(
-      data.settings.freeDelivery !== null &&
-      subtotal >= data.settings.freeDelivery
-    )
-      ? data.settings.delivery
-      : 0;
+  const free = data.settings.freeDelivery !== null && subtotal >= data.settings.freeDelivery;
+  const shipping = data.settings.shipping;
+  const deliveryQuote = lines.length && shipping?.enabled
+    ? quoteDelivery(shipping, lines, free)
+    : undefined;
+  const delivery = deliveryQuote?.kind === "parcel" ? deliveryQuote.price
+    : deliveryQuote?.kind === "manual" || !lines.length || free ? 0
+    : data.settings.delivery;
   return {
     lines,
     subtotal,
     delivery,
+    deliveryQuote,
     total: subtotal + delivery,
     savings: lines.reduce((n, l) => n + (l.original - l.price) * l.quantity, 0),
   };

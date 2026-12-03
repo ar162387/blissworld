@@ -24,16 +24,7 @@
 .spotlight-photo img {
   object-fit: contain;
   padding: 8%;
-  mix-blend-mode: multiply;
-}
-.spotlight-photo-label {
-  position: absolute;
-  bottom: 24px;
-  left: 5%;
-  font-size: 1rem;
-  background: #f7f4ede8;
-  padding: 10px 16px;
-  max-width: 90%;
+  mix-blend-mode: var(--product-photo-blend, multiply);
 }
 .spotlight-copy {
   padding: 64px 11%;

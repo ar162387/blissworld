@@ -1,9 +1,8 @@
 "use client";
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/StoreLink";
 import Image from "next/image";
 import { useStore } from "./StoreProvider";
 import { categorySearchHref } from "@/data/shopping";
-import { Arrow } from "../Icons";
 import "../Shopping.css";
 export function HomeMoodBoard() {
   const { store } = useStore();
@@ -20,9 +19,7 @@ export function HomeMoodBoard() {
             Find your kind of <em>bliss.</em>
           </h1>
         </div>
-        <Link href="/catalogue">
-          Shop all pieces <span aria-hidden="true">↗</span>
-        </Link>
+        <Link href="/catalogue">Shop all pieces</Link>
       </div>
       <div className="category-moodboard">
         {store.categories.map((category, index) => (
@@ -34,11 +31,7 @@ export function HomeMoodBoard() {
           >
             <Image
               src={category.image}
-              alt={
-                category.editorial
-                  ? `${category.name} — styled concept`
-                  : category.name
-              }
+              alt=""
               fill
               sizes="(max-width:700px) 95vw, 45vw"
               priority={index < 3}
@@ -47,18 +40,12 @@ export function HomeMoodBoard() {
                 category.image.startsWith("blob:")
               }
             />
-            {category.editorial && (
-              <span className="category-mood-concept">Styled concept</span>
-            )}
             <span className="category-mood-label">
               <span>
                 <span className="category-mood-action">
                   Explore the collection
                 </span>
                 <span className="category-mood-name">{category.name}</span>
-              </span>
-              <span className="category-mood-arrow">
-                <Arrow diagonal />
               </span>
             </span>
           </Link>

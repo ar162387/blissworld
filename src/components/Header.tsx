@@ -1,6 +1,7 @@
 "use client";
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/StoreLink";
 import Image from "next/image";
+import Form from "next/form";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useStore } from "./store/StoreProvider";
 import { categorySearchHref } from "@/data/shopping";
@@ -44,7 +45,7 @@ export function Header() {
           />
           <span>{name.toUpperCase()}</span>
         </Link>
-        <form
+        <Form
           className="shopping-search"
           action="/catalogue"
           role="search"
@@ -77,7 +78,7 @@ export function Header() {
               <path d="m16 16 5 5" stroke="currentColor" strokeWidth="1.7" />
             </svg>
           </button>
-        </form>
+        </Form>
         <button
           type="button"
           data-cart-trigger

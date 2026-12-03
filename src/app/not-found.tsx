@@ -10,7 +10,7 @@ export default function NotFound() {
       </h1>
       <p>Let’s find your way back to the collection.</p>
       <Link className="button dark" href="/catalogue">
-        Explore the collection ↗
+        Explore the collection
       </Link>
     </main>
   );

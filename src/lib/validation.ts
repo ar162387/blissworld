@@ -1,5 +1,6 @@
 import { validateStore } from "@/data/store";
 import type { DemoData, Address } from "./commerce";
+import { validShipping } from "./shipping";
 const integer = (v: unknown) => Number.isSafeInteger(v) && Number(v) >= 0;
 export function validDemo(value: unknown): value is DemoData {
   if (!value || typeof value !== "object") return false;
@@ -18,7 +19,8 @@ export function validDemo(value: unknown): value is DemoData {
       typeof d.settings.name !== "string" ||
       typeof d.settings.description !== "string" ||
       ![d.settings.lowStock, d.settings.delivery].every(integer) ||
-      (d.settings.freeDelivery !== null && !integer(d.settings.freeDelivery))
+      (d.settings.freeDelivery !== null && !integer(d.settings.freeDelivery)) ||
+      (d.settings.shipping !== undefined && !validShipping(d.settings.shipping))
     )
       return false;
     if (

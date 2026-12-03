@@ -55,5 +55,62 @@ begin
  perform md_save_state(state->'data',rev);
  if not exists(select 1 from md_outbox where kind='media.delete' and payload->>'id'='verification-only') then raise exception 'Unused media was not queued atomically';end if;
 end$$;
-select 'PASS: atomic orders, idempotency, stock limits, price checks, cancellation, private tables, RLS, revision conflicts and shared media cleanup. All test changes rolled back.' as verification;
+do $$
+declare
+  product text := 'red-tracksuit';
+  variant text;
+  bag jsonb;
+  quote jsonb;
+  unit_price integer;
+  expected integer;
+  attempt uuid := gen_random_uuid();
+  checkout text := 'verify_' || attempt;
+  expired text := checkout || '_expired';
+  intent text := checkout || '_payment';
+  target_order text;
+  delivery_details jsonb := '{"name":"Integration Test","email":"test@example.invalid","address":"Test","city":"Test","postcode":"TEST","country":"GB"}';
+begin
+  select id into variant from md_variants where product_id=product limit 1;
+  update md_variants set stock=2,enabled=true where product_id=product and id=variant;
+  unit_price:=md_price(product,variant);
+  select unit_price + case when unit_price>=(value->>'freeDelivery')::integer then 0 else (value->>'delivery')::integer end
+    into expected from md_settings where id=true;
+  bag:=jsonb_build_array(jsonb_build_object('productId',product,'variantId',variant,'quantity',1));
+  quote:=jsonb_build_array(jsonb_build_object('productId',product,'variantId',variant,'price',unit_price));
+  perform md_reserve_checkout(attempt,checkout,false,bag,expected,quote);
+  perform md_reserve_checkout(attempt,checkout,false,bag,expected,quote);
+  select id into target_order from md_orders where stripe_session_id=checkout and payment_status='pending';
+  if target_order is null or (select stock from md_variants where product_id=product and id=variant)<>1 then
+    raise exception 'Stripe retry duplicated or failed to reserve stock';
+  end if;
+  begin
+    perform md_order_status(target_order,'Shipped');
+    raise exception 'SHIPPED_UNPAID';
+  exception when others then if sqlerrm='SHIPPED_UNPAID' then raise; end if; end;
+  perform md_settle_checkout(checkout,false,expected,'paid',intent,delivery_details);
+  perform md_settle_checkout(checkout,false,expected,'paid',intent,delivery_details);
+  perform md_settle_checkout(checkout,false,expected,'failed',null,null);
+  if (select payment_status from md_orders where id=target_order)<>'paid' then raise exception 'Paid state was not preserved'; end if;
+  perform md_sync_refund(checkout||'_partial',intent,false,1,'succeeded',now());
+  perform md_sync_refund(checkout||'_partial',intent,false,1,'pending',now());
+  if (select status from md_stripe_refunds where id=checkout||'_partial')<>'succeeded'
+    or (select payment_status from md_orders where id=target_order)<>'paid' then
+    raise exception 'Partial refund state is inconsistent';
+  end if;
+  perform md_sync_refund(checkout||'_remaining',intent,false,expected-1,'succeeded',now());
+  if (select payment_status from md_orders where id=target_order)<>'refunded' then raise exception 'Full refund not recorded'; end if;
+  if (select stock from md_variants where product_id=product and id=variant)<>1 then raise exception 'Refund adjusted stock'; end if;
+  perform md_order_status(target_order,'Cancelled');
+  perform md_order_status(target_order,'Cancelled');
+  perform md_reserve_checkout(gen_random_uuid(),expired,false,bag,expected,quote);
+  perform md_settle_checkout(expired,false,expected,'failed',null,null);
+  perform md_settle_checkout(expired,false,expected,'failed',null,null);
+  if (select stock from md_variants where product_id=product and id=variant)<>2 then raise exception 'Stripe cancellation or expiry restored stock incorrectly'; end if;
+  if md_snapshot(false)#>'{data,orders}' <> '[]'::jsonb
+    or has_table_privilege('anon','public.md_stripe_refunds','SELECT')
+    or has_function_privilege('authenticated','public.md_settle_checkout(text,boolean,integer,text,text,jsonb)','EXECUTE') then
+    raise exception 'Private payment data exposed';
+  end if;
+end$$;
+select 'PASS: atomic orders, idempotency, stock limits, price checks, cancellation, private tables, RLS, revision conflicts and shared media cleanup, Stripe settlement and refunds. All test changes rolled back.' as verification;
 rollback;

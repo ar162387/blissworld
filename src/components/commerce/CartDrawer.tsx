@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/StoreLink";
 import { useCommerce } from "@/lib/demo-store";
 import { totals } from "@/lib/commerce";
 import { money } from "@/data/pricing";
@@ -14,6 +14,7 @@ export function CartDrawer() {
     notice = useCommerce((s) => s.notice);
   const dialog = useRef<HTMLDialogElement>(null);
   const summary = totals(data);
+  const manualDelivery = summary.deliveryQuote?.kind === "manual";
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
@@ -170,10 +171,10 @@ export function CartDrawer() {
             <p>
               <span>Delivery estimate</span>
               <strong>
-                {summary.delivery ? money(summary.delivery) : "Free"}
+                {manualDelivery ? "Quote required" : summary.delivery ? money(summary.delivery) : "Free"}
               </strong>
             </p>
-            {data.settings.freeDelivery !== null &&
+            {!manualDelivery && data.settings.freeDelivery !== null &&
               summary.subtotal < data.settings.freeDelivery && (
                 <small>
                   Add {money(data.settings.freeDelivery - summary.subtotal)} for
@@ -181,7 +182,7 @@ export function CartDrawer() {
                 </small>
               )}
             <p className="cart-total">
-              <span>Estimated total</span>
+              <span>{manualDelivery ? "Total before delivery" : "Estimated total"}</span>
               <strong>{money(summary.total)}</strong>
             </p>
             <Link
@@ -189,9 +190,8 @@ export function CartDrawer() {
               className="button dark"
               onClick={() => setOpen(false)}
             >
-              Continue to checkout ↗
+              Continue to checkout
             </Link>
-            <p className="form-help">Online card payments are not enabled</p>
           </div>
         )}
       </div>

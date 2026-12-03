@@ -37,6 +37,8 @@ function load(file) {
 const {
   seedData,
   unitPrice,
+  productPricing,
+  productDiscountId,
   generateCombinations,
   reconcile,
   totals,
@@ -167,6 +169,34 @@ assert.equal(
 assert.equal(
   unitPrice({ ...p, price: 10000 }, [{ ...category, enabled: false }]),
   10000,
+);
+const pricedProduct = { ...p, price: 10000 };
+const individual = { ...product, id: productDiscountId(p.slug), value: 2000 };
+const collective = { ...category, value: 20 };
+assert.deepEqual(productPricing(pricedProduct, [individual, collective]), {
+  original: 10000,
+  current: 8000,
+  discountLabel: "Individual + collective",
+});
+assert.equal(
+  productPricing(pricedProduct, [collective, { ...individual, value: 2500 }])
+    .discountLabel,
+  "Individual discount",
+);
+assert.equal(
+  productPricing(pricedProduct, [individual, { ...collective, value: 25 }])
+    .discountLabel,
+  "Collective discount",
+);
+assert.equal(
+  productPricing(pricedProduct, [{ ...individual, enabled: false }])
+    .discountLabel,
+  undefined,
+);
+assert.equal(
+  productPricing({ ...p, price: 1 }, [{ ...collective, value: 1 }])
+    .discountLabel,
+  undefined,
 );
 const invalid = structuredClone(data);
 invalid.catalogue.products[0].combinations[0].stock = -1;
@@ -299,3 +329,109 @@ assert.match(useCommerce.getState().error, /could not be saved/);
 console.log(
   "Commerce checks passed: variation generation, irregular stock, pricing, cart reconciliation, order snapshots, duplicate submission, cancellation, and persistence failure.",
 );
+
+const { defaultShipping } = await import(load("src/lib/shipping.ts"));
+const shipping = structuredClone(defaultShipping);
+shipping.enabled = true;
+const coOrdProfile = shipping.profiles.find(profile => profile.id === "clothing");
+Object.assign(coOrdProfile, { dimensions: [290, 220, 23], grams: 590 });
+const apiData = seedData();
+const apiProduct = apiData.catalogue.products.find(product => product.slug === "red-tracksuit");
+apiProduct.published = true;
+apiProduct.price = 1000;
+apiProduct.combinations[0].enabled = true;
+apiProduct.combinations[0].stock = 12;
+apiData.discounts = [];
+apiData.settings = { ...apiData.settings, shipping };
+const apiCart = [{ productId: apiProduct.slug, variantId: apiProduct.combinations[0].id, quantity: 1 }];
+const apiQuote = totals({ ...apiData, cart: apiCart });
+assert.equal(apiQuote.delivery, 290);
+const checkoutPayloads = [];
+const reservations = [];
+let previousSession = null;
+class ServiceError extends Error {}
+const dependencies = {
+  "@/server/supabase": {
+    ServiceError, throttle: async () => {},
+    rpc: async (name, payload) => name === "md_snapshot" ? { data: apiData } : reservations.push({ name, payload }),
+  },
+  "@/server/http": {
+    json: (body, status = 200) => Response.json(body, { status }),
+    readJSON: request => request.json(),
+    sameOrigin: request => request.headers.get("origin") === "https://shop.test",
+  },
+  "@/server/stripe": {
+    acceptsOrderRequests: () => false,
+    stripeReady: () => true,
+    stripeLive: () => false,
+    validBag: basket => Array.isArray(basket) && basket.length > 0,
+    stripeSource: "test",
+    uuid: /^[0-9a-f-]{36}$/,
+    stripeOrder: async () => previousSession,
+    stripe: () => ({ checkout: { sessions: {
+      create: async (payload, options) => {
+        checkoutPayloads.push({ payload, options });
+        return { id: "cs_test_fixture", status: "open", livemode: false, url: "https://checkout.stripe.com/test",
+          amount_total: payload.line_items.reduce((sum, line) => sum + line.quantity * line.price_data.unit_amount, 0) +
+            payload.shipping_options[0].shipping_rate_data.fixed_amount.amount };
+      },
+      retrieve: async () => ({ status: "open", url: "https://checkout.stripe.com/existing" }),
+    } } }),
+  },
+  "@/lib/commerce": { totals },
+};
+const routeBytes = ts.transpileModule(fs.readFileSync("src/app/api/orders/route.ts", "utf8"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const route = {};
+new Function("require", "exports", routeBytes)(id => dependencies[id], route);
+const postCheckout = (overrides = {}, origin = "https://shop.test") =>
+  route.POST(new Request("https://shop.test/api/orders", {
+    method: "POST",
+    headers: { origin },
+    body: JSON.stringify({
+      requestId: "12345678-1234-1234-1234-123456789abc", created: Math.floor(Date.now() / 1000),
+      cart: apiCart, total: apiQuote.total, deliveryBand: "large-letter", ...overrides,
+    }),
+  }));
+assert.equal((await postCheckout()).status, 200);
+assert.deepEqual(checkoutPayloads[0].payload.shipping_address_collection.allowed_countries, ["GB"]);
+assert.equal(checkoutPayloads[0].payload.shipping_options[0].shipping_rate_data.fixed_amount.amount, 290);
+assert.equal(reservations[0].name, "md_reserve_shipped_checkout");
+assert.equal(reservations[0].payload.amount, apiQuote.total);
+assert.equal(reservations[0].payload.shipping_quote.band, "large-letter");
+assert.equal((await postCheckout({ deliveryBand: "small-parcel" })).status, 409);
+assert.equal((await postCheckout({ total: 1000 })).status, 409);
+assert.equal((await postCheckout({}, "https://elsewhere.test")).status, 403);
+previousSession = { payment_status: "pending", stripe_session_id: "cs_test_fixture" };
+assert.deepEqual(await (await postCheckout()).json(), { url: "https://checkout.stripe.com/existing" });
+previousSession = null;
+coOrdProfile.dimensions = null;
+coOrdProfile.grams = null;
+assert.equal((await postCheckout()).status, 409);
+assert.equal(checkoutPayloads.length, 1);
+assert.equal(reservations.length, 1);
+shipping.enabled = false;
+assert.equal((await postCheckout({ deliveryBand: undefined, total: 1495 })).status, 200);
+assert.equal(reservations[1].name, "md_reserve_checkout");
+console.log("Checkout API checks passed: exact Stripe amount, UK coverage, stale quotes, manual quotes, retry, and rollout fallback.");
+
+coOrdProfile.dimensions = [445, 330, 150];
+coOrdProfile.grams = 1400;
+coOrdProfile.largeLetter = false;
+shipping.enabled = true;
+const splitCart = [{ ...apiCart[0], quantity: 5 }];
+const splitQuote = totals({ ...apiData, cart: splitCart });
+assert.equal(splitQuote.deliveryQuote.band, "multiple");
+assert.equal((await postCheckout({
+  cart: splitCart, total: splitQuote.total, deliveryBand: "multiple",
+})).status, 409);
+assert.equal((await postCheckout({
+  cart: splitCart, total: splitQuote.total, deliveryBand: "multiple",
+  parcelCount: splitQuote.deliveryQuote.parcels.length,
+})).status, 200);
+const splitOptions = checkoutPayloads.at(-1).payload.shipping_options[0].shipping_rate_data;
+assert.equal(splitOptions.fixed_amount.amount, splitQuote.delivery);
+assert.match(splitOptions.display_name, /parcels/);
+assert.deepEqual(reservations.at(-1).payload.shipping_quote.parcels, splitQuote.deliveryQuote.parcels);
+console.log("Checkout API checks passed for a split parcel plan, stale parcel count, and exact Stripe total.");

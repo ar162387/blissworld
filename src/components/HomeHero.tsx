@@ -66,7 +66,6 @@ export function HomeHero() {
         <p className="campaign-description">{campaign.description}</p>
         <Link className="button dark" href={campaign.href}>
           {campaign.link}
-          <Arrow diagonal />
         </Link>
       </div>
       <div className="campaign-bottom">

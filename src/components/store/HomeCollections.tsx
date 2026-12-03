@@ -1,10 +1,9 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/StoreLink";
 import { useStore } from "./StoreProvider";
 import { categoryHref } from "@/data/store";
 import { ProductCard } from "../ProductCard";
-import { Arrow } from "../Icons";
 export function HomeCollections() {
   const { store } = useStore();
   return (
@@ -35,9 +34,6 @@ export function HomeCollections() {
               <p className="eyebrow">COLLECTION {c.number}</p>
               <h3>{c.name}</h3>
             </div>
-            <span className="round-arrow">
-              <Arrow diagonal />
-            </span>
           </div>
         </Link>
       ))}

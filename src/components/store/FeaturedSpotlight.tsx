@@ -1,11 +1,12 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/StoreLink";
 import { useStore } from "./StoreProvider";
 import { itemHref } from "@/data/store";
+import { productBackdrop } from "@/lib/product-backdrop";
 import { Price } from "./Price";
 import { Arrow } from "../Icons";
-import { useSlideshow } from "@/hooks/useSlideshow";
+import { useState } from "react";
 import "./FeaturedSpotlight.css";
 
 export function FeaturedSpotlight() {
@@ -13,8 +14,15 @@ export function FeaturedSpotlight() {
   const products = store.products.filter(
     (product) => product.published && product.featured,
   );
-  const show = useSlideshow(products.length);
-  const product = products[show.active];
+  const [index, setIndex] = useState(0);
+  const active = index % (products.length || 1);
+  const product = products[active];
+  const step = (offset: number) =>
+    setIndex(
+      (value) =>
+        ((value % products.length) + offset + products.length) %
+        products.length,
+    );
   if (!product) return null;
   const category = store.categories.find(
     (item) => item.id === product.category,
@@ -24,20 +32,21 @@ export function FeaturedSpotlight() {
       className="featured-spotlight"
       aria-label="Featured products"
       aria-roledescription="carousel"
-      {...show.interaction}
     >
       <div className="spotlight-viewport">
         <div
           className="spotlight-track"
-          style={{ transform: `translateX(-${show.active * 100}%)` }}
+          style={{ transform: `translateX(-${active * 100}%)` }}
         >
           {products.map((item, index) => (
             <Link
               key={item.slug}
               href={itemHref(item)}
               className="spotlight-photo"
-              tabIndex={index === show.active ? 0 : -1}
-              aria-hidden={index !== show.active}
+              style={productBackdrop(item)}
+              tabIndex={index === active ? 0 : -1}
+              aria-hidden={index !== active}
+              inert={index !== active}
               aria-label={`View ${item.name}`}
             >
               <Image
@@ -53,9 +62,6 @@ export function FeaturedSpotlight() {
             </Link>
           ))}
         </div>
-        <span className="spotlight-photo-label">
-          THE MARVDELUXE EDIT{product.concept ? " · CONCEPT" : ""}
-        </span>
       </div>
       <div className="spotlight-copy">
         <p className="eyebrow">
@@ -82,37 +88,27 @@ export function FeaturedSpotlight() {
             </p>
           )}
           <Link className="button dark" href={itemHref(product)}>
-            Discover this piece <Arrow diagonal />
+            Discover this piece
           </Link>
         </div>
         {products.length > 1 && (
           <div className="spotlight-controls">
-            <span aria-live={show.paused ? "polite" : "off"}>
-              {String(show.active + 1).padStart(2, "0")} /{" "}
+            <span aria-live="polite">
+              {String(active + 1).padStart(2, "0")} /{" "}
               {String(products.length).padStart(2, "0")}
             </span>
             <div>
               <button
                 aria-label="Previous featured product"
-                onClick={() => show.select(show.active - 1)}
+                onClick={() => step(-1)}
               >
                 <span className="reverse">
                   <Arrow />
                 </span>
               </button>
               <button
-                aria-label={
-                  show.paused
-                    ? "Play featured products"
-                    : "Pause featured products"
-                }
-                onClick={show.toggle}
-              >
-                {show.paused ? "Play" : "Pause"}
-              </button>
-              <button
                 aria-label="Next featured product"
-                onClick={() => show.select(show.active + 1)}
+                onClick={() => step(1)}
               >
                 <Arrow />
               </button>

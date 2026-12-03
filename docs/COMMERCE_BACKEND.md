@@ -44,11 +44,20 @@ Use Supabase as the single stock authority. Map each external listing/variant to
 
 A future background worker should consume `inventory.changed` and `catalogue.changed` outbox events, read the latest authoritative stock/content, update each channel, and record retries/sync health. Use provider-specific idempotency keys, signed webhooks, loop prevention, dead-letter alerts and reconciliation jobs. Publish absolute latest stock rather than replaying stale quantities. Marketplace order ingestion and product deletion/unlisting need dedicated adapters and tests before activation. Outbox rows are a foundation; no marketplace is currently receiving updates.
 
-## Stripe: planned, not connected
+## Stripe Checkout and refunds
 
-No payment is collected today. Payment status and unique Stripe session/payment-intent columns are reserved in `md_orders`; provider webhook IDs have a unique key in `md_payment_events`.
+Connected checkout uses Stripe-hosted Checkout for one-time GBP orders with UK shipping. Stripe collects contact, delivery and payment details. The server prices the bag from the catalogue, then reserves stock transactionally before the shopper receives the Checkout URL. The checkout attempt ID is shared with Stripe for safe retries. Checkout Sessions expire 45 minutes after an attempt begins.
 
-Before activation, add a separate pending-checkout/reservation lifecycle with an expiry, create Checkout Sessions server-side from verified GBP prices, verify Stripe webhook signatures, and fulfill only after a paid event. Process webhook events once in a transaction; release expired/failed reservations once; define cancellation versus refund/restock rules. Keep payment state separate from fulfillment state. The existing unpaid order-request action must be replaced explicitly when Stripe goes live.
+The signed webhook handles payment confirmation and late payment results. Expired and failed sessions release their stock once. A shopper returning from Stripe can resume an open checkout or close it to release the stock immediately. Payment and fulfilment statuses are shown separately in **Owner workspace → Orders**. The order detail includes a Stripe transaction link and the amounts and statuses of refunds. A full refund does not change inventory. Cancel the fully refunded order while it is still unshipped to restore its stock.
+
+### Enable and verify
+
+1. Apply the migrations through `20261123090000_stripe_checkout.sql` to the target Supabase database.
+2. Use a Stripe sandbox and a separate Supabase environment for testing. Store the Stripe API key and webhook signing secret as server-side `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. The API key needs Checkout Session and Refund read/write access. Keep production keys in Vercel sensitive environment variables.
+3. Set `SITE_ORIGIN` to the canonical HTTPS storefront origin for live mode. Register `{SITE_ORIGIN}/api/stripe/webhook` in Stripe for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `refund.created`, `refund.updated` and `refund.failed`. Use the signing secret for that endpoint. For local forwarding use `stripe listen --forward-to http://127.0.0.1:3000/api/stripe/webhook` and use the CLI's signing secret locally.
+4. In the sandbox, check payment success, a declined payment, abandoned checkout stock release, duplicate webhook handling and a partial plus full refund. Before switching Vercel to live credentials, verify payment and payout activation, actual catalogue prices and stock, GBP delivery rates, and any applicable tax setup. Enable Stripe's customer receipt emails if desired. Run a live smoke test only after the live endpoint and credentials are configured.
+
+The existing order-request checkout continues when neither Stripe credential is set. It stops accepting unpaid requests as soon as a Stripe credential is configured. Vercel production requires a live Stripe key. Unpaid orders remain accessible in the workspace. The disconnected browser demo still uses its local checkout.
 
 ## Verification performed
 

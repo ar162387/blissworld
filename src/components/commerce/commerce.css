@@ -69,6 +69,7 @@ button:disabled {
   border-color: var(--admin-wine);
 }
 .commerce-thumbs img {
+  mix-blend-mode: var(--product-photo-blend, normal);
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -2289,5 +2290,139 @@ button:disabled {
   }
   .workspace-offer-fields > label:first-child {
     grid-column: 1 / -1;
+  }
+}
+
+.admin-product-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+}
+.admin-product-counts > span {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #eee7dd;
+  color: #59463a;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.admin-product-counts > span.no-stock {
+  background: #f6e7e4;
+  color: #873e3a;
+}
+.admin-product-counts > span.has-stock {
+  background: #e9eee4;
+  color: #405c38;
+}
+.admin-product-pricing {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  margin-top: 2px;
+}
+.admin-product-pricing .admin-product-state {
+  width: 100%;
+}
+.admin-product-pricing .workspace-price {
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.admin-product-pricing .workspace-price strong {
+  font-weight: 700;
+}
+.admin-badge.discount-source {
+  width: fit-content;
+  background: #f3e6eb;
+  color: var(--admin-wine);
+  font-weight: 600;
+  padding: 3px 6px;
+}
+.admin-product-pricing .text-link {
+  padding: 3px 0;
+  font-size: 12px;
+}
+.workspace-individual-offers {
+  margin-bottom: 18px;
+}
+.workspace-individual-offers .admin-section-head h2,
+.workspace-individual-offers > p {
+  margin: 0;
+}
+
+.order-payment,
+.order-payment form {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.order-payment {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.stripe-checkout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stripe-checkout h2 {
+  margin-bottom: 0;
+}
+
+.stripe-checkout > .text-link {
+  align-self: flex-start;
+}
+
+.shipping-settings {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.shipping-settings .shipping-checkbox {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.shipping-settings .shipping-checkbox input {
+  width: auto;
+}
+
+.shipping-rule {
+  border-bottom: 1px solid var(--commerce-line, #e6ddd3);
+  padding: .7rem 0;
+  overflow-wrap: anywhere;
+}
+
+.shipping-rule summary {
+  cursor: pointer;
+}
+
+.shipping-rule[open] summary {
+  margin-bottom: .75rem;
+}
+
+.shipping-rule .admin-button + .admin-button {
+  margin-left: .5rem;
+}
+
+.shipping-settings h3 {
+  margin-top: 1.5rem;
+}
+
+.shipping-settings form > .admin-button {
+  margin-top: 1rem;
+}
+
+@media (max-width: 850px) {
+  .shipping-settings {
+    grid-template-columns: 1fr;
   }
 }

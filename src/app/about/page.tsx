@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Arrow, Sparkle } from "@/components/Icons";
 export const metadata = { title: "Our world" };
 export default function About() {
   return (
@@ -20,7 +19,7 @@ export default function About() {
             inspiration into one place.
           </p>
           <Link className="button dark" href="/catalogue">
-            Explore our collection <Arrow diagonal />
+            Explore our collection
           </Link>
         </div>
         <div className="about-brand">
@@ -34,7 +33,6 @@ export default function About() {
         </div>
       </section>
       <section className="world-section">
-        <Sparkle />
         <p className="eyebrow">OUR POINT OF VIEW</p>
         <h2>
           Every day holds
@@ -66,7 +64,7 @@ export default function About() {
             you’re viewing.
           </p>
           <Link className="text-link" href="/catalogue">
-            Find your next favourite <Arrow diagonal />
+            Find your next favourite
           </Link>
         </div>
       </section>

@@ -1,5 +1,6 @@
 "use client";
 import { useCommerce } from "@/lib/demo-store";
+import { money } from "@/data/pricing";
 export function MediaImage({
   src,
   alt = "",
@@ -65,5 +66,28 @@ export function Quantity({
         +
       </button>
     </div>
+  );
+}
+
+export function WorkspacePrice({
+  original,
+  current,
+}: {
+  original: number;
+  current: number;
+}) {
+  return (
+    <span className="workspace-price">
+      {original !== current && (
+        <del>
+          <span className="sr-only">Original price </span>
+          {money(original)}
+        </del>
+      )}
+      <strong>
+        <span className="sr-only">Current price </span>
+        {money(current)}
+      </strong>
+    </span>
   );
 }

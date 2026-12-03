@@ -2,23 +2,27 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useCommerce } from "@/lib/demo-store";
-import { label, unitPrice, type Order } from "@/lib/commerce";
+import { label, productPricing, type Order } from "@/lib/commerce";
 import { slugify, type StoreCategory, type StoreProduct } from "@/data/store";
 import { money } from "@/data/pricing";
-import { MediaImage } from "./Shared";
+import { MediaImage, WorkspacePrice } from "./Shared";
+import { ProductTile } from "./ProductTile";
 import { Photos, ProductEditor } from "./ProductEditor";
 import { Overlay } from "./Overlay";
 import { OwnerPassword } from "./OwnerGate";
 import { OwnerAccount } from "./OwnerAccount";
 import { Discounts, ProductDiscount } from "./Offers";
 import { ProductInventory } from "./ProductInventory";
+import { OrderPayment, paymentLabel, amountRefunded } from "./OrderPayment";
+import { ShippingSettings } from "./ShippingSettings";
+import { defaultShipping } from "@/lib/shipping";
 const navigation = [
   ["Dashboard", "◫"],
   ["Products", "◇"],
   ["Categories", "▦"],
-  ["Inventory", "▤"],
   ["Discounts", "%"],
   ["Orders", "▣"],
+  ["Shipping", "↗"],
   ["Settings", "⚙"],
 ];
 export function Admin() {
@@ -79,7 +83,14 @@ export function Admin() {
               {name}
               {name === "Orders" && (
                 <small>
-                  {data.orders.filter((o) => o.status === "Processing").length}
+                  {
+                    data.orders.filter(
+                      (o) =>
+                        o.status === "Processing" &&
+                        o.paymentStatus !== "pending" &&
+                        o.paymentStatus !== "refunded",
+                    ).length
+                  }
                 </small>
               )}
             </button>
@@ -151,10 +162,9 @@ export function Admin() {
                         Dashboard:
                           "A thoughtful overview of your everyday business.",
                         Categories: "Create collections that tell your story.",
-                        Inventory:
-                          "The right stock, down to the very last variation.",
                         Discounts: "Little offers. Lovely possibilities.",
                         Orders: "From the first click to their doorstep.",
+                        Shipping: "Packing profiles, UK postage and delivery quotes.",
                         Settings: "The details that make this store yours.",
                       } as Record<string, string>
                     )[tab]
@@ -200,15 +210,11 @@ export function Admin() {
             />
           )}
           {tab === "Categories" && <Categories />}
-          {tab === "Inventory" && (
-            <Inventory
-              onEdit={setEditor}
-              onDiscount={setDiscountTarget}
-              onInventory={setInventoryTarget}
-            />
+          {tab === "Discounts" && (
+            <Discounts onEditIndividual={setDiscountTarget} />
           )}
-          {tab === "Discounts" && <Discounts />}
           {tab === "Orders" && <Orders />}
+          {tab === "Shipping" && <ShippingSettings />}
           {tab === "Settings" && <Settings />}
         </div>
         <footer className="admin-bottom">
@@ -224,9 +230,13 @@ function Dashboard() {
   const [days, setDays] = useState(30);
   const cutoff = Date.now() - days * 86400000;
   const orders = data.orders.filter(
-    (o) => Date.parse(o.created) >= cutoff && o.status !== "Cancelled",
+    (o) =>
+      Date.parse(o.created) >= cutoff &&
+      o.status !== "Cancelled" &&
+      o.paymentStatus !== "pending" &&
+      o.paymentStatus !== "refunded",
   );
-  const revenue = orders.reduce((n, o) => n + o.total, 0),
+  const revenue = orders.reduce((n, o) => n + o.total - amountRefunded(o), 0),
     units = orders.reduce(
       (n, o) => n + o.lines.reduce((m, l) => m + l.quantity, 0),
       0,
@@ -266,7 +276,7 @@ function Dashboard() {
           Date.parse(o.created) >= start &&
           Date.parse(o.created) < start + (days / 7) * 86400000,
       )
-      .reduce((n, o) => n + o.total, 0);
+      .reduce((n, o) => n + o.total - amountRefunded(o), 0);
   });
   const peak = Math.max(...buckets, 1);
   return (
@@ -576,149 +586,143 @@ function Products({
       </div>
       <ul className="admin-product-grid" ref={grid}>
         {products.map((p) => {
-          const variations = p.combinations ?? [];
-          const stock = variations.reduce(
-            (total, variation) => total + variation.stock,
-            0,
-          );
-          const price = unitPrice(p, data.discounts);
+          const pricing = productPricing(p, data.discounts);
           const categoryName = data.catalogue.categories.find(
             (c) => c.id === p.category,
           )?.name;
           return (
-            <li key={p.slug} className="admin-product-tile">
-              <button
-                type="button"
-                className="admin-product-preview"
-                aria-label={`Edit ${p.name}`}
-                onClick={() => onEdit(p)}
-              >
-                <MediaImage
-                  src={p.image || "/images/marvdeluxe-monogram.webp"}
-                  loading="lazy"
-                />
-              </button>
-              <details
-                className="admin-product-actions"
-                name="product-actions"
-                onBlur={(event) => {
-                  if (
-                    event.relatedTarget &&
-                    !event.currentTarget.contains(event.relatedTarget)
-                  )
-                    event.currentTarget.open = false;
-                }}
-                onKeyDown={(event) => {
-                  const actions = event.currentTarget;
-                  if (event.key !== "Escape" || !actions.open) return;
-                  event.preventDefault();
-                  actions.querySelector("summary")?.focus();
-                  actions.open = false;
-                }}
-              >
-                <summary aria-label={`Actions for ${p.name}`}>⋯</summary>
-                <div
-                  className="admin-product-action-list"
-                  onClick={(event) => {
-                    if (!(event.target instanceof HTMLButtonElement)) return;
-                    const actions = event.currentTarget.closest("details");
-                    actions?.querySelector("summary")?.focus();
-                    if (actions) actions.open = false;
+            <ProductTile
+              key={p.slug}
+              product={p}
+              category={categoryName}
+              openLabel={`Edit ${p.name}`}
+              onOpen={() => onEdit(p)}
+              actions={
+                <details
+                  className="admin-product-actions"
+                  name="product-actions"
+                  onBlur={(event) => {
+                    if (
+                      event.relatedTarget &&
+                      !event.currentTarget.contains(event.relatedTarget)
+                    )
+                      event.currentTarget.open = false;
+                  }}
+                  onKeyDown={(event) => {
+                    const actions = event.currentTarget;
+                    if (event.key !== "Escape" || !actions.open) return;
+                    event.preventDefault();
+                    actions.querySelector("summary")?.focus();
+                    actions.open = false;
                   }}
                 >
-                  <button
-                    className="danger"
-                    onClick={async () => {
-                      if (
-                        !confirm(
-                          "Delete this product and its unused Cloudinary images?",
+                  <summary aria-label={`Actions for ${p.name}`}>⋯</summary>
+                  <div
+                    className="admin-product-action-list"
+                    onClick={(event) => {
+                      if (!(event.target instanceof HTMLButtonElement)) return;
+                      const actions = event.currentTarget.closest("details");
+                      actions?.querySelector("summary")?.focus();
+                      if (actions) actions.open = false;
+                    }}
+                  >
+                    <button
+                      className="danger"
+                      onClick={async () => {
+                        if (
+                          !confirm(
+                            "Delete this product and its unused Cloudinary images?",
+                          )
                         )
-                      )
-                        return;
-                      await commit({
-                        ...data,
-                        catalogue: {
-                          ...data.catalogue,
-                          products: data.catalogue.products.filter(
-                            (x) => x.slug !== p.slug,
-                          ),
-                        },
-                        discounts: data.discounts
-                          .map((d) => ({
-                            ...d,
-                            products: d.products.filter((id) => id !== p.slug),
-                          }))
-                          .filter(
-                            (d) =>
-                              d.target !== "products" || d.products.length > 0,
-                          ),
-                      });
-                    }}
-                  >
-                    Delete
-                  </button>
-                  <button onClick={() => onDiscount(p)}>Discount</button>
-                  {!p.concept && (
-                    <button onClick={() => onInventory(p)}>Inventory</button>
+                          return;
+                        await commit({
+                          ...data,
+                          catalogue: {
+                            ...data.catalogue,
+                            products: data.catalogue.products.filter(
+                              (x) => x.slug !== p.slug,
+                            ),
+                          },
+                          discounts: data.discounts
+                            .map((d) => ({
+                              ...d,
+                              products: d.products.filter(
+                                (id) => id !== p.slug,
+                              ),
+                            }))
+                            .filter(
+                              (d) =>
+                                d.target !== "products" ||
+                                d.products.length > 0,
+                            ),
+                        });
+                      }}
+                    >
+                      Delete
+                    </button>
+                    <button onClick={() => onDiscount(p)}>Discount</button>
+                    {!p.concept && (
+                      <button onClick={() => onInventory(p)}>Inventory</button>
+                    )}
+                    <button onClick={() => onEdit(p)}>Edit</button>
+                    <button
+                      onClick={() => {
+                        const clone = structuredClone(p);
+                        clone.slug = "";
+                        clone.name = `${p.name} (copy)`;
+                        clone.published = false;
+                        clone.combinations = clone.combinations?.map((v) => ({
+                          ...v,
+                          id: crypto.randomUUID(),
+                          sku: `${v.sku}-COPY-${crypto.randomUUID().slice(0, 4)}`,
+                        }));
+                        onEdit(clone);
+                      }}
+                    >
+                      Duplicate
+                    </button>
+                    <button
+                      onClick={() =>
+                        commit({
+                          ...data,
+                          catalogue: {
+                            ...data.catalogue,
+                            products: data.catalogue.products.map((x) =>
+                              x.slug === p.slug
+                                ? { ...x, archived: !x.archived }
+                                : x,
+                            ),
+                          },
+                        })
+                      }
+                    >
+                      {p.archived ? "Restore" : "Archive"}
+                    </button>
+                  </div>
+                </details>
+              }
+              footer={
+                <div className="admin-product-pricing">
+                  <div className="admin-product-state">
+                    <span
+                      className={`admin-badge ${p.archived ? "" : p.published ? "success" : "warning"}`}
+                    >
+                      {p.archived
+                        ? "Archived"
+                        : p.published
+                          ? "Published"
+                          : "Draft"}
+                    </span>
+                    <WorkspacePrice {...pricing} />
+                  </div>
+                  {pricing.discountLabel && (
+                    <span className="admin-badge discount-source">
+                      {pricing.discountLabel}
+                    </span>
                   )}
-                  <button onClick={() => onEdit(p)}>Edit</button>
-                  <button
-                    onClick={() => {
-                      const clone = structuredClone(p);
-                      clone.slug = "";
-                      clone.name = `${p.name} (copy)`;
-                      clone.published = false;
-                      clone.combinations = clone.combinations?.map((v) => ({
-                        ...v,
-                        id: crypto.randomUUID(),
-                        sku: `${v.sku}-COPY-${crypto.randomUUID().slice(0, 4)}`,
-                      }));
-                      onEdit(clone);
-                    }}
-                  >
-                    Duplicate
-                  </button>
-                  <button
-                    onClick={() =>
-                      commit({
-                        ...data,
-                        catalogue: {
-                          ...data.catalogue,
-                          products: data.catalogue.products.map((x) =>
-                            x.slug === p.slug
-                              ? { ...x, archived: !x.archived }
-                              : x,
-                          ),
-                        },
-                      })
-                    }
-                  >
-                    {p.archived ? "Restore" : "Archive"}
-                  </button>
                 </div>
-              </details>
-              <div className="admin-product-details">
-                <strong>{p.name}</strong>
-                <small>{categoryName}</small>
-                <small>
-                  {variations.length}{" "}
-                  {variations.length === 1 ? "variation" : "variations"}
-                  {p.concept ? " · Editorial concept" : ` · ${stock} in stock`}
-                </small>
-                <div className="admin-product-state">
-                  <span
-                    className={`admin-badge ${p.archived ? "" : p.published ? "success" : "warning"}`}
-                  >
-                    {p.archived
-                      ? "Archived"
-                      : p.published
-                        ? "Published"
-                        : "Draft"}
-                  </span>
-                  <span>{money(price)}</span>
-                </div>
-              </div>
-            </li>
+              }
+            />
           );
         })}
       </ul>
@@ -993,138 +997,6 @@ function Categories() {
     </>
   );
 }
-function Inventory({
-  onEdit,
-  onDiscount,
-  onInventory,
-}: {
-  onEdit: (p: StoreProduct) => void;
-  onDiscount: (p: StoreProduct) => void;
-  onInventory: (p: StoreProduct) => void;
-}) {
-  const data = useCommerce((s) => s.data);
-  const [query, setQuery] = useState(""),
-    [status, setStatus] = useState(""),
-    [category, setCategory] = useState("");
-  const rows = data.catalogue.products
-    .filter(
-      (p) =>
-        !p.concept && !p.archived && (!category || p.category === category),
-    )
-    .flatMap((p) => (p.combinations ?? []).map((v) => ({ p, v })))
-    .filter(
-      ({ p, v }) =>
-        `${p.name} ${label(v)} ${v.sku}`
-          .toLowerCase()
-          .includes(query.toLowerCase()) &&
-        (!status ||
-          (status === "out"
-            ? v.stock === 0
-            : v.stock > 0 && v.stock <= data.settings.lowStock)),
-    );
-  return (
-    <section className="admin-card">
-      <div className="admin-section-head">
-        <h2>Stock by variation</h2>
-        <span className="admin-badge">Inventory</span>
-      </div>
-      <div className="admin-filters">
-        <select
-          aria-label="Inventory category"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="">All categories</option>
-          {data.catalogue.categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <input
-          aria-label="Search inventory"
-          placeholder="Search product, combination, or SKU…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <select
-          aria-label="Stock status"
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="">All stock</option>
-          <option value="low">Low stock</option>
-          <option value="out">Out of stock</option>
-        </select>
-      </div>
-      <div className="admin-table-wrap">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Product / variation</th>
-              <th>SKU</th>
-              <th>Status</th>
-              <th>Available units</th>
-              <th>Manage</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ p, v }) => (
-              <tr key={`${p.slug}:${v.id}`}>
-                <td>
-                  <strong>{p.name}</strong>
-                  <small className="block-muted">{label(v)}</small>
-                </td>
-                <td>{v.sku}</td>
-                <td>
-                  <span
-                    className={`admin-badge ${v.stock === 0 ? "danger-badge" : v.stock <= data.settings.lowStock ? "warning" : "success"}`}
-                  >
-                    {!v.enabled
-                      ? "Disabled"
-                      : v.stock === 0
-                        ? "Out of stock"
-                        : v.stock <= data.settings.lowStock
-                          ? "Low stock"
-                          : "In stock"}
-                  </span>
-                </td>
-                <td>{v.stock}</td>
-                <td>
-                  <div className="row-actions">
-                    <button
-                      className="text-link"
-                      onClick={() => onInventory(p)}
-                    >
-                      Manage stock
-                    </button>
-                    <button className="text-link" onClick={() => onEdit(p)}>
-                      Edit product
-                    </button>
-                    <button className="text-link" onClick={() => onDiscount(p)}>
-                      Discount
-                    </button>
-                    <a
-                      className="text-link"
-                      href={`/products/${p.slug}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      View
-                    </a>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {!rows.length && (
-        <p className="admin-empty">No inventory matches your filters.</p>
-      )}
-    </section>
-  );
-}
 function OrderTable({
   orders,
   onSelect,
@@ -1141,6 +1013,7 @@ function OrderTable({
             <th>Customer</th>
             <th>Date</th>
             <th>Status</th>
+            <th>Payment</th>
             <th>Total</th>
           </tr>
         </thead>
@@ -1159,7 +1032,7 @@ function OrderTable({
                   {o.sample ? "Sample order" : "Store order"}
                 </small>
               </td>
-              <td>{o.customer.name}</td>
+              <td>{o.customer.name || "—"}</td>
               <td>{new Date(o.created).toLocaleDateString("en-GB")}</td>
               <td>
                 <span
@@ -1168,6 +1041,7 @@ function OrderTable({
                   {o.status}
                 </span>
               </td>
+              <td>{paymentLabel(o)}</td>
               <td>
                 <strong>{money(o.total)}</strong>
               </td>
@@ -1221,8 +1095,12 @@ function Orders() {
               <div>
                 <h2>{o.id}</h2>
                 <p className="admin-hint">
-                  {o.sample ? "Illustrative sample order" : "Store order"} ·
-                  Payment not collected online
+                  {o.sample
+                    ? "Illustrative sample order"
+                    : o.paymentLive === false
+                      ? "Stripe test order"
+                      : "Store order"}{" "}
+                  · {paymentLabel(o)}
                 </p>
               </div>
               <button
@@ -1236,23 +1114,29 @@ function Orders() {
             <div className="field-grid">
               <div>
                 <h3>Delivery details</h3>
-                <p>
-                  {o.customer.name}
-                  <br />
-                  {o.customer.email}
-                  <br />
-                  {o.customer.address}
-                  <br />
-                  {o.customer.city}, {o.customer.postcode}
-                  <br />
-                  {o.customer.country}
-                </p>
+                {o.customer.name ? (
+                  <p>
+                    {o.customer.name}
+                    <br />
+                    {o.customer.email}
+                    <br />
+                    {o.customer.address}
+                    <br />
+                    {o.customer.city}, {o.customer.postcode}
+                    <br />
+                    {o.customer.country}
+                  </p>
+                ) : (
+                  <p>Delivery details appear after payment.</p>
+                )}
               </div>
               <label>
                 Order status
                 <select
                   value={o.status}
-                  disabled={o.status === "Cancelled"}
+                  disabled={
+                    o.status === "Cancelled" || o.paymentStatus === "pending"
+                  }
                   onChange={(e) => {
                     const status = e.target.value as Order["status"];
                     if (
@@ -1265,11 +1149,30 @@ function Orders() {
                     orderStatus(o.id, status);
                   }}
                 >
-                  {["Processing", "Shipped", "Delivered", "Cancelled"].map(
-                    (s) => (
-                      <option key={s}>{s}</option>
-                    ),
-                  )}
+                  {["Processing", "Shipped", "Delivered", "Cancelled"]
+                    .filter((status) => {
+                      if (status === o.status || o.paymentLive == null)
+                        return true;
+                      if (status === "Cancelled")
+                        return (
+                          o.status === "Processing" &&
+                          o.paymentStatus === "refunded"
+                        );
+                      if (status === "Shipped")
+                        return (
+                          o.status === "Processing" &&
+                          o.paymentStatus === "paid"
+                        );
+                      return (
+                        status === "Delivered" &&
+                        (o.status === "Shipped" ||
+                          (o.status === "Processing" &&
+                            o.paymentStatus === "paid"))
+                      );
+                    })
+                    .map((status) => (
+                      <option key={status}>{status}</option>
+                    ))}
                 </select>
                 {o.status === "Cancelled" && (
                   <small>Cancelled orders cannot be reopened.</small>
@@ -1298,7 +1201,9 @@ function Orders() {
                 <strong>{money(o.subtotal)}</strong>
               </p>
               <p>
-                <span>Delivery</span>
+                <span>{o.deliveryParcels?.length
+                  ? `Tracked 48 · ${o.deliveryParcels.length} parcels`
+                  : o.deliveryService ? `Tracked 48 · ${defaultShipping.bands.find(band => band.id === o.deliveryService)?.name ?? "Delivery"}` : "Delivery"}</span>
                 <strong>{money(o.delivery)}</strong>
               </p>
               <p className="cart-total">
@@ -1306,6 +1211,25 @@ function Orders() {
                 <strong>{money(o.total)}</strong>
               </p>
             </div>
+            {o.deliveryParcels?.length ? (
+              <section>
+                <h3>Suggested packing</h3>
+                <ol>
+                  {o.deliveryParcels.map((parcel, index) => (
+                    <li key={index}>
+                      <strong>{defaultShipping.bands.find(band => band.id === parcel.band)?.name ?? parcel.band}</strong>
+                      <ul>
+                        {parcel.items.map(item => {
+                          const line = o.lines.find(line => line.productId === item.productId && line.variantId === item.variantId);
+                          return <li key={`${item.productId}:${item.variantId}`}>{item.quantity} × {line?.name ?? item.productId}{line?.attributes ? ` · ${line.attributes}` : ""}</li>;
+                        })}
+                      </ul>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
+            <OrderPayment key={o.id} order={o} />
           </section>
         </Overlay>
       )}
@@ -1327,7 +1251,7 @@ function Settings() {
         className="admin-card"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (await commit({ ...data, settings: draft }))
+          if (await commit({ ...data, settings: { ...draft, shipping: data.settings.shipping } }))
             setMessage("Store settings saved.");
         }}
       >

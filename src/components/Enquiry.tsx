@@ -6,7 +6,6 @@ import { money } from "@/data/pricing";
 import Link from "next/link";
 import { itemHref } from "@/data/store";
 import { Price } from "./store/Price";
-import { Arrow } from "./Icons";
 export function Enquiry({
   initialProduct = "",
   initialVariation = "",
@@ -133,7 +132,7 @@ export function Enquiry({
             </>
           )}
           <Link className="text-link" href={itemHref(selected)}>
-            View this piece ↗
+            View this piece
           </Link>
         </div>
       )}
@@ -153,7 +152,7 @@ export function Enquiry({
         />
       </div>
       <button className="button dark" onClick={copy}>
-        Copy my enquiry <Arrow diagonal />
+        Copy my enquiry
       </button>
       <p className="form-help">
         Prepare your message here. Nothing is sent or stored by this website.

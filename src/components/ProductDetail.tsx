@@ -5,6 +5,7 @@ import type { Product } from "@/data/catalogue";
 import { findItem, categoryHref, type StoreProduct } from "@/data/store";
 import { useStore } from "./store/StoreProvider";
 import { useCommerce } from "@/lib/demo-store";
+import { productBackdrop } from "@/lib/product-backdrop";
 import { Price } from "./store/Price";
 import { ProductCard } from "./ProductCard";
 import { MediaImage, Quantity } from "./commerce/Shared";
@@ -48,6 +49,7 @@ export function ProductDetail({
   const gallery = photos.includes(p.image)
     ? [p.image, ...photos.filter((photo) => photo !== p.image)]
     : photos;
+  const mainImage = gallery[active] ?? gallery[0];
   const c = store.categories.find((c) => c.id === p.category);
   const quantity =
     data.cart.find((l) => l.productId === p.slug && l.variantId === variant?.id)
@@ -74,12 +76,13 @@ export function ProductDetail({
         <div className="product-gallery">
           <button
             className={`gallery-main commerce-gallery ${zoom ? "is-zoomed" : ""}`}
+            style={productBackdrop(p, mainImage)}
             aria-label="Toggle photograph zoom"
             aria-pressed={zoom}
             onClick={() => setZoom(!zoom)}
           >
             <MediaImage
-              src={gallery[active] ?? gallery[0]}
+              src={mainImage}
               alt={`${p.name} — ${variant ? Object.values(variant.values).join(" / ") : ""}`}
             />
             <span className="zoom-hint">
@@ -94,6 +97,7 @@ export function ProductDetail({
               {gallery.map((src, i) => (
                 <button
                   key={`${src}-${i}`}
+                  style={productBackdrop(p, src)}
                   aria-label={`View photograph ${i + 1}`}
                   aria-pressed={active === i}
                   onClick={() => {
@@ -106,11 +110,11 @@ export function ProductDetail({
               ))}
             </div>
           )}
-          <p className="gallery-note">
-            {p.concept
-              ? "Concept editorial · Not available to purchase."
-              : "Original product photography · "}
-          </p>
+          {p.concept && (
+            <p className="gallery-note">
+              Concept editorial · Not available to purchase.
+            </p>
+          )}
         </div>
         <div className="detail-copy">
           <div className="breadcrumbs">

@@ -1,4 +1,5 @@
 "use client";
+import { defaultShipping } from "@/lib/shipping";
 import { useState, useEffect, useRef } from "react";
 import type { StoreProduct } from "@/data/store";
 import { slugify } from "@/data/store";
@@ -160,6 +161,9 @@ export function ProductEditor({
   const saving = useCommerce((s) => s.saving);
   const uploading = useCommerce((s) => s.uploading > 0);
   const categories = useCommerce((s) => s.data.catalogue.categories);
+  const shipping = useCommerce((s) => s.data.settings.shipping) ?? defaultShipping;
+  const [originalProfile] = useState(() => shipping.products[initial.slug] ?? "");
+  const [packingProfile, setPackingProfile] = useState(originalProfile);
   const [original] = useState(() => loadProductPhotos(initial));
   const [product, setProduct] = useState(original);
   const [basePrice, setBasePrice] = useState(String(initial.price / 100));
@@ -169,7 +173,7 @@ export function ProductEditor({
   const [message, setMessage] = useState("");
   const busy = saving || uploading;
   const dirty =
-    product !== original || basePrice !== String(initial.price / 100);
+    product !== original || basePrice !== String(initial.price / 100) || packingProfile !== originalProfile;
   const groups = variantGroups(product);
   const group = groups.find((item) => item.name === selected) ?? groups[0];
   const colour = colourAttribute(product);
@@ -344,9 +348,19 @@ export function ProductEditor({
           item.slug === initial.slug ? value : item,
         )
       : [...data.catalogue.products, value];
+    const policy = data.settings.shipping ?? defaultShipping;
+    const assignments = { ...policy.products };
+    const variants = { ...policy.variants };
+    if (packingProfile) assignments[slug] = packingProfile;
+    else delete assignments[slug];
+    if (!initial.slug) delete variants[slug];
     if (
       await commit(
-        { ...data, catalogue: { ...data.catalogue, products } },
+        {
+          ...data,
+          catalogue: { ...data.catalogue, products },
+          settings: { ...data.settings, shipping: { ...policy, products: assignments, variants } },
+        },
         revision.current,
       )
     )
@@ -454,6 +468,13 @@ export function ProductEditor({
                       {category.archived ? " (archived)" : ""}
                     </option>
                   ))}
+                </select>
+              </label>
+              <label>
+                Packing profile
+                <select value={packingProfile} onChange={event => setPackingProfile(event.target.value)}>
+                  <option value="">Request a quote</option>
+                  {shipping.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
                 </select>
               </label>
               <label>
