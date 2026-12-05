@@ -9,6 +9,8 @@ import { StoreProvider } from "@/components/store/StoreProvider";
 import { CartDrawer } from "@/components/commerce/CartDrawer";
 import "@/components/commerce/commerce.css";
 import { ScrollReveals } from "@/components/ScrollReveals";
+import { Pixels } from "@/components/analytics/Pixels";
+import { CookieBanner } from "@/components/analytics/CookieBanner";
 export const metadata: Metadata = {
   title: {
     default: "MarvDeluxe — A little more bliss, every day.",
@@ -38,6 +40,10 @@ export default function RootLayout({
           <ScrollReveals />
           <CartDrawer />
         </StoreProvider>
+        <Suspense fallback={null}>
+          <Pixels />
+        </Suspense>
+        <CookieBanner />
       </body>
     </html>
   );
