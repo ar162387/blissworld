@@ -53,6 +53,13 @@ export function Footer() {
             <Link href="/terms">Terms &amp; conditions</Link>
             <Link href="/privacy">Privacy information</Link>
             <Link href="/privacy#cookies">Cookies</Link>
+            <button
+              type="button"
+              className="footer-cookie-settings"
+              onClick={() => window.dispatchEvent(new Event("md-open-cookies"))}
+            >
+              Cookie settings
+            </button>
           </div>
         </div>
       </div>
