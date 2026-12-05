@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Product } from "@/data/catalogue";
 import { findItem, categoryHref, type StoreProduct } from "@/data/store";
@@ -9,6 +9,8 @@ import { productBackdrop } from "@/lib/product-backdrop";
 import { Price } from "./store/Price";
 import { ProductCard } from "./ProductCard";
 import { MediaImage, Quantity } from "./commerce/Shared";
+import { unitPrice } from "@/lib/commerce";
+import { track } from "@/lib/track";
 export function ProductDetail({
   product,
 }: {
@@ -23,6 +25,22 @@ export function ProductDetail({
   const [selected, setSelected] = useState(""),
     [active, setActive] = useState(0),
     [zoom, setZoom] = useState(false);
+  const viewedSlug = p && p.published && !p.concept ? p.slug : "";
+  useEffect(() => {
+    if (!viewedSlug || !p) return;
+    track("ViewContent", {
+      items: [
+        {
+          id: p.slug,
+          name: p.name,
+          price: unitPrice(p, data.discounts) / 100,
+          category: p.category,
+        },
+      ],
+    });
+    // Fire once per product page, not on every colour change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewedSlug]);
   if (!p || !p.published)
     return (
       <section className="empty-state">
@@ -215,6 +233,18 @@ export function ProductDetail({
                   disabled={!available}
                   onClick={() => {
                     setQuantity(p.slug, variant.id, 1);
+                    track("AddToCart", {
+                      items: [
+                        {
+                          id: p.slug,
+                          name: p.name,
+                          price: unitPrice(p, data.discounts) / 100,
+                          quantity: 1,
+                          category: p.category,
+                          variant: variant.sku,
+                        },
+                      ],
+                    });
                     openCart(true);
                   }}
                 >
