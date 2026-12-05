@@ -13,6 +13,7 @@ import {
 } from "@/lib/checkout-attempt";
 import type { CartLine, totals } from "@/lib/commerce";
 import { money } from "@/data/pricing";
+import { track } from "@/lib/track";
 
 export function StripeCheckout({
   cart,
@@ -60,6 +61,18 @@ export function StripeCheckout({
     };
     saveCheckoutAttempt(next);
     setAttempt(next);
+    if (!attempt)
+      track("InitiateCheckout", {
+        items: quote.lines.map((l) => ({
+          id: l.productId,
+          name: l.name,
+          price: l.price / 100,
+          quantity: l.quantity,
+          category: l.categoryId,
+          variant: l.sku,
+        })),
+        value: quote.total / 100,
+      });
     try {
       const result = await api("/api/orders", {
         method: "POST",

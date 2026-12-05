@@ -6,6 +6,7 @@ import { api } from "@/lib/remote";
 import { useCommerce } from "@/lib/demo-store";
 import { checkoutAttempt, saveCheckoutAttempt } from "@/lib/checkout-attempt";
 import { money } from "@/data/pricing";
+import { trackPurchaseOnce } from "@/lib/track";
 
 type Receipt = {
   id: string;
@@ -33,6 +34,25 @@ export function PaymentConfirmation({ session }: { session: string }) {
         setReceipt(result);
         if (result.status === "pending" && remaining > 0)
           timer = setTimeout(() => void check(remaining - 1), 3000);
+        if (result.status === "paid") {
+          const saved = checkoutAttempt();
+          const lines =
+            saved?.requestId === result.attempt
+              ? (saved.summary?.lines ?? [])
+              : [];
+          trackPurchaseOnce({
+            orderId: result.id,
+            value: result.total / 100,
+            items: lines.map((l) => ({
+              id: l.productId,
+              name: l.name,
+              price: l.price / 100,
+              quantity: l.quantity,
+              category: l.categoryId,
+              variant: l.sku,
+            })),
+          });
+        }
         if (result.status === "paid" || result.status === "refunded") {
           await useCommerce.getState().hydrate();
           if (!controller.signal.aborted)
