@@ -3228,3 +3228,17 @@ body {
   outline: 2px solid currentColor;
   outline-offset: -3px;
 }
+.footer-links .footer-cookie-settings {
+  font: inherit;
+  font-size: 1rem;
+  color: #d8d0c1;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.footer-links .footer-cookie-settings:hover {
+  color: #fff;
+}
