@@ -66,6 +66,14 @@ export default function PrivacyPage() {
           </a>
           .
         </p>
+        <p>
+          With your permission only, we use marketing cookies from Meta
+          (Facebook and Instagram), TikTok and Google. They tell us which of our
+          adverts led to visits and purchases, and help those platforms show our
+          adverts to people likely to be interested. They load only after you
+          choose “Accept all” in our cookie banner. You can change your choice
+          at any time using “Cookie settings” at the bottom of every page.
+        </p>
       </section>
       <section>
         <h2>Your rights and how to contact us</h2>
