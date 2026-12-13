@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useCommerce } from "@/lib/demo-store";
 import { totals, type Address } from "@/lib/commerce";
+import { storefrontMotto } from "@/lib/brand";
 import { checkoutAttempt, type CheckoutAttempt } from "@/lib/checkout-attempt";
 import { money } from "@/data/pricing";
 import { MediaImage } from "./Shared";
@@ -39,7 +40,7 @@ export function Checkout() {
   if (confirmation)
     return (
       <section className="checkout-confirmation">
-        <p className="eyebrow">A LITTLE MORE BLISS</p>
+        <p className="eyebrow">{storefrontMotto}</p>
         <span className="confirmation-mark">✓</span>
         <h1>
           {orderRequests ? "Order request received." : "Your demo order is in."}

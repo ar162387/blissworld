@@ -1,6 +1,7 @@
 import { initialStore, type StoreState, type StoreProduct } from "@/data/store";
 import { quoteDelivery, type DeliveryParcel, type ShippingPolicy } from "./shipping";
 import { internationalBands, type InternationalRates } from "./international-shipping";
+import { storefrontMotto } from "./brand";
 export type Combination = NonNullable<StoreProduct["combinations"]>[number];
 export type Attribute = NonNullable<StoreProduct["attributes"]>[number];
 export type Discount = {
@@ -79,7 +80,7 @@ export type DemoData = {
 };
 export const defaultSettings: Settings = {
   name: "MarvDeluxe",
-  description: "A little more bliss, every day.",
+  description: storefrontMotto,
   lowStock: 5,
   delivery: 495,
   freeDelivery: 10000,

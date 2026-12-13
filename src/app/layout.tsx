@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { storefrontMotto } from "@/lib/brand";
 import { Suspense } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -13,7 +14,7 @@ import { Pixels } from "@/components/analytics/Pixels";
 import { CookieBanner } from "@/components/analytics/CookieBanner";
 export const metadata: Metadata = {
   title: {
-    default: "MarvDeluxe — A little more bliss, every day.",
+    default: `MarvDeluxe — ${storefrontMotto}`,
     template: "%s | MarvDeluxe",
   },
   description:
