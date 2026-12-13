@@ -4,6 +4,7 @@ import { useCommerce } from "@/lib/demo-store";
 import { usePathname } from "next/navigation";
 import { useStore } from "./store/StoreProvider";
 import { storeSupport } from "@/lib/support";
+import { currentStoreDescription } from "@/lib/brand";
 import { categoryHref, hasPublishedProducts } from "@/data/store";
 export function Footer() {
   const { store, ready } = useStore();
@@ -69,7 +70,7 @@ export function Footer() {
           © {new Date().getFullYear()} {storeSupport.company}
         </span>
         <span>Quality · Style · Everyday living</span>
-        <span>{settings.description}</span>
+        <span>{currentStoreDescription(settings.description)}</span>
       </div>
     </footer>
   );

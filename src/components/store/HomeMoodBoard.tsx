@@ -3,6 +3,7 @@ import { StoreLink as Link } from "@/components/StoreLink";
 import Image from "next/image";
 import { useStore } from "./StoreProvider";
 import { categoryHref } from "@/data/store";
+import { storefrontMotto } from "@/lib/brand";
 import "../Shopping.css";
 export function HomeMoodBoard() {
   const { store, ready } = useStore();
@@ -34,8 +35,9 @@ export function HomeMoodBoard() {
         <div>
           <p className="eyebrow">EXPLORE YOUR EVERYDAY WORLD</p>
           <h1 id="home-shop-title">
-            Find your kind of <em>bliss.</em>
+            Walk into the room <em>like you belong there.</em>
           </h1>
+          <p className="home-shop-motto">{storefrontMotto}</p>
         </div>
         <Link href="/catalogue">Shop all pieces</Link>
       </div>

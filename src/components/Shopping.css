@@ -139,6 +139,11 @@
 .home-shop-heading h1 em {
   color: var(--burgundy);
 }
+.home-shop-motto {
+  margin-top: 8px;
+  color: var(--ink);
+  line-height: 1.4;
+}
 .home-shop-heading > a {
   white-space: nowrap;
   font-size: 1rem;
