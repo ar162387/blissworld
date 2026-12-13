@@ -3,7 +3,6 @@ import Image from "next/image";
 import { StoreLink as Link } from "@/components/StoreLink";
 import { useStore } from "./StoreProvider";
 import { itemHref } from "@/data/store";
-import { productBackdrop } from "@/lib/product-backdrop";
 import { Price } from "./Price";
 import { Arrow } from "../Icons";
 import { useState } from "react";
@@ -59,7 +58,6 @@ export function FeaturedSpotlight() {
               key={item.slug}
               href={itemHref(item)}
               className="spotlight-photo"
-              style={productBackdrop(item)}
               tabIndex={index === active ? 0 : -1}
               aria-hidden={index !== active}
               inert={index !== active}
