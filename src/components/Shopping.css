@@ -1,6 +1,6 @@
 /* A direct route to the products, with readable type at every breakpoint. */
 .shopping-header {
-  background: #faf8f3;
+  background: var(--paper);
   border-bottom: 1px solid #d8d0c3;
   position: relative;
   z-index: 20;
@@ -44,7 +44,7 @@
 .shopping-search-category {
   display: flex;
   max-width: 190px;
-  background: #eee9df;
+  background: var(--paper);
   border-right: 1px solid #d9d2c5;
 }
 .shopping-search select {
@@ -165,7 +165,7 @@
   grid-row: span 2;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  background: #e8e3d9;
+  background: var(--paper);
   overflow: hidden;
   border-radius: 4px;
 }
@@ -179,15 +179,6 @@
 .moodboard-grid > .product-card:nth-child(8n + 7) {
   grid-column: span 2;
 }
-.moodboard-grid > .product-card:nth-child(4n + 2) {
-  background: #ece1d9;
-}
-.moodboard-grid > .product-card:nth-child(4n + 3) {
-  background: #e2e6df;
-}
-.moodboard-grid > .product-card:nth-child(4n) {
-  background: #e8e1ed;
-}
 .moodboard-grid .product-image {
   height: auto;
   min-height: 0;
@@ -197,11 +188,10 @@
 .moodboard-grid .product-image > img {
   object-fit: contain;
   padding: 18px;
-  mix-blend-mode: var(--product-photo-blend, multiply);
 }
 .moodboard-grid .product-meta {
   padding: 14px 18px 16px;
-  background: #fbf8f0e8;
+  background: var(--paper);
 }
 .moodboard-grid .product-meta h3 {
   font-family: var(--sans);
@@ -244,7 +234,7 @@
   align-items: start;
 }
 .shop-filters {
-  background: #f0ece4;
+  background: var(--paper);
   border: 1px solid #e1d9cc;
   border-radius: 5px;
   position: sticky;
@@ -408,28 +398,25 @@
   margin: 0 0 26px;
   border-radius: 5px;
   overflow: hidden;
-  background: #fdfbf7;
+  background: var(--paper);
   border: 1px solid #e5ded3;
 }
 .masonry-products .product-image {
   aspect-ratio: 1;
-  background: #e8e3d9;
+  background: var(--paper);
 }
 .masonry-products > .product-card:nth-child(3n + 1) .product-image {
   aspect-ratio: 0.76;
 }
 .masonry-products > .product-card:nth-child(3n + 2) .product-image {
   aspect-ratio: 1.15;
-  background: #e8e1ed;
 }
 .masonry-products > .product-card:nth-child(3n) .product-image {
   aspect-ratio: 0.86;
-  background: #e2e6df;
 }
 .masonry-products .product-image > img {
   object-fit: contain;
   padding: 18px;
-  mix-blend-mode: var(--product-photo-blend, multiply);
 }
 .masonry-products .product-meta {
   padding: 16px;

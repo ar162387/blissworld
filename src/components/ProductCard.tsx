@@ -5,7 +5,6 @@ import type { Product } from "@/data/catalogue";
 import { findItem, itemHref, type StoreProduct } from "@/data/store";
 import { useStore } from "./store/StoreProvider";
 import { Price } from "./store/Price";
-import { productBackdrop } from "@/lib/product-backdrop";
 export function ProductCard({ product }: { product: Product | StoreProduct }) {
   const { store } = useStore();
   const p = findItem(store, product.slug);
@@ -24,7 +23,7 @@ export function ProductCard({ product }: { product: Product | StoreProduct }) {
       href={itemHref(p)}
       className={`product-card ${p.concept ? "concept-product" : ""}`}
     >
-      <div className="product-image" style={productBackdrop(p)}>
+      <div className="product-image">
         <Image
           src={p.image}
           alt={`${p.name} in ${p.colour}`}

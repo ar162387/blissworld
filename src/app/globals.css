@@ -1,7 +1,7 @@
 @import "tailwindcss";
 :root {
-  --paper: #f7f4ed;
-  --cream: #eee8dc;
+  --paper: #fff;
+  --cream: #fff;
   --ink: #302b24;
   --muted: #756d61;
   --gold: #aa874a;
@@ -946,7 +946,7 @@ summary:focus-visible {
 }
 
 .collection-handbags .collection-image {
-  background: #ece7de;
+  background: var(--paper);
 }
 
 .collection-handbags .collection-image img {
@@ -1092,21 +1092,21 @@ summary:focus-visible {
 .product-image {
   position: relative;
   aspect-ratio: 1;
-  background: #ede9e2;
+  background: var(--paper);
   overflow: hidden;
 }
 
 .product-image > img {
   object-fit: contain;
   padding: 28px;
-  mix-blend-mode: var(--product-photo-blend, multiply);
+  filter: brightness(1.06);
   transition: transform 0.7s;
 }
 
 .concept-product .product-image > img {
   object-fit: cover;
   padding: 0;
-  mix-blend-mode: normal;
+  filter: none;
 }
 
 .product-card:hover .product-image > img {
@@ -1151,7 +1151,7 @@ summary:focus-visible {
 .world-section {
   padding: 95px 5% 110px;
   text-align: center;
-  background: #eee9de;
+  background: var(--paper);
 }
 
 .world-section > .eyebrow {
@@ -1177,8 +1177,9 @@ summary:focus-visible {
 }
 
 .footer {
-  background: #302c25;
-  color: #eee8dc;
+  background: var(--paper);
+  color: var(--ink);
+  border-top: 1px solid var(--line);
   padding: 70px 5% 0;
 }
 
@@ -1191,7 +1192,7 @@ summary:focus-visible {
 
 .footer-top .eyebrow {
   font-size: 1rem;
-  color: #bca77c;
+  color: var(--muted);
   margin-bottom: 21px;
 }
 
@@ -1202,12 +1203,12 @@ summary:focus-visible {
 }
 
 .footer h2 em {
-  color: #c6b18b;
+  color: var(--burgundy);
 }
 
 .footer .text-link {
   font-size: 1rem;
-  color: #d6c6a7;
+  color: var(--ink);
   margin-top: 28px;
   border-color: #7b6b50;
 }
@@ -1228,18 +1229,18 @@ summary:focus-visible {
 .footer-links p {
   font-size: 1rem;
   letter-spacing: 0.16em;
-  color: #baaa89;
+  color: var(--muted);
   margin-bottom: 10px;
 }
 
 .footer-links a {
   font-size: 1rem;
-  color: #d8d0c1;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 
 .footer-links a:hover {
-  color: #fff;
+  color: var(--burgundy);
 }
 
 .footer-wordmark {
@@ -1247,10 +1248,10 @@ summary:focus-visible {
   font-size: max(1rem, clamp(65px, 12.5vw, 220px));
   line-height: 1.2;
   letter-spacing: -0.05em;
-  border-bottom: 1px solid #eee8dc22;
+  border-bottom: 1px solid var(--line);
   position: relative;
   text-align: center;
-  color: #e4dcca;
+  color: var(--ink);
   padding-bottom: 15px;
 }
 
@@ -1259,7 +1260,7 @@ summary:focus-visible {
   justify-content: space-between;
   gap: 15px;
   font-size: 1rem;
-  color: #b0a590;
+  color: var(--muted);
   letter-spacing: 0.04em;
   padding: 24px 0 28px;
 }
@@ -1267,7 +1268,7 @@ summary:focus-visible {
 .page-intro {
   padding: 85px 5% 70px;
   text-align: center;
-  background: #eee9df;
+  background: var(--paper);
 }
 
 .page-intro > .eyebrow {
@@ -1487,20 +1488,20 @@ summary:focus-visible {
 .gallery-main {
   position: relative;
   aspect-ratio: 0.95;
-  background: #eeeae3;
+  background: var(--paper);
 }
 
 .gallery-main img {
   object-fit: contain;
   padding: 25px;
-  mix-blend-mode: var(--product-photo-blend, multiply);
+  filter: brightness(1.06);
   animation: reveal 0.45s ease both;
 }
 
 .concept-gallery img {
   padding: 0;
   object-fit: contain;
-  mix-blend-mode: normal;
+  filter: none;
 }
 
 .gallery-thumbs {
@@ -1514,7 +1515,7 @@ summary:focus-visible {
   width: 80px;
   height: 80px;
   border: 1px solid var(--line);
-  background: #eeeae3;
+  background: var(--paper);
   padding: 4px;
 }
 
@@ -1525,7 +1526,7 @@ summary:focus-visible {
 .gallery-thumbs img {
   object-fit: contain;
   padding: 5px;
-  mix-blend-mode: multiply;
+  filter: brightness(1.06);
 }
 
 .gallery-note {
@@ -1659,7 +1660,7 @@ dd {
   grid-template-columns: 1fr 1fr;
   gap: 9%;
   align-items: center;
-  background: #eee8dd;
+  background: var(--paper);
 }
 
 .about-hero > .about-brand {
@@ -1733,7 +1734,7 @@ dd {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 15%;
-  background: #f0ebe1;
+  background: var(--paper);
 }
 
 .enquiry-intro > .eyebrow {
@@ -3231,7 +3232,7 @@ body {
 .footer-links .footer-cookie-settings {
   font: inherit;
   font-size: 1rem;
-  color: #d8d0c1;
+  color: var(--ink);
   background: none;
   border: 0;
   padding: 0;
@@ -3240,5 +3241,5 @@ body {
 }
 
 .footer-links .footer-cookie-settings:hover {
-  color: #fff;
+  color: var(--burgundy);
 }

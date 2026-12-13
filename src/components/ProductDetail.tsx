@@ -5,7 +5,6 @@ import type { Product } from "@/data/catalogue";
 import { findItem, categoryHref, type StoreProduct } from "@/data/store";
 import { useStore } from "./store/StoreProvider";
 import { useCommerce } from "@/lib/demo-store";
-import { productBackdrop } from "@/lib/product-backdrop";
 import { Price } from "./store/Price";
 import { ProductCard } from "./ProductCard";
 import { MediaImage, Quantity } from "./commerce/Shared";
@@ -95,7 +94,6 @@ export function ProductDetail({
         <div className="product-gallery">
           <button
             className={`gallery-main commerce-gallery ${zoom ? "is-zoomed" : ""}`}
-            style={productBackdrop(p, mainImage)}
             aria-label="Toggle photograph zoom"
             aria-pressed={zoom}
             onClick={() => setZoom(!zoom)}
@@ -116,7 +114,6 @@ export function ProductDetail({
               {gallery.map((src, i) => (
                 <button
                   key={`${src}-${i}`}
-                  style={productBackdrop(p, src)}
                   aria-label={`View photograph ${i + 1}`}
                   aria-pressed={active === i}
                   onClick={() => {
