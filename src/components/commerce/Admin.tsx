@@ -1124,6 +1124,12 @@ function Orders() {
                     <br />
                     {o.customer.email}
                     <br />
+                    {o.customer.phone && (
+                      <>
+                        Phone for delivery {o.customer.phone}
+                        <br />
+                      </>
+                    )}
                     {o.customer.address}
                     <br />
                     {o.customer.city}, {o.customer.postcode}

@@ -37,7 +37,9 @@ export default function PrivacyPage() {
           payment status, order totals and order references to manage purchases
           and refunds. We use hosting and database providers to run the site and
           store order and support records. Delivery and customs providers
-          receive the information needed to deliver your order.
+          receive the information needed to deliver your order. This may include
+          your delivery phone number so the courier can contact you about your
+          parcel.
         </p>
       </section>
       <section>

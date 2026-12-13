@@ -11,7 +11,7 @@ import {
   uuid,
   validBag,
 } from "@/server/stripe";
-import { totals, type DemoData } from "@/lib/commerce";
+import { isDeliveryPhone, totals, type DemoData } from "@/lib/commerce";
 import { shippingCountry } from "@/lib/international-shipping";
 
 export async function POST(request: Request) {
@@ -115,6 +115,7 @@ export async function POST(request: Request) {
           metadata: { source: stripeSource, checkout_attempt: input.requestId },
         },
         adaptive_pricing: { enabled: false },
+        phone_number_collection: { enabled: true },
         shipping_address_collection: { allowed_countries: [country] },
         line_items: quote.lines.map((line) => ({
           quantity: line.quantity,
@@ -219,6 +220,8 @@ async function placeOrderRequest(request: Request) {
       !Number.isSafeInteger(x.total)
     )
       throw new Error("Check your bag and delivery details.");
+    if (!isDeliveryPhone(x.customer.phone))
+      return json({ error: "Enter a valid phone number for delivery." }, 400);
     const { data } = (await rpc("md_snapshot", { include_private: false })) as {
       data: DemoData;
     };
@@ -234,7 +237,7 @@ async function placeOrderRequest(request: Request) {
       );
     const order = {
       request_id: x.requestId,
-      customer: x.customer,
+      customer: { ...x.customer, phone: x.customer.phone.trim() },
       cart: x.cart,
       expected_total: x.total,
       expected_lines: quote.lines,

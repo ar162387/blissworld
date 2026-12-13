@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useCommerce } from "@/lib/demo-store";
-import { totals, type Address } from "@/lib/commerce";
+import { isDeliveryPhone, totals, type Address } from "@/lib/commerce";
 import { storefrontMotto } from "@/lib/brand";
 import { checkoutAttempt, type CheckoutAttempt } from "@/lib/checkout-attempt";
 import { money } from "@/data/pricing";
@@ -160,6 +160,7 @@ export function Checkout() {
                   [
                     "name",
                     "email",
+                    "phone",
                     "address",
                     "city",
                     "postcode",
@@ -191,6 +192,27 @@ export function Checkout() {
                   maxLength={200}
                 />
               </label>
+              <label>
+                Phone number for delivery
+                <input
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  maxLength={32}
+                  aria-describedby="delivery-phone-help"
+                  onChange={({ currentTarget }) =>
+                    currentTarget.setCustomValidity(
+                      !currentTarget.value || isDeliveryPhone(currentTarget.value)
+                        ? ""
+                        : "Enter a valid phone number for delivery.",
+                    )
+                  }
+                />
+              </label>
+              <small id="delivery-phone-help">
+                We or the courier may call if there’s a problem with delivery.
+              </small>
               <label>
                 Street address
                 <input

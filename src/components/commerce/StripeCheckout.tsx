@@ -152,7 +152,10 @@ export function StripeCheckout({
   return (
     <section className="checkout-form stripe-checkout">
       <h2>Payment & delivery</h2>
-      <p>Enter your delivery and payment details securely on Stripe.</p>
+      <p>
+        Enter your delivery address, phone number and payment details securely
+        on Stripe. We or the courier may call if there’s a problem with delivery.
+      </p>
       {!onlineCheckout && (
         <p role="status">Online payment is temporarily unavailable.</p>
       )}
