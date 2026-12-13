@@ -58,6 +58,7 @@ export function FeaturedSpotlight() {
               key={item.slug}
               href={itemHref(item)}
               className="spotlight-photo"
+              data-product-category={item.category}
               tabIndex={index === active ? 0 : -1}
               aria-hidden={index !== active}
               inert={index !== active}
