@@ -190,8 +190,13 @@ export function Checkout() {
                   autoComplete="email"
                   required
                   maxLength={200}
+                  aria-describedby="tracking-email-help"
                 />
               </label>
+              <small id="tracking-email-help">
+                Use an email address you can access so we can send your parcel
+                tracking link when your order is dispatched.
+              </small>
               <label>
                 Phone number for delivery
                 <input
