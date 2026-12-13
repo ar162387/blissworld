@@ -41,12 +41,20 @@ export type OrderLine = CartLine & {
 export type Address = {
   name: string;
   email: string;
+  phone?: string;
   address: string;
   city: string;
   region?: string;
   postcode: string;
   country: string;
 };
+export function isDeliveryPhone(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 32) return false;
+  if (!/^\+?[0-9\s().-]+$/.test(value.trim())) return false;
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 7 && digits.length <= 15;
+}
+
 export type OrderRefund = {
   id: string;
   amount: number;

@@ -75,11 +75,13 @@ export function validBag(cart: unknown): cart is CartLine[] {
 function deliveryDetails(session: Stripe.Checkout.Session): Address {
   const shipping = session.collected_information?.shipping_details;
   const email = session.customer_details?.email;
+  const phone = session.customer_details?.phone?.trim();
   if (!shipping?.address || !email)
     throw new Error("Stripe delivery details are unavailable.");
   return {
     name: shipping.name,
     email,
+    ...(phone ? { phone } : {}),
     address: [shipping.address.line1, shipping.address.line2]
       .filter(Boolean)
       .join(", "),

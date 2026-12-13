@@ -43,6 +43,7 @@ const {
   reconcile,
   totals,
   cartDetails,
+  isDeliveryPhone,
 } = await import(load("src/lib/commerce.ts"));
 const { useCommerce, validDemo, storefrontCatalogue } = await import(
   load("src/lib/demo-store.ts")
@@ -378,7 +379,7 @@ const dependencies = {
       retrieve: async () => ({ status: "open", url: "https://checkout.stripe.com/existing" }),
     } } }),
   },
-  "@/lib/commerce": { totals },
+  "@/lib/commerce": { isDeliveryPhone, totals },
   "@/lib/international-shipping": { shippingCountry: input => input },
 };
 const routeBytes = ts.transpileModule(fs.readFileSync("src/app/api/orders/route.ts", "utf8"), {
@@ -397,6 +398,7 @@ const postCheckout = (overrides = {}, origin = "https://shop.test") =>
   }));
 assert.equal((await postCheckout()).status, 200);
 assert.equal(checkoutPayloads[0].payload.branding_settings.display_name, "MarvDeluxe");
+assert.deepEqual(checkoutPayloads[0].payload.phone_number_collection, { enabled: true });
 assert.deepEqual(checkoutPayloads[0].payload.shipping_address_collection.allowed_countries, ["GB"]);
 assert.equal(checkoutPayloads[0].payload.shipping_options[0].shipping_rate_data.fixed_amount.amount, 290);
 assert.equal(reservations[0].name, "md_reserve_shipped_checkout");
@@ -488,3 +490,42 @@ previousSession = { payment_status:"pending", stripe_session_id:"cs_test_germany
 assert.equal((await postCheckout({country:"ZA"})).status,409);
 assert.equal((await postCheckout({country:"DE"})).status,200);
 console.log("International rates, UK-only free delivery, and Stripe destination locking passed.");
+
+// A paid checkout keeps its delivery number, and a pre-rollout checkout can still settle.
+const stripeExports = {};
+const settlements = [];
+const stripeBytes = ts.transpileModule(fs.readFileSync("src/server/stripe.ts", "utf8"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+new Function("require", "exports", stripeBytes)(id =>
+  id === "./supabase" ? { rpc: async (name, payload) => settlements.push({ name, payload }) } : {},
+  stripeExports,
+);
+const paidDeliverySession = {
+  metadata: { source: stripeExports.stripeSource },
+  livemode: stripeExports.stripeLive(),
+  id: "cs_test_delivery",
+  mode: "payment",
+  currency: "gbp",
+  status: "complete",
+  payment_status: "paid",
+  amount_total: 5900,
+  payment_intent: "pi_test_delivery",
+  customer_details: { email: "customer@example.test", phone: " +447700900123 " },
+  collected_information: {
+    shipping_details: { name: "Test Customer", address: { line1: "1 Example Road", country: "GB" } },
+  },
+};
+await stripeExports.settleCheckout(paidDeliverySession);
+assert.equal(settlements[0].name, "md_settle_checkout");
+assert.equal(settlements[0].payload.delivery_details.phone, "+447700900123");
+await stripeExports.settleCheckout({
+  ...paidDeliverySession,
+  customer_details: { ...paidDeliverySession.customer_details, phone: null },
+});
+assert.equal(settlements[1].payload.outcome, "paid");
+assert.equal(Object.hasOwn(settlements[1].payload.delivery_details, "phone"), false);
+assert.equal(isDeliveryPhone("+44 (0) 7700 900123"), true);
+assert.equal(isDeliveryPhone("07700 900123"), true);
+assert.equal(isDeliveryPhone("no number"), false);
+console.log("Delivery phone checks passed: Stripe collection, settlement and older checkout compatibility.");
