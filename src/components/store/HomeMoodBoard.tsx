@@ -45,7 +45,7 @@ export function HomeMoodBoard() {
             className={`category-mood-card category-mood-${category.id}`}
             key={category.id}
             href={categoryHref(category.id)}
-            style={{ background: category.colour }}
+            style={{ background: category.id === "handbags" ? "#fff" : category.colour }}
           >
             <Image
               src={image}

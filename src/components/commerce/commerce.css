@@ -37,7 +37,7 @@ button:disabled {
   padding: 0;
   cursor: zoom-in;
   overflow: hidden;
-  background: var(--paper);
+  background: var(--photo-surface);
 }
 .commerce-gallery > img {
   width: 100%;
@@ -63,13 +63,13 @@ button:disabled {
   flex-shrink: 0;
   border: 1px solid var(--admin-line);
   padding: 3px;
-  background: transparent;
+  background: var(--photo-surface);
 }
 .commerce-thumbs button[aria-pressed="true"] {
   border-color: var(--admin-wine);
 }
 .commerce-thumbs img {
-  filter: brightness(1.06);
+  filter: var(--photo-brightness);
   width: 100%;
   height: 100%;
   object-fit: cover;

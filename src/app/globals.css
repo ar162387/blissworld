@@ -1,7 +1,12 @@
 @import "tailwindcss";
 :root {
-  --paper: #fff;
-  --cream: #fff;
+  --paper: #fcf8ee;
+  --cream: #f4e8d3;
+  --champagne: #ecd5a6;
+  --warm-gold: #c39a54;
+  --wine-deep: #321a22;
+  --photo-surface: #f4e8d3;
+  --photo-brightness: brightness(1.06);
   --ink: #302b24;
   --muted: #756d61;
   --gold: #aa874a;
@@ -9,6 +14,11 @@
   --burgundy: #612d34;
   --serif: Georgia, "Times New Roman", serif;
   --sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+
+[data-product-category="handbags"] {
+  --photo-surface: #fff;
+  --photo-brightness: none;
 }
 
 * {
@@ -260,11 +270,11 @@ summary:focus-visible {
 
 .button.dark {
   color: var(--paper);
-  background: var(--ink);
+  background: var(--burgundy);
 }
 
 .button.dark:hover {
-  background: var(--burgundy);
+  background: var(--wine-deep);
   transform: translateY(-2px);
 }
 
@@ -946,13 +956,12 @@ summary:focus-visible {
 }
 
 .collection-handbags .collection-image {
-  background: var(--paper);
+  background: #fff;
 }
 
 .collection-handbags .collection-image img {
   object-fit: contain;
   padding: 25px;
-  mix-blend-mode: multiply;
 }
 
 .collection-tracksuits .collection-image img {
@@ -1092,14 +1101,14 @@ summary:focus-visible {
 .product-image {
   position: relative;
   aspect-ratio: 1;
-  background: var(--paper);
+  background: var(--photo-surface);
   overflow: hidden;
 }
 
 .product-image > img {
   object-fit: contain;
   padding: 28px;
-  filter: brightness(1.06);
+  filter: var(--photo-brightness);
   transition: transform 0.7s;
 }
 
@@ -1177,9 +1186,11 @@ summary:focus-visible {
 }
 
 .footer {
-  background: var(--paper);
-  color: var(--ink);
-  border-top: 1px solid var(--line);
+  --footer-text: #fbf1df;
+  --footer-accent: #e9cc91;
+  background: var(--wine-deep);
+  color: var(--footer-text);
+  border-top: 3px solid var(--warm-gold);
   padding: 70px 5% 0;
 }
 
@@ -1192,7 +1203,7 @@ summary:focus-visible {
 
 .footer-top .eyebrow {
   font-size: 1rem;
-  color: var(--muted);
+  color: var(--footer-accent);
   margin-bottom: 21px;
 }
 
@@ -1203,12 +1214,12 @@ summary:focus-visible {
 }
 
 .footer h2 em {
-  color: var(--burgundy);
+  color: var(--footer-accent);
 }
 
 .footer .text-link {
   font-size: 1rem;
-  color: var(--ink);
+  color: var(--footer-text);
   margin-top: 28px;
   border-color: #7b6b50;
 }
@@ -1229,18 +1240,18 @@ summary:focus-visible {
 .footer-links p {
   font-size: 1rem;
   letter-spacing: 0.16em;
-  color: var(--muted);
+  color: var(--footer-accent);
   margin-bottom: 10px;
 }
 
 .footer-links a {
   font-size: 1rem;
-  color: var(--ink);
+  color: var(--footer-text);
   overflow-wrap: anywhere;
 }
 
 .footer-links a:hover {
-  color: var(--burgundy);
+  color: var(--footer-accent);
 }
 
 .footer-wordmark {
@@ -1248,10 +1259,10 @@ summary:focus-visible {
   font-size: max(1rem, clamp(65px, 12.5vw, 220px));
   line-height: 1.2;
   letter-spacing: -0.05em;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #e9cc9166;
   position: relative;
   text-align: center;
-  color: var(--ink);
+  color: var(--footer-accent);
   padding-bottom: 15px;
 }
 
@@ -1260,7 +1271,7 @@ summary:focus-visible {
   justify-content: space-between;
   gap: 15px;
   font-size: 1rem;
-  color: var(--muted);
+  color: var(--footer-text);
   letter-spacing: 0.04em;
   padding: 24px 0 28px;
 }
@@ -1488,13 +1499,13 @@ summary:focus-visible {
 .gallery-main {
   position: relative;
   aspect-ratio: 0.95;
-  background: var(--paper);
+  background: var(--photo-surface);
 }
 
 .gallery-main img {
   object-fit: contain;
   padding: 25px;
-  filter: brightness(1.06);
+  filter: var(--photo-brightness);
   animation: reveal 0.45s ease both;
 }
 
@@ -1515,7 +1526,7 @@ summary:focus-visible {
   width: 80px;
   height: 80px;
   border: 1px solid var(--line);
-  background: var(--paper);
+  background: var(--photo-surface);
   padding: 4px;
 }
 
@@ -1526,7 +1537,7 @@ summary:focus-visible {
 .gallery-thumbs img {
   object-fit: contain;
   padding: 5px;
-  filter: brightness(1.06);
+  filter: var(--photo-brightness);
 }
 
 .gallery-note {
@@ -3232,7 +3243,7 @@ body {
 .footer-links .footer-cookie-settings {
   font: inherit;
   font-size: 1rem;
-  color: var(--ink);
+  color: var(--footer-text);
   background: none;
   border: 0;
   padding: 0;
@@ -3241,5 +3252,5 @@ body {
 }
 
 .footer-links .footer-cookie-settings:hover {
-  color: var(--burgundy);
+  color: var(--footer-accent);
 }

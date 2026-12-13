@@ -1,7 +1,7 @@
 /* A direct route to the products, with readable type at every breakpoint. */
 .shopping-header {
-  background: var(--paper);
-  border-bottom: 1px solid #d8d0c3;
+  background: linear-gradient(105deg, #fbefda, var(--champagne));
+  border-bottom: 1px solid var(--warm-gold);
   position: relative;
   z-index: 20;
 }
@@ -95,7 +95,7 @@
   padding: 0 3%;
   overflow-x: auto;
   scrollbar-width: thin;
-  border-top: 1px solid #e8e1d6;
+  border-top: 1px solid #c39a5466;
   align-items: center;
 }
 .shopping-category-nav a {
@@ -117,6 +117,7 @@
 }
 .home-shop {
   padding: 26px 3% 36px;
+  background: radial-gradient(ellipse at top left, #f2dfbb, var(--paper) 68%);
 }
 .home-shop-heading {
   display: flex;
@@ -183,7 +184,7 @@
   height: auto;
   min-height: 0;
   aspect-ratio: auto;
-  background: transparent;
+  background: var(--photo-surface);
 }
 .moodboard-grid .product-image > img {
   object-fit: contain;
@@ -403,7 +404,7 @@
 }
 .masonry-products .product-image {
   aspect-ratio: 1;
-  background: var(--paper);
+  background: var(--photo-surface);
 }
 .masonry-products > .product-card:nth-child(3n + 1) .product-image {
   aspect-ratio: 0.76;
@@ -735,6 +736,16 @@
   font-size: clamp(25px, 2.8vw, 44px);
   line-height: 1.08;
   letter-spacing: -0.035em;
+}
+.category-mood-handbags img {
+  object-fit: contain;
+  padding: 18px 18px 100px;
+}
+.category-mood-handbags::after {
+  content: none;
+}
+.category-mood-handbags .category-mood-label {
+  color: var(--burgundy);
 }
 .category-mood-card:nth-child(n + 4) .category-mood-label {
   bottom: 18px;

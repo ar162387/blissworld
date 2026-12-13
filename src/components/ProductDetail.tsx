@@ -91,7 +91,7 @@ export function ProductDetail({
   return (
     <>
       <section className="product-detail">
-        <div className="product-gallery">
+        <div className="product-gallery" data-product-category={p.category}>
           <button
             className={`gallery-main commerce-gallery ${zoom ? "is-zoomed" : ""}`}
             aria-label="Toggle photograph zoom"

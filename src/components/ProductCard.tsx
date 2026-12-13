@@ -23,7 +23,7 @@ export function ProductCard({ product }: { product: Product | StoreProduct }) {
       href={itemHref(p)}
       className={`product-card ${p.concept ? "concept-product" : ""}`}
     >
-      <div className="product-image">
+      <div className="product-image" data-product-category={p.category}>
         <Image
           src={p.image}
           alt={`${p.name} in ${p.colour}`}
