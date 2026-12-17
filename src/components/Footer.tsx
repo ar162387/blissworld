@@ -72,6 +72,7 @@ export function Footer() {
         </span>
         <span>Quality · Style · Everyday living</span>
         <span>{currentStoreDescription(settings.description)}</span>
+        <a href="https://www.vibecoderzz.com/">Website by Vibecoderzz</a>
       </div>
     </footer>
   );

@@ -1276,6 +1276,10 @@ summary:focus-visible {
   padding: 24px 0 28px;
 }
 
+.footer-bottom a {
+  color: inherit;
+}
+
 .page-intro {
   padding: 85px 5% 70px;
   text-align: center;
@@ -2756,7 +2760,7 @@ dd {
     gap: 12px;
     padding: 23px 0;
   }
-  .footer-bottom > span:last-child {
+  .footer-bottom > span:last-of-type {
     width: 100%;
     opacity: 0.65;
   }
