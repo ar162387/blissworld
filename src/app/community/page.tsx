@@ -38,7 +38,10 @@ export default function CommunityPage() {
           <h1>Don&apos;t just import.<br />Build your own brand.</h1>
           <p className={styles.lead}>Buy Together. Build Together. Grow Together.</p>
           <p>Connect with UK entrepreneurs and business owners. Source products globally, combine your purchasing power and explore the journey from importer to brand owner and manufacturer.</p>
-          <a href="#join" className={styles.cta}>Join our business community today</a>
+          <div className={styles.actions}>
+            <a href="https://chat.whatsapp.com/In5mcxOf1Db3oAs7m2gvfB" className={styles.whatsapp} target="_blank" rel="noopener noreferrer">Join our WhatsApp Community</a>
+            <a href="#join" className={styles.cta}>Register your interest</a>
+          </div>
           <div className={styles.routes}>
             <span>United Kingdom · Initial launch</span>
             <span>Nigeria &amp; Africa · Future expansion</span>
@@ -77,8 +80,8 @@ export default function CommunityPage() {
         <div className={styles.section}>
           <h2>How the club works</h2>
           <ol>
+            <li><strong>Join the WhatsApp Community</strong><p>Connect directly with other entrepreneurs and explore our discussions.</p></li>
             <li><strong>Register your interest</strong><p>Introduce yourself and tell us your business goals, timeline and approximate starting budget.</p></li>
-            <li><strong>Meet the community</strong><p>Receive invitations to business discussions, share ideas and explore sourcing and collaboration opportunities.</p></li>
             <li><strong>Take the next step together</strong><p>Review suitable purchasing opportunities, supplier quotations, shipping and individual terms before committing to an order.</p></li>
           </ol>
           <p>Our initial ambition is to organise ten UK containers over 2027, subject to buyer demand, compliance and confirmed cargo. No purchase is required to register your interest.</p>
@@ -86,7 +89,7 @@ export default function CommunityPage() {
       </section>
       <section id="join" className={styles.section}>
         <div className={styles.formLayout}>
-          <div><p className={styles.kicker}>Join the community</p><h2>Tell us about your business plans.</h2><p>Whether you are exploring your first business, building a brand or expanding an established company, we would like to hear from you. Every member's ideas are welcome.</p><p>We will use your registration to understand your business goals, starting budget and timeline, then respond with the next steps.</p></div>
+          <div><p className={styles.kicker}>Join the community</p><h2>Tell us about your business plans.</h2><p>Whether you are exploring your first business, building a brand or expanding an established company, we would like to hear from you. Every member's ideas are welcome.</p><p>We will use your registration to understand your business goals, starting budget and timeline, then respond with the next steps.</p><p>You can also join the WhatsApp Community directly without completing this form.</p><a href="https://chat.whatsapp.com/In5mcxOf1Db3oAs7m2gvfB" className={styles.whatsapp} target="_blank" rel="noopener noreferrer">Join our WhatsApp Community</a></div>
           <CommunityRegistration />
         </div>
       </section>
