@@ -43,7 +43,7 @@ export default function CommunityPage() {
         <div className={styles.section}>
           <h2>How the club works</h2>
           <ol>
-            <li><strong>Register your interest</strong><p>Tell us what you want to buy and where you want to import.</p></li>
+            <li><strong>Register your interest</strong><p>Introduce yourself and tell us your business goals, timeline and approximate starting budget.</p></li>
             <li><strong>Meet the community</strong><p>Receive invitations to business discussions and sourcing opportunities.</p></li>
             <li><strong>Explore collective orders</strong><p>Review products, supplier quotations, shipping and payment terms before committing to an order.</p></li>
           </ol>
@@ -52,7 +52,7 @@ export default function CommunityPage() {
       </section>
       <section id="join" className={styles.section}>
         <div className={styles.formLayout}>
-          <div><p className={styles.kicker}>Join the community</p><h2>Tell us about your business plans.</h2><p>Whether you are starting your first business or expanding one, we would like to hear from you.</p><p>We will use your registration to understand your importing interests and respond with the next steps. The private buyer groups and purchasing services are optional.</p></div>
+          <div><p className={styles.kicker}>Join the community</p><h2>Tell us about your business plans.</h2><p>Whether you are starting your first business or expanding one, we would like to hear from you.</p><p>We will use your registration to understand your business goals, your starting budget and when you plan to begin, then respond with the next steps. The private buyer groups and purchasing services are optional.</p></div>
           <CommunityRegistration />
         </div>
       </section>
