@@ -101,6 +101,7 @@ export function Header() {
           >
             Shop all
           </Link>
+          <Link href="/community" className={path === "/community" ? "selected" : ""} aria-current={path === "/community" ? "page" : undefined}>Business Community</Link>
           {store.categories
             .filter((item) => hasPublishedProducts(store, item.id))
             .map((item) => (
