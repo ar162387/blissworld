@@ -15,7 +15,7 @@ export function CommunityRegistration() {
     const data = new FormData(event.currentTarget);
     const value = (key: string) => String(data.get(key) || "").trim();
     setMessage([
-      "China Bulk Buying & Importers Club — prospective member",
+      "Global Importers & Business Builders Club — prospective member",
       "Full name: " + value("name"),
       "Email: " + value("email"),
       "WhatsApp: " + value("phone"),
@@ -31,7 +31,7 @@ export function CommunityRegistration() {
     ].join("\n"));
     setCopied(false);
   }
-  const emailHref = "mailto:" + storeSupport.email + "?subject=" + encodeURIComponent("China importers club — prospective member") + "&body=" + encodeURIComponent(message);
+  const emailHref = "mailto:" + storeSupport.email + "?subject=" + encodeURIComponent("Global business builders club — prospective member") + "&body=" + encodeURIComponent(message);
 
   return (
     <form className={styles.form} onSubmit={prepare}>
@@ -43,7 +43,7 @@ export function CommunityRegistration() {
       <label>Postcode / ZIP code (optional)<input name="postcode" autoComplete="postal-code" maxLength={25} /></label>
       <label>Business name (if you have one)<input name="businessName" autoComplete="organization" maxLength={150} /></label>
       <label>Where are you in your business journey?<select name="stage" required defaultValue=""><option value="" disabled>Select one</option><option>I am exploring business ideas</option><option>I am ready to start my first business</option><option>I have started a business but have never imported</option><option>I already import and want to grow my business</option><option>I am an established retailer or wholesaler</option></select></label>
-      <label>Why would you like to join this community?<textarea name="reason" rows={3} required maxLength={400} placeholder="Tell us what you hope to achieve, such as starting a business, sourcing stock or sharing shipping costs." /></label>
+      <label>Why would you like to join this community?<textarea name="reason" rows={3} required maxLength={400} placeholder="Tell us what you hope to achieve, such as starting a business, creating a brand, sourcing stock or building partnerships." /></label>
       <label>When do you plan to start or next import?<select name="timeline" required defaultValue=""><option value="" disabled>Select your timeline</option><option>As soon as possible / within one month</option><option>Within 1–3 months</option><option>Within 3–6 months</option><option>In 6 months or later</option><option>I am still exploring</option></select></label>
       <label>What is your approximate budget for starting or your next import?<select name="budget" required defaultValue=""><option value="" disabled>Select a range (GBP or equivalent)</option><option>Under £500</option><option>£500–£999</option><option>£1,000–£2,999</option><option>£3,000–£4,999</option><option>£5,000–£9,999</option><option>£10,000 or more</option><option>Not decided yet</option></select></label>
       <label className={styles.checkbox}><input name="updates" type="checkbox" /> I would like optional future business opportunity updates by email.</label>

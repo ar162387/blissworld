@@ -40,7 +40,7 @@ export function Footer() {
           <div>
             <p>MARVDELUXE</p>
             <Link href="/about">Our world</Link>
-            <Link href="/community">China Bulk Buying &amp; Importers Club</Link>
+            <Link href="/community">Global Importers &amp; Business Builders Club</Link>
             <Link href="/catalogue">Shop the collection</Link>
             <Link href="/#collections">Discover</Link>
           </div>
