@@ -31,6 +31,10 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
+        <h2>Business community registration</h2>
+        <p>When you send a club registration, we receive the contact details and business interests you choose to share to respond to your enquiry and organise community activities. The page prepares an application on your device; it does not store your form entry on our website. If you choose to send it by email or WhatsApp, the relevant messaging provider will process that message. Optional email marketing updates are separate from registration, and you can withdraw your consent by contacting us or opting out of an update.</p>
+      </section>
+      <section>
         <h2>Payment and service providers</h2>
         <p>
           Stripe collects payment details on its checkout page. MarvDeluxe uses
