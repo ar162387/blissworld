@@ -42,7 +42,7 @@ type State = {
   saving: boolean;
   uploading: number;
   revision: number;
-  refresh: (admin?: boolean) => Promise<void>;
+  refresh: (admin?: boolean, shared?: boolean) => Promise<void>;
   applySnapshot: (snapshot: { data: DemoData; revision: number }) => void;
   error: string;
   notice: string;
@@ -109,9 +109,16 @@ export const useCommerce = create<State>((set, get) => ({
       });
     }
   },
-  refresh: async (admin = false) => {
+  refresh: async (admin = false, shared = false) => {
     if (!get().connected && !admin) return;
-    const snapshot = await api(admin ? "/api/admin/state" : "/api/store");
+    // Checkout changes stock, so it reads past the CDN copy unless told otherwise.
+    const snapshot = await api(
+      admin
+        ? "/api/admin/state"
+        : shared
+          ? "/api/store"
+          : `/api/store?fresh=${crypto.randomUUID()}`,
+    );
     if (!snapshot.data) throw new Error("Store data is unavailable.");
     if (admin) set({ admin: true, connected: true });
     get().applySnapshot(snapshot);

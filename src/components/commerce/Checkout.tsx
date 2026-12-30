@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCommerce } from "@/lib/demo-store";
 import { isDeliveryPhone, totals, type Address } from "@/lib/commerce";
@@ -33,6 +33,14 @@ export function Checkout() {
         : (shippingCountry(selectedCountry, international) ?? "GB")
       : "GB";
   const locked = useRef(false);
+  useEffect(() => {
+    // The catalogue can be a minute old, so load current stock before payment.
+    const store = useCommerce.getState();
+    void store
+      .hydrate()
+      .then(() => store.refresh())
+      .catch(() => {});
+  }, []);
   const quote = totals(data, country);
   const summary = attempt?.summary ?? quote;
   const manualDelivery = summary.deliveryQuote?.kind === "manual";

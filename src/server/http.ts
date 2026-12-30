@@ -42,3 +42,15 @@ export function json(value: unknown, status = 200) {
     },
   });
 }
+
+// Only for answers that are identical for every visitor. Vercel's CDN keeps one
+// copy for a minute, so repeat visits skip the function and the database.
+export function publicJson(value: unknown) {
+  return Response.json(value, {
+    headers: {
+      "Cache-Control": "public, max-age=0, must-revalidate",
+      "Vercel-CDN-Cache-Control": "max-age=60, stale-while-revalidate=60",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}

@@ -50,22 +50,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         });
       }
     };
-    const refresh = () => {
-      if (useCommerce.getState().connected && !useCommerce.getState().saving)
-        void useCommerce
-          .getState()
-          .refresh(
-            window.location.pathname === "/studio" &&
-              useCommerce.getState().admin,
-          )
-          .catch(() => {});
+    let checked = Date.now();
+    const refresh = (admin: boolean) => {
+      if (!useCommerce.getState().connected || useCommerce.getState().saving)
+        return;
+      checked = Date.now();
+      void useCommerce
+        .getState()
+        .refresh(admin, true)
+        .catch(() => {});
     };
-    const timer = window.setInterval(refresh, 15000);
-    window.addEventListener("focus", refresh);
+    const inStudio = () =>
+      window.location.pathname === "/studio" && useCommerce.getState().admin;
+    // Only the owner's studio needs live orders. Shoppers refresh when they
+    // return to the tab, and checkout rechecks stock and prices on the server.
+    const timer = window.setInterval(() => {
+      if (!document.hidden && inStudio()) refresh(true);
+    }, 15000);
+    const onFocus = () => {
+      const admin = inStudio();
+      if (admin || Date.now() - checked >= 60000) refresh(admin);
+    };
+    window.addEventListener("focus", onFocus);
     window.addEventListener("storage", sync);
     return () => {
       window.removeEventListener("storage", sync);
-      window.removeEventListener("focus", refresh);
+      window.removeEventListener("focus", onFocus);
       window.clearInterval(timer);
     };
   }, [hydrate]);
